@@ -65,7 +65,14 @@ class DebutInvitationTest extends TestCase
                 ->assertSee('data-ticket')
                 ->assertSee('mb-heritage-crest')
                 ->assertSee('mb-date-ring')
-                ->assertSee('data-mb-parallax');
+                ->assertSee('data-mb-parallax')
+                ->assertSee('data-maison-edition="editorial-v6"',false)
+                ->assertSee('mb-editorial-spread')
+                ->assertSee('data-maison-gallery="editorial"',false)
+                ->assertSee('mb-paper-edge')
+                ->assertSee('output=embed')
+                ->assertSee('https://www.google.com/maps/dir/?api=1')
+                ->assertSee('loading="lazy"',false);
             $this->get($urls[0])->assertOk();
         } finally {
             \Illuminate\Support\Facades\File::deleteDirectory($directory);

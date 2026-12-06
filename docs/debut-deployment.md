@@ -50,3 +50,7 @@ The command preserves original portraits, answers and ownership. Requires GD Web
 ## Heritage visual layer
 
 The Maison Bleu heritage layer adds inline botanical corner engravings, a personalized laurel medallion, purpose-built icons, a drawn calendar date mark and staggered fabric swatches. Portrait depth is limited to three visible image frames with bounded translation and a single scroll-scheduled animation frame. It starts after the introduction, uses the existing images, and is disabled for reduced motion, unsupported transform properties or a reported data-saving preference. Album fetching and opening timing are unchanged. No new public assets, database migration or package installation is needed for this release.
+
+## Editorial v6 release
+
+The guest invitation now has a full-width portrait showcase, layered botanical/typographic artwork, torn-paper edges, a responsive mixed-size gallery, native smooth section navigation and bounded scroll-linked motion. Published invitations embed Google Maps from the saved venue name and address (lazy loading); the directions link is independent of the iframe. Template previews use an illustrative map placeholder rather than loading a fictitious location. The address-derived map result is not a verified place ID. The gallery uses the existing album derivatives and opens the original photo in the lightbox. No changes to customer records, existing photos or schema are required. To verify deployment, check for `data-maison-edition="editorial-v6"` in the served invitation HTML.

@@ -140,7 +140,7 @@
     @if($countPhotos>2)
     <section class="mb-cinematic mb-deckled-photo" data-mb-parallax aria-label="A portrait of the celebrant">
         <img src="{{ $photoList[2] }}" alt="Wide editorial portrait" data-mb-depth loading="lazy" decoding="async">
-        <div class="mb-cinematic-edge" aria-hidden="true"></div><div class="mb-cinematic-caption"><span>CHAPTER XVIII</span><span>The art of becoming.</span><span>THE DEBUT EDITION</span></div>
+        <div class="mb-paper-edge mb-paper-edge-top" aria-hidden="true">@include('debuts.partials.paper-edge')</div><div class="mb-paper-edge mb-paper-edge-bottom" aria-hidden="true">@include('debuts.partials.paper-edge')</div><div class="mb-cinematic-edge" aria-hidden="true"></div><div class="mb-cinematic-caption"><span>CHAPTER XVIII</span><span>The art of becoming.</span><span>THE DEBUT EDITION</span></div>
     </section>
     @endif
 

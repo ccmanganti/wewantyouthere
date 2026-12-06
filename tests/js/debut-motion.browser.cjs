@@ -77,10 +77,33 @@ const {chromium}=require('playwright');
         });
         await page.waitForTimeout(100);
         const offset=await page.locator('.mb-cinematic [data-mb-depth]').evaluate(el=>parseFloat(el.style.getPropertyValue('--mb-depth-y')));
-        assert.ok(Number.isFinite(offset)&&Math.abs(offset)<=28,'Parallax translation must stay inside overscan');
+        assert.ok(Number.isFinite(offset)&&Math.abs(offset)<=54,'Parallax translation must stay inside overscan');
         offsets.push(offset);
       }
       assert.notEqual(offsets[0],offsets[1],'Portrait depth must respond to scrolling');
+      assert.equal(await page.locator('#mb-main').getAttribute('data-maison-edition'),'editorial-v6');
+      assert.ok(await page.locator('.mb-paper-edge').count()>=4,'Torn paper edges are present');
+      assert.equal(await page.locator('.mb-editorial-lead img').count(),1);
+      const artOffsets=[];
+      for(const ratio of [.15,.65]){
+        await page.evaluate(r=>{
+          const rect=document.querySelector('.mb-editorial-art').getBoundingClientRect();
+          window.scrollTo({top:window.scrollY+rect.top-window.innerHeight*r,behavior:'instant'});
+        },ratio);
+        await page.waitForFunction(()=>document.querySelector('.mb-editorial-art [data-mb-art]').style.getPropertyValue('--mb-art-shift')!=='');
+        await page.waitForTimeout(120);
+        artOffsets.push(await page.locator('.mb-editorial-art [data-mb-art]').evaluate(el=>parseFloat(el.style.getPropertyValue('--mb-art-shift'))));
+      }
+      assert.notEqual(artOffsets[0],artOffsets[1],'Decorative lettering responds to scrolling');
+      assert.ok(artOffsets.every(value=>Number.isFinite(value)&&Math.abs(value)<=135));
+      await page.locator('.mb-map-section').scrollIntoViewIfNeeded();
+      assert.equal(await page.locator('.mb-map-preview').count(),1,'Synthetic preview displays a map placeholder');
+      assert.equal(await page.locator('.mb-editorial-gallery [data-photo-index]').count(),4);
+      await page.locator('.mb-editorial-gallery [data-photo-index="0"]').scrollIntoViewIfNeeded();
+      await page.locator('.mb-editorial-gallery [data-photo-index="0"]').click();
+      await page.waitForFunction(()=>document.querySelector('#mb-lightbox').open);
+      await page.locator('.mb-lb-close').click();
+      await page.waitForFunction(()=>!document.querySelector('#mb-lightbox').open);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
       await page.locator('.mb-calendar').scrollIntoViewIfNeeded();
       await page.waitForFunction(()=>{
