@@ -99,25 +99,30 @@ class DebutInvitation
                 $path = $upload->storeAs('wedding-sites/'.$website->id.'/debut', $slot.'.'.$ext, 'local');
                 if (!$path) throw new RuntimeException('Unable to save portrait.');
                 $added[$slot] = ['path' => $path, 'mime' => $mime, 'position' => $position];
+                DebutPortraits::optimize($path);
             }
             $website->update(['media' => array_replace(array_filter($media, fn ($key) => !str_starts_with($key, 'debut_'), ARRAY_FILTER_USE_KEY), $added)]);
         } catch (\Throwable $e) {
-            Storage::disk('local')->delete(array_column($added, 'path'));
+            foreach ($added as $entry) Storage::disk('local')->delete([$entry['path'], DebutPortraits::variantPath($entry['path'])]);
             throw $e;
         }
         foreach ($media as $key => $entry) {
-            if (str_starts_with($key, 'debut_') && isset($entry['path'])) Storage::disk('local')->delete($entry['path']);
+            if (str_starts_with($key, 'debut_') && isset($entry['path'])) Storage::disk('local')->delete([$entry['path'], DebutPortraits::variantPath($entry['path'])]);
         }
     }
 
-    public static function photoUrls(InvitationWebsite $website): array
+    public static function photoUrls(InvitationWebsite $website, bool $album = false): array
     {
         $urls = [];
         $media = $website->media ?? [];
         uasort($media, fn ($a, $b) => ($a['position'] ?? PHP_INT_MAX) <=> ($b['position'] ?? PHP_INT_MAX));
         foreach ($media as $slot => $entry) {
             if (!preg_match('/^debut_[a-z0-9]{16}$/D', $slot)) continue;
-            $urls[] = route('debut.photo', ['slug' => $website->slug, 'slot' => $slot]);
+            $params = ['slug' => $website->slug, 'slot' => $slot];
+            if ($album && isset($entry['path']) && Storage::disk('local')->exists(DebutPortraits::variantPath($entry['path']))) {
+                $params['variant'] = 'album';
+            }
+            $urls[] = route('debut.photo', $params);
         }
         return $urls;
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\InvitationTemplate;
 use App\Models\InvitationWebsite;
 use App\Support\DebutInvitation;
+use App\Support\DebutPortraits;
 use App\Support\InvitationAccounts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -77,16 +78,33 @@ class DebutController extends Controller
         abort_unless($item && in_array($item['mime'] ?? '', ['image/jpeg', 'image/png', 'image/webp'], true)
             && str_starts_with($item['path'] ?? '', 'wedding-sites/'.$website->id.'/debut/')
             && Storage::disk('local')->exists($item['path']), 404);
-        return response()->file(Storage::disk('local')->path($item['path']), [
-            'Content-Type' => $item['mime'], 'Cache-Control' => 'private, max-age=0, no-store',
+        $disk = Storage::disk('local');
+        $path = $item['path'];
+        $mime = $item['mime'];
+        if ($request->query('variant') === 'album' && $disk->exists(DebutPortraits::variantPath($path))) {
+            $path = DebutPortraits::variantPath($path);
+            $mime = 'image/webp';
+        }
+        // Only the browser may retain already-published portraits briefly.
+        // Drafts remain non-cacheable, and every server request is authorized above.
+        $published = $website->status === 'published';
+        $response = response()->file($disk->path($path), [
+            'Content-Type' => $mime,
             'X-Content-Type-Options' => 'nosniff', 'X-Robots-Tag' => 'noindex',
         ]);
+        $response->headers->set('Cache-Control', $published ? 'private, max-age=120, must-revalidate' : 'private, no-store');
+        if ($published) {
+            $response->setEtag(hash('sha256', $path.'|'.$disk->size($path).'|'.$disk->lastModified($path)));
+            $response->isNotModified($request);
+        }
+        return $response;
     }
 
     public function showWebsite(InvitationWebsite $website)
     {
         abort_unless($website->status === 'published' && DebutInvitation::supports($website->template), 404);
         return view('debuts.show', ['template' => $website->template, 'website' => $website,
-            'answers' => $website->answers ?? [], 'photos' => DebutInvitation::photoUrls($website)]);
+            'answers' => $website->answers ?? [], 'photos' => DebutInvitation::photoUrls($website),
+            'albumPhotos' => DebutInvitation::photoUrls($website, true)]);
     }
 }

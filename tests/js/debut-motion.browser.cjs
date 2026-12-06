@@ -6,43 +6,68 @@ const {chromium}=require('playwright');
   const html=fs.readFileSync('storage/framework/testing/debut-motion.html','utf8');
   const browser=await chromium.launch({headless:true});
   fs.mkdirSync('storage/framework/testing/debut-motion-shots',{recursive:true});
+  async function fixture(page) {
+    const requests=[];
+    const state={offline:false};
+    await page.route('https://album-fixture.test/**',async route=>{
+      const url=route.request().url();
+      requests.push(url);
+      if(state.offline)return route.abort();
+      const i=Number(url.match(/(\d+)\.svg$/)?.[1]||0);
+      const colors=['#48607d','#a17b50','#857664','#36465c'];
+      await new Promise(resolve=>setTimeout(resolve,100));
+      await route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="'+colors[i]+'"/><circle cx="300" cy="300" r="130" fill="#e9dfcb"/></svg>'});
+    });
+    return {requests,state};
+  }
   try {
-    for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568}]){
+    for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:740,height:390}]){
       const page=await browser.newPage({viewport,deviceScaleFactor:1});
       const errors=[];page.on('pageerror',error=>errors.push(error.message));
+      const {state}=await fixture(page);
       await page.setContent(html);
       const intro=page.locator('#mb-intro');
       assert.equal(await intro.isVisible(),true);
       await page.waitForTimeout(350);
       assert.equal(await intro.evaluate(el=>el.classList.contains('opening')),false);
+      assert.equal(await page.locator('#sg-book').getAttribute('data-ready-pages'),null,'Album should not warm behind the opening');
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-sealed.png'});
+      const openedAt=Date.now();
       await page.locator('#mb-open').click();
       await page.waitForFunction(()=>document.getElementById('mb-intro').classList.contains('present-letter'));
-      await page.waitForTimeout(1100);
+      await page.waitForTimeout(600);
       const rect=await page.locator('.mb-intro-letter').boundingBox();
       assert.ok(rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'Presented letter must fit viewport');
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-letter.png'});
       await intro.waitFor({state:'hidden'});
+      assert.ok(Date.now()-openedAt<4500,'Opening should not run for five seconds');
       assert.equal(await page.locator('#mb-main').evaluate(el=>el.inert),false);
       assert.notEqual(await page.evaluate(()=>document.body.style.overflow),'hidden');
       const cover=await page.locator('.mb-hero h1').boundingBox();
       if(viewport.width<=390)assert.ok(cover.y+cover.height<=viewport.height+50,'Mobile cover name should be above the fold');
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-cover.png'});
       const book=page.locator('#sg-book');
+      await page.waitForFunction(()=>document.getElementById('sg-book').dataset.readyPages==='4');
       await book.scrollIntoViewIfNeeded();
       const before=await book.boundingBox();
+      // All album nodes have decoded before interaction. Prevent further network
+      // access: forward/back navigation must still work.
+      state.offline=true;
       await page.locator('[data-book-step="1"]').click();
-      await page.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('02 /'));
-      await page.waitForFunction(()=>document.getElementById('sg-book-current').naturalWidth>0);
+      await page.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('02 /'),{},{timeout:2000});
+      assert.equal(await page.locator('#sg-book-current').evaluate(el=>el.naturalWidth>0),true);
       const after=await book.boundingBox();
       assert.ok(Math.abs(before.height-after.height)<1&&Math.abs(before.width-after.width)<1,'Album frame must not resize');
       await page.locator('[data-book-step="-1"]').click();
-      await page.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('01 /'));
+      await page.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('01 /'),{},{timeout:2000});
+      await page.locator('[data-book-step="-1"]').click();
+      await page.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('04 /'),{},{timeout:2000});
+      state.offline=false;
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-album.png'});
       const finale=page.locator('.sg-finale');
       await finale.scrollIntoViewIfNeeded();
       await page.waitForFunction(()=>document.querySelector('.sg-finale').classList.contains('sg-scene-visible')||!document.querySelector('.sg-finale').classList.contains('sg-scene-ready'));
-      await page.waitForTimeout(1600);
+      await page.waitForTimeout(1500);
       assert.equal(await page.locator('.sg-finale-copy').evaluate(el=>getComputedStyle(el).opacity),'1');
       await page.locator('#mb-rsvp-compose').click();
       assert.equal(await page.locator('#mb-rsvp-form').isVisible(),true);
@@ -53,10 +78,12 @@ const {chromium}=require('playwright');
       console.log('Maison Bleu passed at '+viewport.width+'px');
     }
     const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    await fixture(reduced);
     await reduced.setContent(html);
     await reduced.locator('#mb-open').click();
     await reduced.locator('#mb-intro').waitFor({state:'hidden'});
     assert.equal(await reduced.locator('#mb-main').evaluate(el=>el.inert),false);
+    await reduced.waitForFunction(()=>document.getElementById('sg-book').dataset.readyPages==='4');
     await reduced.locator('[data-book-step="1"]').click();
     await reduced.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('02 /'));
     console.log('Reduced motion passed');

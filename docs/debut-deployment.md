@@ -36,3 +36,13 @@ php artisan debut:photos existing-debut-slug /private/path/portraits --owner=exi
 ```
 
 The command validates the owner, file formats, dimensions and size, and only replaces the gallery after every new file is saved. It does not modify the invitation answers, ownership, slug or publication status. Do not commit customer photos to GitHub. The first three images have editorial placements and all photos appear in the gallery. The redesigned invitation adds a Philippines-time countdown, downloadable calendar event, click-triggered envelope, reduced-motion support and a mailto reply composer; the email is not sent until the guest sends it using their email app.
+
+## Portrait performance
+
+For existing customer invitations, prepare smaller 900-pixel WebP album and grid photographs from existing private files:
+
+```sh
+php artisan debut:optimize-photos existing-debut-slug --owner=existing@example.com
+```
+
+The command preserves original portraits, answers and ownership. Requires GD WebP support; originals remain available if a variant cannot be generated. New uploads generate variants automatically within a bounded image size. Published photos permit private browser caching for two minutes (not shared caches); draft photos remain non-cacheable. Every server request still checks publication status/owner before responding. The album warms its image layers after the introduction and does not request a new image on each revisit. A slow connection may still delay a previously unseen photograph; the old page stays visible until the next one is ready.

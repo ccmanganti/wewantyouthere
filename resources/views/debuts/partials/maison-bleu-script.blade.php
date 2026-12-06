@@ -13,6 +13,7 @@
         intro.classList.remove('opening','unsealed','reveal-letter','present-letter','dismiss');
         main.classList.remove('sg-hero-open');
         oldOverflow = document.body.style.overflow;
+        document.body.classList.add('mb-intro-active');
         document.body.style.overflow = 'hidden';
         main.inert = true;
         intro.hidden = false;
@@ -20,6 +21,7 @@
     }
     function finishIntro() {
         if (intro.classList.contains('dismiss')) return;
+        document.body.classList.remove('mb-intro-active');
         if (!reduced) main.classList.add('sg-hero-open');
         intro.classList.add('dismiss');
         setTimeout(() => {
@@ -27,17 +29,18 @@
             main.inert = false;
             document.body.style.overflow = oldOverflow;
             document.querySelector('.mb-hero .mb-button')?.focus({preventScroll:true});
-        }, reduced ? 0 : 850);
+            document.dispatchEvent(new Event('mb:intro-closed'));
+        }, reduced ? 0 : 520);
     }
     open.addEventListener('click', () => {
         if (opening) return;
         opening = true;
         intro.classList.add('opening');
         if (reduced) { finishIntro(); return; }
-        setTimeout(() => intro.classList.add('unsealed'), 300);
-        setTimeout(() => intro.classList.add('reveal-letter'), 1150);
-        setTimeout(() => intro.classList.add('present-letter'), 2450);
-        setTimeout(finishIntro, 4050);
+        setTimeout(() => intro.classList.add('unsealed'), 180);
+        setTimeout(() => intro.classList.add('reveal-letter'), 740);
+        setTimeout(() => intro.classList.add('present-letter'), 1600);
+        setTimeout(finishIntro, 2560);
     });
     replay.addEventListener('click', () => {
         window.scrollTo({top:0,behavior:'instant'});

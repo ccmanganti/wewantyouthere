@@ -69,6 +69,40 @@ class DebutInvitationTest extends TestCase
         }
     }
 
+    public function test_smaller_portraits_are_private_and_cacheable_only_when_published(): void
+    {
+        if (!function_exists('imagewebp')) $this->markTestSkipped('GD WebP support is required.');
+        Storage::fake('local');
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $template = InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $site = \App\Support\DebutInvitation::create($owner,$template,config('debut.sample'),[
+            UploadedFile::fake()->image('cover.jpg',1200,1600),
+        ],'optimized-debut');
+        $slot = array_key_first($site->media);
+        $path = $site->media[$slot]['path'];
+        $variant = \App\Support\DebutPortraits::variantPath($path);
+        Storage::disk('local')->assertExists($path);
+        Storage::disk('local')->assertExists($variant);
+        $size = getimagesize(Storage::disk('local')->path($variant));
+        $this->assertSame(900,max($size[0],$size[1]));
+        $url = \App\Support\DebutInvitation::photoUrls($site,true)[0];
+        $this->assertStringContainsString('variant=album',$url);
+        $response = $this->get($url)->assertOk()->assertHeader('Content-Type','image/webp');
+        $this->assertStringContainsString('private',$response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=120',$response->headers->get('Cache-Control'));
+        $this->get($url,['If-None-Match'=>$response->headers->get('ETag')])->assertStatus(304);
+        $this->artisan('debut:optimize-photos',['slug'=>$site->slug,'--owner'=>$other->email])->assertFailed();
+        $this->artisan('debut:optimize-photos',['slug'=>$site->slug,'--owner'=>$owner->email])->assertSuccessful();
+        $site->update(['status'=>'draft']);
+        $this->get($url)->assertNotFound();
+        $draft = $this->actingAs($owner)->get($url)->assertOk();
+        $this->assertStringContainsString('no-store',$draft->headers->get('Cache-Control'));
+        \App\Support\DebutInvitation::replacePhotos($site,[UploadedFile::fake()->image('new.jpg')]);
+        Storage::disk('local')->assertMissing($path);
+        Storage::disk('local')->assertMissing($variant);
+    }
+
     public function test_create_edit_and_private_photos(): void
     {
         Storage::fake('local');

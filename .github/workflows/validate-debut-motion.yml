@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -28,11 +28,11 @@ jobs:
           touch database/database.sqlite
           sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
           mkdir -p storage/framework/testing
-          php artisan tinker --execute='$answers = array_replace(config("debut.sample"), ["debutante_name"=>"Sample Celebrant Name", "rsvp_contact"=>"sample@example.test"]); $photos=[]; foreach(["#48607d","#a17b50","#857664","#36465c"] as $color){ $photos[]="data:image/svg+xml;base64,".base64_encode("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"800\"><rect width=\"600\" height=\"800\" fill=\"$color\"/><circle cx=\"300\" cy=\"300\" r=\"130\" fill=\"#e9dfcb\"/></svg>"); } file_put_contents(storage_path("framework/testing/debut-motion.html"), view("debuts.show",["answers"=>$answers,"photos"=>$photos,"website"=>null])->render());'
+          php artisan tinker --execute='$answers = array_replace(config("debut.sample"), ["debutante_name"=>"Sample Celebrant Name", "rsvp_contact"=>"sample@example.test"]); $photos=[]; $albumPhotos=[]; for($i=0;$i<4;$i++){ $photos[]="https://album-fixture.test/photo-".$i.".svg"; $albumPhotos[]="https://album-fixture.test/album-".$i.".svg"; } file_put_contents(storage_path("framework/testing/debut-motion.html"), view("debuts.show",["answers"=>$answers,"photos"=>$photos,"albumPhotos"=>$albumPhotos,"website"=>null])->render());'
       - name: Run Chromium motion checks
         run: |
           npm install --prefix "$RUNNER_TEMP/wwyt-motion" --no-save playwright@1.51.1
-          "$RUNNER_TEMP/wwyt-motion/node_modules/.bin/playwright" install chromium
+          "$RUNNER_TEMP/wwyt-motion/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/wwyt-motion/node_modules" node tests/js/debut-motion.browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()

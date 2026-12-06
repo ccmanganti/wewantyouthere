@@ -38,6 +38,8 @@
     $people = array_filter(array_intersect_key($answers,array_flip(['godparents','eighteen_roses','eighteen_candles','eighteen_treasures'])),fn($value)=>is_string($value)&&filled($value)&&!in_array(strtolower(trim($value)),['n/a','none','not applicable'],true));
     $photoList = array_values($photos ?? []);
     $countPhotos = count($photoList);
+    $albumPhotoList = array_values($albumPhotos ?? $photoList);
+    if (count($albumPhotoList) !== $countPhotos) $albumPhotoList = $photoList;
     $monthFirst = $date?->startOfMonth();
     $firstWeekday = $monthFirst?->dayOfWeek ?? 0;
     $daysInMonth = $date?->daysInMonth ?? 0;
@@ -173,8 +175,8 @@
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">05 / The portrait collection</span><h2>Portraits of <em>eighteen.</em></h2><p>A little collection of moments, captured at the start of a new chapter.</p></div>
         <div class="mb-gallery">
             @foreach($photoList as $index=>$url)
-            <a class="mb-gallery-print mb-reveal" href="{{ $url }}" data-photo-index="{{ $index }}" aria-label="Enlarge portrait {{ $index+1 }}">
-                <img src="{{ $url }}" alt="Celebrant portrait {{ $index+1 }}" loading="lazy" decoding="async">
+            <a class="mb-gallery-print" href="{{ $url }}" data-photo-index="{{ $index }}" aria-label="Enlarge portrait {{ $index+1 }}">
+                <img src="{{ $albumPhotoList[$index] ?? $url }}" alt="Celebrant portrait {{ $index+1 }}" loading="lazy" decoding="async">
                 <span class="mb-gallery-label"><span>XVIII — {{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span><span aria-hidden="true">↗</span></span>
             </a>
             @endforeach
@@ -219,12 +221,12 @@
     <div class="mb-intro-stage">
         <p class="mb-intro-heading">An invitation <em>to celebrate.</em></p>
         <button class="mb-envelope" id="mb-open" type="button" aria-label="Open the sealed invitation">
-            <span class="mb-envelope-back"></span>
-            
+            <span class="mb-envelope-back" aria-hidden="true"></span>
+            <span class="mb-flap-open" aria-hidden="true"></span>
             <span class="mb-intro-letter"><span class="mb-letter-border"><span class="mb-letter-crest">{{ $initials ?: 'XVIII' }}</span><small>YOU ARE CORDIALLY INVITED</small><strong>{{ $name }}</strong><span class="mb-letter-date">{{ $date?->format('F j, Y') }}</span><span class="mb-letter-bottom">THE EIGHTEENTH CHAPTER</span></span></span>
-            <span class="mb-envelope-pocket"></span><span class="mb-envelope-fold-left"></span><span class="mb-envelope-fold-right"></span>
-            <span class="mb-envelope-flap"><span class="mb-flap-face mb-flap-front"></span><span class="mb-flap-face mb-flap-back"></span></span>
-            <span class="mb-wax"><span>{{ $initials ?: '18' }}</span></span>
+            <span class="mb-envelope-pocket" aria-hidden="true"></span>
+            <span class="mb-envelope-flap" aria-hidden="true"></span>
+            <span class="mb-wax" aria-hidden="true"><span>{{ $initials ?: '18' }}</span></span>
         </button>
         <p class="mb-open-caption"><span>✦</span> Tap the seal to open <span>✦</span></p>
     </div>
