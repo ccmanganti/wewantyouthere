@@ -9,6 +9,7 @@
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
 @include('debuts.partials.motion-polish-styles')
+@include('debuts.partials.heritage-styles')
 </head>
 <body>
 @php
@@ -49,24 +50,26 @@
 
 <main id="mb-main">
     <header class="mb-hero" id="top">
-        <div class="mb-hero-photo">
+        <div class="mb-hero-photo" data-mb-parallax>
             @if($countPhotos)
-                <img src="{{ $photoList[0] }}" alt="Celebrant portrait" fetchpriority="high" decoding="async">
+                <img src="{{ $photoList[0] }}" alt="Celebrant portrait" data-mb-depth fetchpriority="high" decoding="async">
             @else
                 <div class="mb-hero-monogram" aria-hidden="true"><span>{{ $initials ?: 'XVIII' }}</span><small>THE EIGHTEENTH CHAPTER</small></div>
             @endif
             <div class="mb-photo-caption"><span>THE PORTRAIT</span><span>FIG. 01 / XVIII</span></div>
         </div>
         <div class="mb-hero-copy">
+            @include('debuts.partials.heritage-corners')
             <div class="mb-overline"><span>PRIVATE INVITATION</span><span>EST. XVIII</span></div>
             <div class="mb-hero-inner">
                 <span class="mb-kicker">An evening to remember</span>
+                @include('debuts.partials.heritage-crest',['crestClass'=>'mb-hero-crest'])
                 <div class="mb-xviii" aria-hidden="true">XVIII</div>
                 <h1>{{ $name }}</h1>
-                <div class="mb-rule"><span>✦</span></div>
+                <div class="mb-rule">@include('debuts.partials.heritage-icon',['icon'=>'flourish'])</div>
                 <p class="mb-hero-sub">{{ $answers['event_title'] ?? 'A celebration of eighteen.' }}</p>
                 @if($date)<p class="mb-date">{{ $date->format('l, F j, Y') }}</p>@endif
-                <a class="mb-button mb-button-light" href="#celebration">Discover the evening <span aria-hidden="true">↓</span></a>
+                <a class="mb-button mb-button-light" href="#celebration">Discover the evening @include('debuts.partials.heritage-icon',['icon'=>'down'])</a>
             </div>
             <div class="mb-overline mb-overline-bottom"><span>THE EIGHTEENTH CHAPTER</span><span>NO. 018</span></div>
         </div>
@@ -86,9 +89,10 @@
             @endif
         </div>
         <article class="mb-letter-copy mb-reveal">
+            <div class="mb-letter-stamp" aria-hidden="true">@include('debuts.partials.heritage-icon',['icon'=>'botanical'])</div>
             <span class="mb-kicker">01 / The invitation</span>
             <h2>To the next<br><em>beautiful chapter.</em></h2>
-            <div class="mb-rule"><span>✦</span></div>
+            <div class="mb-rule">@include('debuts.partials.heritage-icon',['icon'=>'flourish'])</div>
             <p class="mb-letter-body">{{ $answers['host_message'] ?? 'You are cordially invited to celebrate my eighteenth birthday.' }}</p>
             @if(filled($answers['parent_name']??null))
                 <p class="mb-parent"><span class="mb-kicker">Together with my family</span><br>{{ $answers['parent_name'] }}</p>
@@ -103,16 +107,17 @@
     <section class="mb-calendar-section mb-section" id="details">
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">02 / Save the date</span><h2>Circle the date.</h2><p>One evening. A lifetime of memories.</p></div>
         <div class="mb-calendar-layout">
-            <article class="mb-calendar mb-reveal">
+            <article class="mb-calendar mb-reveal" data-mb-ornament>
+                @include('debuts.partials.heritage-corners')
                 <div class="mb-cal-header"><h3>{{ $date->format('F') }}</h3><span>{{ $date->year }}</span></div>
                 <div class="mb-cal-grid" aria-label="{{ $date->format('F Y') }} calendar">
                     @foreach(['S','M','T','W','T','F','S'] as $day)<span class="mb-weekday">{{ $day }}</span>@endforeach
                     @for($blank=0;$blank<$firstWeekday;$blank++)<span aria-hidden="true"></span>@endfor
                     @for($day=1;$day<=$daysInMonth;$day++)
-                        <span @class(['mb-cal-day','mb-cal-selected'=>$day===$date->day]) @if($day===$date->day) aria-current="date" aria-label="Celebration date {{ $date->format('F j, Y') }}" @endif>{{ $day }}</span>
+                        <span @class(['mb-cal-day','mb-cal-selected'=>$day===$date->day]) @if($day===$date->day) aria-current="date" aria-label="Celebration date {{ $date->format('F j, Y') }}" @endif>{{ $day }}@if($day===$date->day)<svg class="mb-date-ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M25 3C37 2 45 10 45 23C45 37 35 45 23 45C10 45 3 36 3 24C3 11 12 3 25 3C31 3 36 5 39 8" pathLength="1"/></svg>@endif</span>
                     @endfor
                 </div>
-                <p class="mb-cal-note"><span>✦</span> {{ $date->format('l, F j, Y') }}</p>
+                <p class="mb-cal-note">@include('debuts.partials.heritage-icon',['icon'=>'calendar']) {{ $date->format('l, F j, Y') }}</p>
             </article>
             <div class="mb-calendar-copy mb-reveal">
                 <span class="mb-kicker">The countdown</span>
@@ -123,16 +128,16 @@
                 </div>
                 <p id="mb-countdown-note" class="mb-muted" aria-live="polite">Counting down to the program start, Philippine time.</p>
                 @endif
-                @if($ics)<button class="mb-button" type="button" id="mb-calendar-download" data-calendar="{{ json_encode($ics, JSON_UNESCAPED_UNICODE) }}">Add to calendar <span aria-hidden="true">↗</span></button>@endif
+                @if($ics)<button class="mb-button" type="button" id="mb-calendar-download" data-calendar="{{ json_encode($ics, JSON_UNESCAPED_UNICODE) }}">Add to calendar @include('debuts.partials.heritage-icon',['icon'=>'calendar'])</button>@endif
             </div>
         </div>
     </section>
     @endif
 
     @if($countPhotos>2)
-    <section class="mb-cinematic mb-reveal" aria-label="A portrait of the celebrant">
-        <img src="{{ $photoList[2] }}" alt="Wide editorial portrait" loading="lazy" decoding="async">
-        <div class="mb-cinematic-caption"><span>CHAPTER XVIII</span><span>The art of becoming.</span><span>THE DEBUT EDITION</span></div>
+    <section class="mb-cinematic" data-mb-parallax aria-label="A portrait of the celebrant">
+        <img src="{{ $photoList[2] }}" alt="Wide editorial portrait" data-mb-depth loading="lazy" decoding="async">
+        <div class="mb-cinematic-edge" aria-hidden="true"></div><div class="mb-cinematic-caption"><span>CHAPTER XVIII</span><span>The art of becoming.</span><span>THE DEBUT EDITION</span></div>
     </section>
     @endif
 
@@ -141,15 +146,16 @@
         <div class="mb-schedule-layout">
             <article class="mb-schedule mb-reveal">
                 <span class="mb-kicker">The schedule</span>
-                @if($time('call_time'))<div class="mb-timeline"><div class="mb-timeline-number">01</div><div><span class="mb-time">{{ $time('call_time') }}</span><h3>Guest arrival</h3><p>Kindly arrive by the call time.</p></div></div>@endif
-                @if($time('event_time'))<div class="mb-timeline"><div class="mb-timeline-number">02</div><div><span class="mb-time">{{ $time('event_time') }}</span><h3>Program begins</h3><p>Let the celebration begin.</p></div></div>@endif
+                @if($time('call_time'))<div class="mb-timeline"><div class="mb-timeline-number">@include('debuts.partials.heritage-icon',['icon'=>'clock'])</div><div><span class="mb-time">{{ $time('call_time') }}</span><h3>Guest arrival</h3><p>Kindly arrive by the call time.</p></div></div>@endif
+                @if($time('event_time'))<div class="mb-timeline"><div class="mb-timeline-number">@include('debuts.partials.heritage-icon',['icon'=>'toast'])</div><div><span class="mb-time">{{ $time('event_time') }}</span><h3>Program begins</h3><p>Let the celebration begin.</p></div></div>@endif
             </article>
             <article class="mb-venue mb-reveal">
+                @include('debuts.partials.heritage-corners')
                 <span class="mb-kicker">The venue</span>
-                <div class="mb-venue-crest" aria-hidden="true">✦</div>
+                <div class="mb-venue-crest" aria-hidden="true">@include('debuts.partials.heritage-icon',['icon'=>'venue'])</div>
                 <h3>{{ $venue }}</h3>
                 <p>{{ $address }}</p>
-                @if(filled($address))<a class="mb-button mb-button-light" href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($venue.' '.$address) }}" target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>@endif
+                @if(filled($address))<a class="mb-button mb-button-light" href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($venue.' '.$address) }}" target="_blank" rel="noopener noreferrer">Get directions @include('debuts.partials.heritage-icon',['icon'=>'pin'])</a>@endif
             </article>
         </div>
     </section>
@@ -159,12 +165,12 @@
     <section class="mb-attire-section mb-section">
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">04 / The dress edit</span><h2>Elegance, <em>in good company.</em></h2><p>Dress for a memorable evening.</p></div>
         <div class="mb-attire-layout">
-            @if(filled($attire))<article class="mb-swatch-card mb-reveal"><span class="mb-kicker">Guest dress code</span><h3>{{ \Illuminate\Support\Str::before($attire,' (') }}</h3>
+            @if(filled($attire))<article class="mb-swatch-card mb-reveal"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'attire']) Guest dress code</span><h3>{{ \Illuminate\Support\Str::before($attire,' (') }}</h3>
                 @if(str_contains($attire,' ('))<p>{{ trim(\Illuminate\Support\Str::after($attire,' ('),')') }}</p>@endif
-                @if($dressSwatches)<div class="mb-swatches">@foreach($dressSwatches as $label=>$hex)<div><i style="--swatch:{{ $hex }}"></i><span>{{ $label }}</span></div>@endforeach</div>@endif
+                @if($dressSwatches)<div class="mb-swatches" data-mb-ornament>@foreach($dressSwatches as $label=>$hex)<div><i style="--swatch:{{ $hex }}"></i><span>{{ $label }}</span></div>@endforeach</div>@endif
             </article>@endif
-            @if(filled($motif))<article class="mb-swatch-card mb-reveal"><span class="mb-kicker">The event motif</span><h3>{{ $motif }}</h3>
-                @if($motifSwatches)<div class="mb-swatches">@foreach($motifSwatches as $label=>$hex)<div><i style="--swatch:{{ $hex }}"></i><span>{{ $label }}</span></div>@endforeach</div>@endif
+            @if(filled($motif))<article class="mb-swatch-card mb-reveal"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'palette']) The event motif</span><h3>{{ $motif }}</h3>
+                @if($motifSwatches)<div class="mb-swatches" data-mb-ornament>@foreach($motifSwatches as $label=>$hex)<div><i style="--swatch:{{ $hex }}"></i><span>{{ $label }}</span></div>@endforeach</div>@endif
             </article>@endif
         </div>
     </section>
@@ -177,7 +183,7 @@
             @foreach($photoList as $index=>$url)
             <a class="mb-gallery-print" href="{{ $url }}" data-photo-index="{{ $index }}" aria-label="Enlarge portrait {{ $index+1 }}">
                 <img src="{{ $albumPhotoList[$index] ?? $url }}" alt="Celebrant portrait {{ $index+1 }}" loading="lazy" decoding="async">
-                <span class="mb-gallery-label"><span>XVIII — {{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span><span aria-hidden="true">↗</span></span>
+                <span class="mb-gallery-label"><span>XVIII — {{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span>@include('debuts.partials.heritage-icon',['icon'=>'expand'])</span>
             </a>
             @endforeach
         </div>
@@ -191,32 +197,34 @@
     @include('debuts.partials.signature-finale')
     <section class="mb-rsvp mb-section" id="rsvp">
         <div class="mb-rsvp-inner mb-reveal">
-            <div class="mb-rsvp-crest"><span>{{ $initials ?: 'XVIII' }}</span><small>18</small></div>
+            @include('debuts.partials.heritage-corners')
+            @include('debuts.partials.heritage-crest',['crestClass'=>'mb-rsvp-heritage'])
             <span class="mb-kicker">06 / Kindly reply</span>
             <h2>Will I <em>see you there?</em></h2>
             <p>It would mean so much to share this evening with you.</p>
             @if($rsvp && filter_var($rsvp,FILTER_VALIDATE_EMAIL))
             <div class="mb-rsvp-actions" data-rsvp-email="{{ $rsvp }}" data-rsvp-name="{{ $name }}">
-                <a class="mb-button mb-button-light" href="mailto:{{ $rsvp }}?subject={{ rawurlencode('RSVP — '.$name.' Debut') }}&amp;body={{ rawurlencode('Hello! I would like to confirm my attendance.') }}">RSVP by email <span aria-hidden="true">↗</span></a>
+                <a class="mb-button mb-button-light" href="mailto:{{ $rsvp }}?subject={{ rawurlencode('RSVP — '.$name.' Debut') }}&amp;body={{ rawurlencode('Hello! I would like to confirm my attendance.') }}">RSVP by email @include('debuts.partials.heritage-icon',['icon'=>'envelope'])</a>
                 <button type="button" class="mb-text-button" id="mb-rsvp-compose" aria-expanded="false" aria-controls="mb-rsvp-form">Write a reply</button>
             </div>
             <form class="mb-rsvp-form" id="mb-rsvp-form" hidden>
                 <label>Your name<input name="guest" required maxlength="120" autocomplete="name"></label>
                 <label>Will you attend?<select name="attendance" required><option value="">Select your response</option><option>Joyfully accepts</option><option>Regretfully declines</option></select></label>
                 <label>Message (optional)<textarea name="message" maxlength="500" rows="3"></textarea></label>
-                <button class="mb-button mb-button-light" type="submit">Open email draft ↗</button>
+                <button class="mb-button mb-button-light" type="submit">Open email draft @include('debuts.partials.heritage-icon',['icon'=>'envelope'])</button>
                 <small>This opens your email app. Your reply is sent only when you send the email.</small>
             </form>
             @endif
-            @if(filled($answers['gift_message']??null))<div class="mb-gift"><span class="mb-kicker">A note on gifts</span><p>{{ $answers['gift_message'] }}</p></div>@endif
+            @if(filled($answers['gift_message']??null))<div class="mb-gift"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'gift']) A note on gifts</span><p>{{ $answers['gift_message'] }}</p></div>@endif
         </div>
     </section>
-    <footer class="mb-footer"><span class="mb-kicker">The eighteenth chapter</span><p class="mb-signature">{{ $first ?: $name }}</p>@if($date)<span>{{ $date->format('d · m · Y') }}</span>@endif
+    <footer class="mb-footer">@include('debuts.partials.heritage-crest',['crestClass'=>'mb-footer-crest'])<span class="mb-kicker">The eighteenth chapter</span><p class="mb-signature">{{ $first ?: $name }}</p>@if($date)<span>{{ $date->format('d · m · Y') }}</span>@endif
         <div>@if($website)<a href="{{ route('wedding.qr',['slug'=>$website->slug,'download'=>1]) }}">Download QR</a><span> · </span>@endif<a href="#top">Back to top</a><span> · </span><button type="button" id="mb-replay">Replay invitation</button></div>
     </footer>
 </main>
 
 <div class="mb-intro" id="mb-intro" hidden data-intro-click-only="true" role="dialog" aria-modal="true" aria-label="Sealed debut invitation">
+    <div class="mb-intro-art" aria-hidden="true">@include('debuts.partials.heritage-corners')</div>
     <div class="mb-intro-top"><span>MAISON BLEU</span><span>PRIVATE CORRESPONDENCE</span></div>
     <div class="mb-intro-stage">
         <p class="mb-intro-heading">An invitation <em>to celebrate.</em></p>
@@ -228,19 +236,20 @@
             <span class="mb-envelope-flap" aria-hidden="true"></span>
             <span class="mb-wax" aria-hidden="true"><span>{{ $initials ?: '18' }}</span></span>
         </button>
-        <p class="mb-open-caption"><span>✦</span> Tap the seal to open <span>✦</span></p>
+        <p class="mb-open-caption">@include('debuts.partials.heritage-icon',['icon'=>'flourish']) Tap the seal to open @include('debuts.partials.heritage-icon',['icon'=>'flourish'])</p>
     </div>
     <div class="mb-intro-bottom"><span>NO. 018</span><span>SEALED WITH LOVE</span></div>
 </div>
 
 <dialog id="mb-lightbox" class="mb-lightbox" aria-label="Portrait viewer">
-    <button class="mb-lb-close" type="button" aria-label="Close portrait">×</button>
-    <button class="mb-lb-prev" type="button" aria-label="Previous portrait">‹</button>
+    <button class="mb-lb-close" type="button" aria-label="Close portrait">@include('debuts.partials.heritage-icon',['icon'=>'close'])</button>
+    <button class="mb-lb-prev" type="button" aria-label="Previous portrait">@include('debuts.partials.heritage-icon',['icon'=>'left'])</button>
     <img alt="Enlarged celebrant portrait">
-    <button class="mb-lb-next" type="button" aria-label="Next portrait">›</button>
+    <button class="mb-lb-next" type="button" aria-label="Next portrait">@include('debuts.partials.heritage-icon',['icon'=>'right'])</button>
     <span class="mb-lb-count" aria-live="polite"></span>
 </dialog>
 @include('debuts.partials.maison-bleu-script')
 @include('debuts.partials.signature-script')
+@include('debuts.partials.heritage-motion')
 </body>
 </html>

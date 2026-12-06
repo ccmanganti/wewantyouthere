@@ -62,7 +62,10 @@ class DebutInvitationTest extends TestCase
                 ->assertSee('Get directions')
                 ->assertSee('data-photo-index="2"',false)
                 ->assertSee('sg-book-current')
-                ->assertSee('data-ticket');
+                ->assertSee('data-ticket')
+                ->assertSee('mb-heritage-crest')
+                ->assertSee('mb-date-ring')
+                ->assertSee('data-mb-parallax');
             $this->get($urls[0])->assertOk();
         } finally {
             \Illuminate\Support\Facades\File::deleteDirectory($directory);

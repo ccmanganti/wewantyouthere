@@ -31,6 +31,7 @@ const {chromium}=require('playwright');
       await page.waitForTimeout(350);
       assert.equal(await intro.evaluate(el=>el.classList.contains('opening')),false);
       assert.equal(await page.locator('#sg-book').getAttribute('data-ready-pages'),null,'Album should not warm behind the opening');
+      assert.equal(await page.locator('.mb-depth-ready').count(),0,'Parallax must not start under the envelope');
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-sealed.png'});
       const openedAt=Date.now();
       await page.locator('#mb-open').click();
@@ -64,6 +65,29 @@ const {chromium}=require('playwright');
       await page.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('04 /'),{},{timeout:2000});
       state.offline=false;
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-album.png'});
+      const offsets=[];
+      for(const ratio of [.14,.55]){
+        await page.evaluate(r=>{
+          const rect=document.querySelector('.mb-cinematic').getBoundingClientRect();
+          window.scrollTo({top:window.scrollY+rect.top-window.innerHeight*r,behavior:'instant'});
+        },ratio);
+        await page.waitForFunction(()=>{
+          const scene=document.querySelector('.mb-cinematic');
+          return scene.classList.contains('mb-depth-active')&&scene.querySelector('[data-mb-depth]').style.getPropertyValue('--mb-depth-y')!=='';
+        });
+        await page.waitForTimeout(100);
+        const offset=await page.locator('.mb-cinematic [data-mb-depth]').evaluate(el=>parseFloat(el.style.getPropertyValue('--mb-depth-y')));
+        assert.ok(Number.isFinite(offset)&&Math.abs(offset)<=28,'Parallax translation must stay inside overscan');
+        offsets.push(offset);
+      }
+      assert.notEqual(offsets[0],offsets[1],'Portrait depth must respond to scrolling');
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
+      await page.locator('.mb-calendar').scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>{
+        const calendar=document.querySelector('.mb-calendar');
+        return !calendar.classList.contains('mb-ornament-ready')||calendar.classList.contains('mb-ornament-visible');
+      });
+      assert.equal(await page.locator('.mb-cal-selected .mb-date-ring').count(),1);
       const finale=page.locator('.sg-finale');
       await finale.scrollIntoViewIfNeeded();
       await page.waitForFunction(()=>document.querySelector('.sg-finale').classList.contains('sg-scene-visible')||!document.querySelector('.sg-finale').classList.contains('sg-scene-ready'));
@@ -86,6 +110,7 @@ const {chromium}=require('playwright');
     await reduced.waitForFunction(()=>document.getElementById('sg-book').dataset.readyPages==='4');
     await reduced.locator('[data-book-step="1"]').click();
     await reduced.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('02 /'));
+    assert.equal(await reduced.locator('.mb-depth-ready').count(),0,'Reduced motion must disable parallax');
     console.log('Reduced motion passed');
     await reduced.close();
   } finally {await browser.close();}

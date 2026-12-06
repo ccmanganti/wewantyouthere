@@ -46,3 +46,7 @@ php artisan debut:optimize-photos existing-debut-slug --owner=existing@example.c
 ```
 
 The command preserves original portraits, answers and ownership. Requires GD WebP support; originals remain available if a variant cannot be generated. New uploads generate variants automatically within a bounded image size. Published photos permit private browser caching for two minutes (not shared caches); draft photos remain non-cacheable. Every server request still checks publication status/owner before responding. The album warms its image layers after the introduction and does not request a new image on each revisit. A slow connection may still delay a previously unseen photograph; the old page stays visible until the next one is ready.
+
+## Heritage visual layer
+
+The Maison Bleu heritage layer adds inline botanical corner engravings, a personalized laurel medallion, purpose-built icons, a drawn calendar date mark and staggered fabric swatches. Portrait depth is limited to three visible image frames with bounded translation and a single scroll-scheduled animation frame. It starts after the introduction, uses the existing images, and is disabled for reduced motion, unsupported transform properties or a reported data-saving preference. Album fetching and opening timing are unchanged. No new public assets, database migration or package installation is needed for this release.
