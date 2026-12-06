@@ -6,8 +6,8 @@
     if (book) {
         const urls = JSON.parse(document.getElementById('sg-book-sources').dataset.images);
         const controls = document.querySelector('.sg-book-controls');
-        const current = document.getElementById('sg-book-current');
-        const incoming = document.getElementById('sg-book-next');
+        let current = document.getElementById('sg-book-current');
+        let incoming = document.getElementById('sg-book-next');
         const status = document.getElementById('sg-book-status');
         const page = document.getElementById('sg-page-number');
         const buttons = [...controls.querySelectorAll('[data-book-step]')];
@@ -26,6 +26,20 @@
                 if (img.complete) return img.naturalWidth ? resolve() : reject(new Error('Image unavailable'));
                 img.onload=resolve; img.onerror=reject;
             });
+        }
+        function commitPage(next) {
+            // Exchange the two decoded layers in the same frame. Do not assign
+            // the URL again: private image responses need not be cacheable.
+            const previous = current;
+            current = incoming;
+            incoming = previous;
+            incoming.id = 'sg-book-next';
+            current.id = 'sg-book-current';
+            incoming.setAttribute('aria-hidden','true');
+            incoming.alt = '';
+            current.removeAttribute('aria-hidden');
+            index = next;
+            update();
         }
         async function step(delta) {
             if (busy || urls.length < 2) return;
@@ -55,15 +69,13 @@
                     try {
                         await Promise.all([arrival.finished,departure.finished]);
                         // Commit the decoded picture before dropping animation layers.
-                        await loadImage(current,urls[next]);
-                        index=next; update();
+                        commitPage(next);
                     } finally { arrival.cancel(); departure.cancel(); }
                 } else {
-                    await loadImage(current,urls[next]); index=next; update();
+                    commitPage(next);
                 }
             } catch {
                 // Do not advance the page counter or remove the existing photo on error.
-                current.src=urls[index];
                 status.textContent='Photo unavailable. Try again.';
             } finally {
                 incoming.removeAttribute('src');

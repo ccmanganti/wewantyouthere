@@ -72,6 +72,9 @@
 .sg-finale.sg-scene-ready:focus-within .sg-left{transform:translate3d(-104%,0,0)}
 .sg-finale.sg-scene-ready:focus-within .sg-right{transform:translate3d(104%,0,0)}
 .sg-finale.sg-scene-ready:focus-within .sg-finale-copy{opacity:1;transform:none}
+/* Content never disappears entirely while the visitor scrolls quickly. */
+.mb-js .mb-reveal{opacity:.38;transform:translateY(12px);transition:opacity .65s var(--mb-ease),transform .7s var(--mb-ease)}
+.mb-js .mb-reveal.is-visible{opacity:1;transform:none}
 /* Subtle stationery entrance, readable at every frame. */
 .mb-rsvp-form:not([hidden]){animation:mb-reply-settle .48s var(--mb-ease) both;transform-origin:top center}
 @keyframes mb-reply-settle{from{opacity:.45;transform:translateY(-6px)}to{opacity:1;transform:none}}
