@@ -87,6 +87,7 @@ jobs:
           php artisan filament:cache-components
           php artisan view:cache
           find storage/framework/views -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+          php artisan test --filter=DebutInvitationTest
           php artisan test --filter=WeddingBuilderTest
           php artisan test --filter=InvitationFormLayoutTest
           php artisan test --filter=CustomerWorkspaceTest
@@ -99,4 +100,3 @@ jobs:
           php artisan test --filter=GuestRsvpTest
           php artisan test --filter=InvitationPremiumTest
           php artisan test --filter=WeddingAudioTest
-          php artisan test --filter=DebutInvitationTest

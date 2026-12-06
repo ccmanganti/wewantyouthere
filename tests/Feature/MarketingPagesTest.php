@@ -37,7 +37,7 @@ class MarketingPagesTest extends TestCase
     public function test_templates_gallery_detail_and_full_website_preview(): void
     {
         $this->get('/wedding-invitation-templates')->assertOk()
-            ->assertSee('FIND YOUR')
+            ->assertSee('THE WEDDING WEBSITE COLLECTION')
             ->assertSee('Ever After')
             ->assertSee('mkt-template-search');
 
