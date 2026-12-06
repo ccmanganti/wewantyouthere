@@ -91,14 +91,14 @@ class DebutInvitation
         $media = $website->media ?? [];
         $added = [];
         try {
-            foreach ($uploads as $upload) {
+            foreach (array_values($uploads) as $position => $upload) {
                 $slot = 'debut_'.Str::lower(Str::random(16));
                 $mime = $upload->getMimeType();
                 $ext = ['image/jpeg'=>'jpg', 'image/png'=>'png', 'image/webp'=>'webp'][$mime] ?? null;
                 if (!$ext) throw new RuntimeException('Unsupported portrait format.');
                 $path = $upload->storeAs('wedding-sites/'.$website->id.'/debut', $slot.'.'.$ext, 'local');
                 if (!$path) throw new RuntimeException('Unable to save portrait.');
-                $added[$slot] = ['path' => $path, 'mime' => $mime];
+                $added[$slot] = ['path' => $path, 'mime' => $mime, 'position' => $position];
             }
             $website->update(['media' => array_replace(array_filter($media, fn ($key) => !str_starts_with($key, 'debut_'), ARRAY_FILTER_USE_KEY), $added)]);
         } catch (\Throwable $e) {
@@ -113,7 +113,9 @@ class DebutInvitation
     public static function photoUrls(InvitationWebsite $website): array
     {
         $urls = [];
-        foreach ($website->media ?? [] as $slot => $entry) {
+        $media = $website->media ?? [];
+        uasort($media, fn ($a, $b) => ($a['position'] ?? PHP_INT_MAX) <=> ($b['position'] ?? PHP_INT_MAX));
+        foreach ($media as $slot => $entry) {
             if (!preg_match('/^debut_[a-z0-9]{16}$/D', $slot)) continue;
             $urls[] = route('debut.photo', ['slug' => $website->slug, 'slot' => $slot]);
         }

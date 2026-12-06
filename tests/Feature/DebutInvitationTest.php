@@ -24,6 +24,48 @@ class DebutInvitationTest extends TestCase
         $this->get('/templates/debut/maison-bleu-debut/preview')->assertOk()->assertSee('Isabel Grace')->assertSee('noindex,nofollow');
     }
 
+    public function test_existing_invitation_photo_import_preserves_answers_and_order(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->create();
+        $template = InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $answers = array_replace(config('debut.sample'), ['debutante_name'=>'Existing Celebrant']);
+        $site = \App\Support\DebutInvitation::create($owner,$template,$answers,[],'existing-debut');
+        $directory = storage_path('framework/testing/debut-photos-'.\Illuminate\Support\Str::random(10));
+        \Illuminate\Support\Facades\File::ensureDirectoryExists($directory);
+        try {
+            // Create in reverse order; filenames determine final presentation order.
+            foreach (['02-second.jpg','01-cover.jpg','03-wide.jpg'] as $name) {
+                copy(UploadedFile::fake()->image($name)->getPathname(),$directory.'/'.$name);
+            }
+            $this->artisan('debut:photos',['slug'=>$site->slug,'directory'=>$directory,'--owner'=>'wrong@example.test'])->assertFailed();
+            $this->assertEmpty($site->fresh()->media);
+            $this->artisan('debut:photos',['slug'=>$site->slug,'directory'=>$directory,'--owner'=>$owner->email])->assertSuccessful();
+            $site->refresh();
+            $this->assertSame($answers,$site->answers);
+            $this->assertSame('published',$site->status);
+            $this->assertCount(3,$site->media);
+            $media = $site->media;
+            uasort($media,fn($a,$b)=>$b['position']<=>$a['position']);
+            $site->update(['media'=>$media]);
+            $urls = \App\Support\DebutInvitation::photoUrls($site->fresh());
+            $positions = array_column(array_values($media),'position');
+            $this->assertSame([2,1,0],$positions);
+            $cover = array_search(0,array_column($media,'position'),true);
+            $this->assertStringContainsString(array_keys($media)[$cover],$urls[0]);
+            $this->get('/i/'.$site->slug)->assertOk()
+                ->assertSee('data-intro-click-only="true"',false)
+                ->assertSee('mb-countdown')
+                ->assertSee('Portraits of')
+                ->assertSee('mb-gallery-print')
+                ->assertSee('Get directions')
+                ->assertSee('data-photo-index="2"',false);
+            $this->get($urls[0])->assertOk();
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($directory);
+        }
+    }
+
     public function test_create_edit_and_private_photos(): void
     {
         Storage::fake('local');

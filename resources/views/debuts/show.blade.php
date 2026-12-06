@@ -1,31 +1,238 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101c30">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
-<style>
-:root{--navy:#101c31;--ink:#142239;--gold:#b49b67;--ivory:#f6f2e9}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--ivory);font-family:Georgia,'Times New Roman',serif}button,a{font:inherit}a{color:inherit}button{cursor:pointer}img{display:block;width:100%;height:auto}
-.eyebrow{font:600 11px/1.6 Arial,sans-serif;letter-spacing:.23em;text-transform:uppercase}.hero{min-height:100svh;display:grid;grid-template-columns:1fr 1fr;background:var(--navy);color:var(--ivory)}.hero-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:75px 28px;min-height:580px;border:1px solid #b49b6766;margin:18px}.hero h1{font-size:clamp(45px,6.6vw,98px);line-height:1.02;letter-spacing:-.055em;font-weight:400;margin:24px 0;overflow-wrap:anywhere}.hero .number{font-size:clamp(75px,11vw,160px);line-height:.95;font-weight:400;color:#cfb780;margin:18px 0}.hero-portrait{position:relative;min-height:560px;background:radial-gradient(ellipse at 40% 25%,#37465c,#101c31 72%);display:grid;place-items:center;overflow:hidden}.hero-portrait img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:center}.hero-portrait:after{content:"";position:absolute;inset:16px;border:1px solid #d8c49188;pointer-events:none}.monogram{font-size:clamp(72px,20vw,240px);font-style:italic;color:#c3a46b55}.divider{width:70px;height:1px;background:var(--gold);margin:25px auto}.scroll{font:600 11px Arial,sans-serif;letter-spacing:.15em;text-decoration:none;margin-top:35px;padding:12px;border-bottom:1px solid var(--gold)}.section{padding:clamp(66px,9vw,120px) 25px;text-align:center}.inner{max-width:920px;margin:auto}.section h2{font-size:clamp(38px,6vw,66px);font-weight:400;letter-spacing:-.035em;line-height:1.07;margin:14px 0 28px}.section p{font-size:18px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}.narrow{max-width:610px;margin-inline:auto}.dark{background:var(--navy);color:var(--ivory)}.gold{color:#bfa577}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:30px auto}.detail{padding:30px 18px;border:1px solid #b49b6766}.detail strong{display:block;font-size:clamp(27px,4vw,38px);font-weight:400;margin-top:9px}.location{padding:34px 20px;border-block:1px solid #b49b6766;margin:35px auto}.location h3{font-size:32px;font-weight:400;margin:10px 0}.action{display:inline-block;padding:14px 23px;text-decoration:none;border:1px solid var(--gold);font:600 12px Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;overflow-wrap:anywhere;max-width:100%}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px auto}.gallery img{aspect-ratio:3/4;object-fit:cover}.gallery a:focus-visible{outline:3px solid var(--gold)}footer{text-align:center;padding:62px 20px;background:#0d1728;color:#e9ddc7}footer p{font-size:28px}
-.intro{position:fixed;z-index:50;inset:0;background:radial-gradient(ellipse at 40% 25%,#35475d,#101c31 67%);display:grid;place-items:center;transition:opacity .85s,visibility .85s;overflow:hidden}.intro[hidden]{display:none}.intro.dismiss{opacity:0;visibility:hidden;pointer-events:none}.stationery{position:relative;width:min(88vw,430px);height:clamp(220px,55vw,275px);padding:0;border:0;background:transparent;perspective:1000px;color:#e1c89a}.stationery:focus-visible{outline:2px solid white;outline-offset:16px}.env{position:absolute;inset:0;background:linear-gradient(138deg,#283d57,#14253d);box-shadow:0 25px 65px #050912aa;border:1px solid #b49b67}.letter{position:absolute;left:9%;right:9%;top:10%;height:90%;background:#f8f3e8;color:#132139;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;box-shadow:0 3px 20px #0004;border:1px solid #b49b67;transition:transform 1.25s .65s cubic-bezier(.2,.75,.3,1);font-size:clamp(23px,6vw,35px);text-align:center;overflow-wrap:anywhere}.letter small{font:10px Arial,sans-serif;letter-spacing:.15em;margin:8px}.pocket{position:absolute;inset:0;background:linear-gradient(145deg,#223650,#142239);clip-path:polygon(0 0,50% 61%,100% 0,100% 100%,0 100%);border:1px solid #b49b67;z-index:2}.flap{position:absolute;left:0;right:0;top:0;height:63%;background:linear-gradient(155deg,#344963,#182a43);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform 1.1s cubic-bezier(.35,.05,.3,1);z-index:3}.seal{position:absolute;z-index:4;left:50%;top:60%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:49%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d9c393,#977442 70%);border:4px double #e1c89a;box-shadow:0 4px 12px #0008;color:#19273c;font-size:25px;transition:transform .45s,opacity .4s}.intro.open .flap{transform:rotateX(175deg);z-index:0}.intro.open .letter{transform:translateY(-58%);z-index:1}.intro.open .seal{transform:translate(-50%,-50%) scale(1.2);opacity:0}.intro-label{position:absolute;bottom:9%;color:#ead9b3;text-align:center;font:600 11px/1.7 Arial,sans-serif;letter-spacing:.23em;text-transform:uppercase;pointer-events:none;transition:opacity .3s}.intro.open .intro-label{opacity:0}.preview-notice{background:#ebdfc4;color:#1a2638;text-align:center;padding:9px 12px;font:12px Arial,sans-serif}
-@media(max-width:680px){.hero{display:flex;flex-direction:column-reverse;min-height:0}.hero-portrait{min-height:0;aspect-ratio:4/5}.hero-copy{min-height:480px;margin:12px;padding:50px 18px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid{gap:9px}.detail{padding:22px 9px}.section p{font-size:16px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.intro,.intro *{transition:none!important}}
-</style></head><body>
+@include('debuts.partials.maison-bleu-styles')
+</head>
+<body>
 @php
-$name=$answers['debutante_name']??'';
-$date=filled($answers['event_date']??null)?\Carbon\CarbonImmutable::parse($answers['event_date'])->format('F j, Y'):'';
-$time=fn($key)=>filled($answers[$key]??null)?\Carbon\CarbonImmutable::parse($answers[$key])->format('g:i A'):'';
-$venue=$answers['venue_name']??'';$address=$answers['venue_address']??'';$rsvp=$answers['rsvp_contact']??'';
+    $name = trim($answers['debutante_name'] ?? '');
+    $first = \Illuminate\Support\Str::before($name, ' ');
+    $initials = collect(preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY))->take(3)->map(fn($word) => mb_strtoupper(mb_substr($word,0,1)))->implode('');
+    $date = null;
+    $start = null;
+    try {
+        if (filled($answers['event_date'] ?? null)) {
+            $date = \Carbon\CarbonImmutable::parse($answers['event_date'], 'Asia/Manila')->startOfDay();
+            $start = $date->setTimeFromTimeString($answers['event_time'] ?? '00:00');
+        }
+    } catch (\Throwable $ignored) {}
+    $time = function ($key) use ($answers) {
+        try { return filled($answers[$key] ?? null) ? \Carbon\CarbonImmutable::parse($answers[$key])->format('g:i A') : ''; }
+        catch (\Throwable $e) { return ''; }
+    };
+    $venue = $answers['venue_name'] ?? '';
+    $address = $answers['venue_address'] ?? '';
+    $rsvp = $answers['rsvp_contact'] ?? '';
+    $attire = $answers['dress_code'] ?? '';
+    $motif = $answers['color_motif'] ?? '';
+    $swatches = ['Light blue'=>'#b8d0e4','Cream'=>'#f4e8cf','Beige'=>'#cbb69b','Black'=>'#15171c','Navy blue'=>'#162740','Silver'=>'#b8bcc3','White'=>'#faf9f4','Gold'=>'#b99a58'];
+    $dressSwatches = array_filter($swatches, fn($hex,$label) => str_contains(mb_strtolower($attire), mb_strtolower($label)), ARRAY_FILTER_USE_BOTH);
+    $motifSwatches = array_filter($swatches, fn($hex,$label) => str_contains(mb_strtolower($motif), mb_strtolower($label)), ARRAY_FILTER_USE_BOTH);
+    $people = array_filter(array_intersect_key($answers,array_flip(['godparents','eighteen_roses','eighteen_candles','eighteen_treasures'])),fn($value)=>is_string($value)&&filled($value)&&!in_array(strtolower(trim($value)),['n/a','none','not applicable'],true));
+    $photoList = array_values($photos ?? []);
+    $countPhotos = count($photoList);
+    $monthFirst = $date?->startOfMonth();
+    $firstWeekday = $monthFirst?->dayOfWeek ?? 0;
+    $daysInMonth = $date?->daysInMonth ?? 0;
+    $ics = $start && $date ? ['title'=>$name.' — '.($answers['event_title']??'18th Birthday'),'start'=>$start->utc()->format('Ymd\THis\Z'),'venue'=>$venue.', '.$address] : null;
 @endphp
-@if(!$website)<div class="preview-notice">Illustrative template preview · Maison Bleu</div>@endif
-<main id="invitation-content">
-<header class="hero" id="top"><div class="hero-copy"><span class="eyebrow gold">A celebration of eighteen</span><span class="number">18</span><h1>{{ $name }}</h1><div class="divider"></div><span class="eyebrow">{{ $date }}</span><p>{{ $answers['event_title']??'' }}</p><a class="scroll" href="#details">Discover the evening ↓</a></div><div class="hero-portrait">@if(!empty($photos[0]))<img src="{{ $photos[0] }}" alt="Debutante portrait" fetchpriority="high">@else<span class="monogram" aria-hidden="true">XVIII</span>@endif</div></header>
-<section class="section"><div class="inner narrow"><span class="eyebrow gold">The next chapter</span><h2>Here's to eighteen.</h2><p>{{ $answers['host_message']??'You are cordially invited to celebrate my eighteenth birthday.' }}</p>@if(!empty($answers['parent_name']))<div class="divider"></div><span class="eyebrow">Together with my family</span><p>{{ $answers['parent_name'] }}</p>@endif</div></section>
-<section class="section dark" id="details"><div class="inner"><span class="eyebrow gold">Save the date</span><h2>{{ $date }}</h2><div class="detail-grid">@if(!empty($answers['call_time']))<div class="detail"><span class="eyebrow gold">Guest arrival</span><strong>{{ $time('call_time') }}</strong></div>@endif<div class="detail"><span class="eyebrow gold">Program begins</span><strong>{{ $time('event_time') }}</strong></div></div><div class="location"><span class="eyebrow gold">The venue</span><h3>{{ $venue }}</h3><p>{{ $address }}</p>@if($address)<a class="action" href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($venue.' '.$address) }}" target="_blank" rel="noopener noreferrer">Get directions</a>@endif</div></div></section>
-@if(count($photos)>1)<section class="section"><div class="inner"><span class="eyebrow gold">A moment in time</span><h2>Portraits of eighteen.</h2><div class="gallery">@foreach(array_slice($photos,1) as $url)<a href="{{ $url }}" target="_blank" rel="noopener"><img src="{{ $url }}" loading="lazy" decoding="async" alt="Debut portrait {{ $loop->iteration }}"></a>@endforeach</div></div></section>@endif
-@if(!empty($answers['dress_code'])||!empty($answers['color_motif']))<section class="section"><div class="inner narrow"><span class="eyebrow gold">Guest information</span><h2>Dress for the occasion.</h2>@if(!empty($answers['dress_code']))<p>{{ $answers['dress_code'] }}</p>@endif @if(!empty($answers['color_motif']))<div class="divider"></div><span class="eyebrow">Event motif</span><p>{{ $answers['color_motif'] }}</p>@endif</div></section>@endif
-@php($people=array_filter(array_intersect_key($answers,array_flip(['godparents','eighteen_roses','eighteen_candles','eighteen_treasures'])),fn($value)=>is_string($value)&&filled($value)&&strtolower(trim($value))!=='n/a'))
-@if($people)<section class="section dark"><div class="inner"><span class="eyebrow gold">The people who matter</span><h2>A celebration together.</h2><div class="detail-grid">@foreach($people as $key=>$value)<div class="detail"><span class="eyebrow gold">{{ config('debut.fields.'.$key.'.0') }}</span><p>{{ $value }}</p></div>@endforeach</div></div></section>@endif
-<section class="section dark"><div class="inner narrow"><span class="eyebrow gold">Kindly reply</span><h2>We hope to see you.</h2>@if($rsvp&&filter_var($rsvp,FILTER_VALIDATE_EMAIL))<a class="action" href="mailto:{{ $rsvp }}?subject={{ rawurlencode('RSVP — '.$name.' Debut') }}">RSVP by email</a>@endif @if(!empty($answers['gift_message']))<div class="divider"></div><span class="eyebrow gold">A little note on gifts</span><p>{{ $answers['gift_message'] }}</p>@endif</div></section>
-<footer><span class="eyebrow gold">With love</span><p>{{ $name }}</p>@if($website)<a href="{{ route('wedding.qr',['slug'=>$website->slug,'download'=>1]) }}">Download invitation QR</a> · @endif<a href="#top">Back to top</a></footer>
+@if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
+
+<main id="mb-main">
+    <header class="mb-hero" id="top">
+        <div class="mb-hero-photo">
+            @if($countPhotos)
+                <img src="{{ $photoList[0] }}" alt="Celebrant portrait" fetchpriority="high" decoding="async">
+            @else
+                <div class="mb-hero-monogram" aria-hidden="true"><span>{{ $initials ?: 'XVIII' }}</span><small>THE EIGHTEENTH CHAPTER</small></div>
+            @endif
+            <div class="mb-photo-caption"><span>THE PORTRAIT</span><span>FIG. 01 / XVIII</span></div>
+        </div>
+        <div class="mb-hero-copy">
+            <div class="mb-overline"><span>PRIVATE INVITATION</span><span>EST. XVIII</span></div>
+            <div class="mb-hero-inner">
+                <span class="mb-kicker">An evening to remember</span>
+                <div class="mb-xviii" aria-hidden="true">XVIII</div>
+                <h1>{{ $name }}</h1>
+                <div class="mb-rule"><span>✦</span></div>
+                <p class="mb-hero-sub">A celebration of eighteen.</p>
+                @if($date)<p class="mb-date">{{ $date->format('l, F j, Y') }}</p>@endif
+                <a class="mb-button mb-button-light" href="#celebration">Discover the evening <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="mb-overline mb-overline-bottom"><span>THE EIGHTEENTH CHAPTER</span><span>NO. 018</span></div>
+        </div>
+    </header>
+
+    <nav class="mb-nav" aria-label="Invitation sections">
+        <a class="mb-nav-mark" href="#top" aria-label="Back to top">{{ $initials ?: 'XVIII' }} <span>·</span> 18</a>
+        <div><a href="#celebration">The invitation</a><a href="#details">Details</a>@if($countPhotos>1)<a href="#portraits">Portraits</a>@endif<a href="#rsvp">RSVP</a></div>
+    </nav>
+
+    <section class="mb-letter-section mb-section" id="celebration">
+        <div class="mb-letter-photo mb-reveal">
+            @if($countPhotos>1)
+                <figure class="mb-print"><img src="{{ $photoList[1] }}" alt="Celebrant editorial portrait" loading="lazy" decoding="async"><figcaption>THE EIGHTEENTH CHAPTER &nbsp; · &nbsp; 01</figcaption></figure>
+            @else
+                <div class="mb-paper-monogram"><span>XVIII</span><small>A NEW CHAPTER</small></div>
+            @endif
+        </div>
+        <article class="mb-letter-copy mb-reveal">
+            <span class="mb-kicker">01 / The invitation</span>
+            <h2>To the next<br><em>beautiful chapter.</em></h2>
+            <div class="mb-rule"><span>✦</span></div>
+            <p class="mb-letter-body">{{ $answers['host_message'] ?? 'You are cordially invited to celebrate my eighteenth birthday.' }}</p>
+            @if(filled($answers['parent_name']??null))
+                <p class="mb-parent"><span class="mb-kicker">Together with my family</span><br>{{ $answers['parent_name'] }}</p>
+            @endif
+            <p class="mb-signature">{{ $first ?: $name }}</p>
+            <span class="mb-kicker">With love, always</span>
+        </article>
+    </section>
+
+    @if($date)
+    <section class="mb-calendar-section mb-section" id="details">
+        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">02 / Save the date</span><h2>Circle the date.</h2><p>One evening. A lifetime of memories.</p></div>
+        <div class="mb-calendar-layout">
+            <article class="mb-calendar mb-reveal">
+                <div class="mb-cal-header"><h3>{{ $date->format('F') }}</h3><span>{{ $date->year }}</span></div>
+                <div class="mb-cal-grid" aria-label="{{ $date->format('F Y') }} calendar">
+                    @foreach(['S','M','T','W','T','F','S'] as $day)<span class="mb-weekday">{{ $day }}</span>@endforeach
+                    @for($blank=0;$blank<$firstWeekday;$blank++)<span aria-hidden="true"></span>@endfor
+                    @for($day=1;$day<=$daysInMonth;$day++)
+                        <span @class(['mb-cal-day','mb-cal-selected'=>$day===$date->day]) @if($day===$date->day) aria-current="date" aria-label="Celebration date {{ $date->format('F j, Y') }}" @endif>{{ $day }}</span>
+                    @endfor
+                </div>
+                <p class="mb-cal-note"><span>✦</span> {{ $date->format('l, F j, Y') }}</p>
+            </article>
+            <div class="mb-calendar-copy mb-reveal">
+                <span class="mb-kicker">The countdown</span>
+                <h3>Until we <em>celebrate.</em></h3>
+                @if($start)
+                <div class="mb-countdown" id="mb-countdown" data-target="{{ $start->toIso8601String() }}">
+                    @foreach(['Days','Hours','Minutes','Seconds'] as $unit)<div><strong data-unit="{{ strtolower($unit) }}">—</strong><span>{{ $unit }}</span></div>@endforeach
+                </div>
+                <p id="mb-countdown-note" class="mb-muted" aria-live="polite">Counting down to the program start, Philippine time.</p>
+                @endif
+                @if($ics)<button class="mb-button" type="button" id="mb-calendar-download" data-calendar="{{ json_encode($ics, JSON_UNESCAPED_UNICODE) }}">Add to calendar <span aria-hidden="true">↗</span></button>@endif
+            </div>
+        </div>
+    </section>
+    @endif
+
+    @if($countPhotos>2)
+    <section class="mb-cinematic mb-reveal" aria-label="A portrait of the celebrant">
+        <img src="{{ $photoList[2] }}" alt="Wide editorial portrait" loading="lazy" decoding="async">
+        <div class="mb-cinematic-caption"><span>CHAPTER XVIII</span><span>The art of becoming.</span><span>THE DEBUT EDITION</span></div>
+    </section>
+    @endif
+
+    <section class="mb-schedule-section mb-section" @unless($date)id="details"@endunless>
+        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">03 / The evening</span><h2>Meet me there.</h2><p>A special occasion shared with the people who matter.</p></div>
+        <div class="mb-schedule-layout">
+            <article class="mb-schedule mb-reveal">
+                <span class="mb-kicker">The schedule</span>
+                @if($time('call_time'))<div class="mb-timeline"><div class="mb-timeline-number">01</div><div><span class="mb-time">{{ $time('call_time') }}</span><h3>Guest arrival</h3><p>Kindly arrive by the call time.</p></div></div>@endif
+                @if($time('event_time'))<div class="mb-timeline"><div class="mb-timeline-number">02</div><div><span class="mb-time">{{ $time('event_time') }}</span><h3>Program begins</h3><p>Let the celebration begin.</p></div></div>@endif
+            </article>
+            <article class="mb-venue mb-reveal">
+                <span class="mb-kicker">The venue</span>
+                <div class="mb-venue-crest" aria-hidden="true">✦</div>
+                <h3>{{ $venue }}</h3>
+                <p>{{ $address }}</p>
+                @if(filled($address))<a class="mb-button mb-button-light" href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($venue.' '.$address) }}" target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>@endif
+            </article>
+        </div>
+    </section>
+
+    @if(filled($attire)||filled($motif))
+    <section class="mb-attire-section mb-section">
+        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">04 / The dress edit</span><h2>Elegance, <em>in good company.</em></h2><p>Dress for a memorable evening.</p></div>
+        <div class="mb-attire-layout">
+            @if(filled($attire))<article class="mb-swatch-card mb-reveal"><span class="mb-kicker">Guest dress code</span><h3>{{ \Illuminate\Support\Str::before($attire,' (') }}</h3>
+                @if(str_contains($attire,' ('))<p>{{ trim(\Illuminate\Support\Str::after($attire,' ('),')') }}</p>@endif
+                @if($dressSwatches)<div class="mb-swatches">@foreach($dressSwatches as $label=>$hex)<div><i style="--swatch:{{ $hex }}"></i><span>{{ $label }}</span></div>@endforeach</div>@endif
+            </article>@endif
+            @if(filled($motif))<article class="mb-swatch-card mb-reveal"><span class="mb-kicker">The event motif</span><h3>{{ $motif }}</h3>
+                @if($motifSwatches)<div class="mb-swatches">@foreach($motifSwatches as $label=>$hex)<div><i style="--swatch:{{ $hex }}"></i><span>{{ $label }}</span></div>@endforeach</div>@endif
+            </article>@endif
+        </div>
+    </section>
+    @endif
+
+    @if($countPhotos>1)
+    <section class="mb-gallery-section mb-section" id="portraits">
+        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">05 / The portrait collection</span><h2>Portraits of <em>eighteen.</em></h2><p>A little collection of moments, captured at the start of a new chapter.</p></div>
+        <div class="mb-gallery">
+            @foreach($photoList as $index=>$url)
+            <a class="mb-gallery-print mb-reveal" href="{{ $url }}" data-photo-index="{{ $index }}" aria-label="Enlarge portrait {{ $index+1 }}">
+                <img src="{{ $url }}" alt="Celebrant portrait {{ $index+1 }}" loading="lazy" decoding="async">
+                <span class="mb-gallery-label"><span>XVIII — {{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span><span aria-hidden="true">↗</span></span>
+            </a>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
+    @if($people)
+    <section class="mb-traditions mb-section"><div class="mb-section-heading mb-reveal"><span class="mb-kicker">The people who matter</span><h2>Celebrating together.</h2></div><div class="mb-traditions-grid">@foreach($people as $key=>$value)<article class="mb-reveal"><span class="mb-kicker">{{ config('debut.fields.'.$key.'.0') }}</span><p>{{ $value }}</p></article>@endforeach</div></section>
+    @endif
+
+    <section class="mb-rsvp mb-section" id="rsvp">
+        <div class="mb-rsvp-inner mb-reveal">
+            <div class="mb-rsvp-crest"><span>{{ $initials ?: 'XVIII' }}</span><small>18</small></div>
+            <span class="mb-kicker">06 / Kindly reply</span>
+            <h2>Will I <em>see you there?</em></h2>
+            <p>It would mean so much to share this evening with you.</p>
+            @if($rsvp && filter_var($rsvp,FILTER_VALIDATE_EMAIL))
+            <div class="mb-rsvp-actions" data-rsvp-email="{{ $rsvp }}" data-rsvp-name="{{ $name }}">
+                <a class="mb-button mb-button-light" href="mailto:{{ $rsvp }}?subject={{ rawurlencode('RSVP — '.$name.' Debut') }}&amp;body={{ rawurlencode('Hello! I would like to confirm my attendance.') }}">RSVP by email <span aria-hidden="true">↗</span></a>
+                <button type="button" class="mb-text-button" id="mb-rsvp-compose">Write a reply</button>
+            </div>
+            <form class="mb-rsvp-form" id="mb-rsvp-form" hidden>
+                <label>Your name<input name="guest" required maxlength="120" autocomplete="name"></label>
+                <label>Will you attend?<select name="attendance" required><option value="">Select your response</option><option>Joyfully accepts</option><option>Regretfully declines</option></select></label>
+                <label>Message (optional)<textarea name="message" maxlength="500" rows="3"></textarea></label>
+                <button class="mb-button mb-button-light" type="submit">Open email draft ↗</button>
+                <small>This opens your email app. Your reply is sent only when you send the email.</small>
+            </form>
+            @endif
+            @if(filled($answers['gift_message']??null))<div class="mb-gift"><span class="mb-kicker">A note on gifts</span><p>{{ $answers['gift_message'] }}</p></div>@endif
+        </div>
+    </section>
+    <footer class="mb-footer"><span class="mb-kicker">The eighteenth chapter</span><p class="mb-signature">{{ $first ?: $name }}</p>@if($date)<span>{{ $date->format('d · m · Y') }}</span>@endif
+        <div>@if($website)<a href="{{ route('wedding.qr',['slug'=>$website->slug,'download'=>1]) }}">Download QR</a><span> · </span>@endif<a href="#top">Back to top</a><span> · </span><button type="button" id="mb-replay">Replay invitation</button></div>
+    </footer>
 </main>
-<div class="intro" id="intro" hidden><button class="stationery" type="button" id="open-invite" aria-label="Open the debut invitation"><span class="env"><span class="letter"><small>YOU ARE INVITED</small>{{ $name }}<small>{{ $date }}</small></span><span class="pocket"></span><span class="flap"></span><span class="seal">18</span></span></button><span class="intro-label">An invitation to celebrate<br>Tap the seal to open</span></div>
-<script>
-(()=>{const intro=document.getElementById('intro'),button=document.getElementById('open-invite'),main=document.getElementById('invitation-content');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;intro.hidden=false;main.inert=true;let busy=false;const prior=document.body.style.overflow;document.body.style.overflow='hidden';button.focus({preventScroll:true});button.addEventListener('click',()=>{if(busy)return;busy=true;intro.classList.add('open');setTimeout(()=>{intro.classList.add('dismiss');setTimeout(()=>{intro.hidden=true;main.inert=false;document.body.style.overflow=prior;document.querySelector('.scroll').focus({preventScroll:true})},reduced?0:850)},reduced?0:2900)})})();
-</script></body></html>
+
+<div class="mb-intro" id="mb-intro" hidden data-intro-click-only="true" role="dialog" aria-modal="true" aria-label="Sealed debut invitation">
+    <div class="mb-intro-top"><span>MAISON BLEU</span><span>PRIVATE CORRESPONDENCE</span></div>
+    <div class="mb-intro-stage">
+        <p class="mb-intro-heading">An invitation <em>to celebrate.</em></p>
+        <button class="mb-envelope" id="mb-open" type="button" aria-label="Open the sealed invitation">
+            <span class="mb-envelope-back"></span>
+            <span class="mb-flap-inner"></span>
+            <span class="mb-intro-letter"><span class="mb-letter-border"><span class="mb-letter-crest">{{ $initials ?: 'XVIII' }}</span><small>YOU ARE CORDIALLY INVITED</small><strong>{{ $name }}</strong><span class="mb-letter-date">{{ $date?->format('F j, Y') }}</span><span class="mb-letter-bottom">THE EIGHTEENTH CHAPTER</span></span></span>
+            <span class="mb-envelope-pocket"></span><span class="mb-envelope-fold-left"></span><span class="mb-envelope-fold-right"></span>
+            <span class="mb-envelope-flap"></span>
+            <span class="mb-wax"><span>{{ $initials ?: '18' }}</span></span>
+        </button>
+        <p class="mb-open-caption"><span>✦</span> Tap the seal to open <span>✦</span></p>
+    </div>
+    <div class="mb-intro-bottom"><span>NO. 018</span><span>SEALED WITH LOVE</span></div>
+</div>
+
+<dialog id="mb-lightbox" class="mb-lightbox" aria-label="Portrait viewer">
+    <button class="mb-lb-close" type="button" aria-label="Close portrait">×</button>
+    <button class="mb-lb-prev" type="button" aria-label="Previous portrait">‹</button>
+    <img alt="Enlarged celebrant portrait">
+    <button class="mb-lb-next" type="button" aria-label="Next portrait">›</button>
+    <span class="mb-lb-count" aria-live="polite"></span>
+</dialog>
+@include('debuts.partials.maison-bleu-script')
+</body>
+</html>

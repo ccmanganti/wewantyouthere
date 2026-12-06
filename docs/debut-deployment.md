@@ -26,3 +26,13 @@ php artisan debut:import /private/path/customer.json --owner=existing@example.co
 Import creates a draft by default. Review it and publish via My Invitations, or pass --publish when the customer has approved publication. Without --photos the design uses a typographic cover instead of fake customer photos. Up to twelve JPG/PNG/WebP images, 8 MB each. An existing slug is never overwritten. The customer owner can edit details and replace the gallery from My Invitations > Edit debut & photos.
 
 The design includes a CSS perspective envelope opening and email RSVP link. It does not claim to contain a photorealistic video intro, automated RSVP database collection or premium checkout. Those require separate debut-specific integration.
+
+## Updating an existing customer's photos
+
+Upload the portraits privately outside `public_html` and outside the Git checkout. Number filenames in the intended order, beginning with `01-` for the cover, `02-` for the letter portrait and `03-` for the wide feature photograph. Run:
+
+```sh
+php artisan debut:photos existing-debut-slug /private/path/portraits --owner=existing@example.com
+```
+
+The command validates the owner, file formats, dimensions and size, and only replaces the gallery after every new file is saved. It does not modify the invitation answers, ownership, slug or publication status. Do not commit customer photos to GitHub. The first three images have editorial placements and all photos appear in the gallery. The redesigned invitation adds a Philippines-time countdown, downloadable calendar event, click-triggered envelope, reduced-motion support and a mailto reply composer; the email is not sent until the guest sends it using their email app.
