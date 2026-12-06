@@ -6,6 +6,10 @@ on:
       - 'app/Filament/Resources/**'
       - 'app/Models/**'
       - 'app/Http/**'
+      - 'app/Mail/**'
+      - 'app/Console/Commands/**'
+      - 'config/mail.php'
+      - 'config/debut_rsvp.php'
       - 'app/Providers/**'
       - 'bootstrap/providers.php'
       - 'config/services.php'
@@ -98,6 +102,7 @@ jobs:
             fi
           done
           php artisan test --filter=DebutInvitationTest
+          php artisan test --filter=DebutRsvpTest
           php artisan test --filter=WeddingBuilderTest
           php artisan test --filter=InvitationFormLayoutTest
           php artisan test --filter=CustomerWorkspaceTest

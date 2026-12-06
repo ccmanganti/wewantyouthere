@@ -434,7 +434,7 @@ class WeddingBuilderController extends Controller
             ->with('clear_wedding_draft', $template->slug);
     }
 
-    public function show(string $slug): View | RedirectResponse
+    public function show(string $slug): View | RedirectResponse | \Illuminate\Http\Response
     {
         $website = InvitationWebsite::with('template.eventType')
             ->where('slug', $slug)->where('status', 'published')->first();

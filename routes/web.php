@@ -10,6 +10,7 @@ use App\Http\Controllers\WeddingRsvpController;
 use App\Http\Controllers\InvitationPremiumController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DebutController;
+use App\Http\Controllers\DebutRsvpController;
 
 Route::get('/upgrade/{slug}', [InvitationPremiumController::class, 'show'])->name('premium.show');
 Route::post('/webhooks/stripe/wwyt', [InvitationPremiumController::class, 'webhook'])
@@ -111,6 +112,8 @@ Route::get('/invitation-slug-availability', [WeddingBuilderController::class, 's
     ->middleware('throttle:30,1')->name('wedding.slugAvailability');
 Route::get('/i/{slug}/qr.svg', [WeddingBuilderController::class, 'qrCode'])
     ->middleware('throttle:90,1')->name('wedding.qr');
+Route::post('/i/{slug}/debut-rsvp', [DebutRsvpController::class, 'store'])
+    ->middleware('throttle:6,1')->name('debut.rsvp.store');
 Route::post('/i/{slug}/rsvp', [WeddingRsvpController::class, 'store'])
     ->middleware('throttle:6,1')->name('wedding.rsvp.store');
 Route::middleware('auth')->get('/app/invitations/{website}/rsvps', [WeddingRsvpController::class, 'manage'])

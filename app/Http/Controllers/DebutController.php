@@ -103,9 +103,9 @@ class DebutController extends Controller
     public function showWebsite(InvitationWebsite $website)
     {
         abort_unless($website->status === 'published' && DebutInvitation::supports($website->template), 404);
-        return view('debuts.show', ['template' => $website->template, 'website' => $website,
+        return response()->view('debuts.show', ['template' => $website->template, 'website' => $website,
             'answers' => $website->answers ?? [], 'photos' => DebutInvitation::photoUrls($website),
             'albumPhotos' => DebutInvitation::photoUrls($website, true),
-            'photoSizes' => DebutInvitation::photoSizes($website)]);
+            'photoSizes' => DebutInvitation::photoSizes($website)])->header('Cache-Control', 'private, no-store, max-age=0');
     }
 }

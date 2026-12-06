@@ -70,7 +70,7 @@ class DebutInvitationTest extends TestCase
                 ->assertSee('mb-heritage-crest')
                 ->assertSee('mb-date-ring')
                 ->assertSee('data-mb-parallax')
-                ->assertSee('data-maison-edition="flow-v9"',false)
+                ->assertSee('data-maison-edition="rsvp-v10"',false)
                 ->assertSee('mb-editorial-spread')
                 ->assertSee('The Debut Gazette')
                 ->assertSee('class="mb-intro-portrait"',false)

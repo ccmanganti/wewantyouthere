@@ -37,7 +37,7 @@
     <div class="wwyt-response-table">
         @if($responses->count())
             <table>
-                <thead><tr><th>Guest</th><th>Response</th><th>Party size</th><th>Message</th><th>Received</th></tr></thead>
+                <thead><tr><th>Guest</th><th>Response</th><th>Party size</th><th>Message</th><th>Received</th>@if(\App\Support\DebutInvitation::supports($website->template))<th>Email notification</th>@endif</tr></thead>
                 <tbody>
                     @foreach($responses as $response)
                         <tr>
@@ -46,6 +46,7 @@
                             <td>{{ $response->guest_count }}</td>
                             <td class="answer">{{ $response->message ?: '—' }}</td>
                             <td>{{ $response->created_at?->format('M j, Y g:i A') }}</td>
+                            @if(\App\Support\DebutInvitation::supports($website->template))<td>{{ match($response->notification_status) { 'sent' => 'Accepted by mail server', 'failed' => 'Send failed — response saved', 'pending' => 'Pending', default => 'Not tracked' } }}</td>@endif
                         </tr>
                     @endforeach
                 </tbody>

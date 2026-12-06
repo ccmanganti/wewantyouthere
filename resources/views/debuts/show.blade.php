@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101c30">
-<meta name="wwyt-design" content="maison-bleu-flow-v9">
+<meta name="wwyt-design" content="maison-bleu-rsvp-v10">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
@@ -63,7 +63,7 @@
 @endphp
 @if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
 
-<main id="mb-main" data-maison-edition="flow-v9">
+<main id="mb-main" data-maison-edition="rsvp-v10">
     <header class="mb-hero" id="top">
         <div class="mb-hero-photo" data-mb-parallax data-mb-safe-frame>
             @if($countPhotos)
@@ -208,19 +208,7 @@
             <span class="mb-kicker">06 / Kindly reply</span>
             <h2>Will I <em>see you there?</em></h2>
             <p>It would mean so much to share this evening with you.</p>
-            @if($rsvp && filter_var($rsvp,FILTER_VALIDATE_EMAIL))
-            <div class="mb-rsvp-actions" data-rsvp-email="{{ $rsvp }}" data-rsvp-name="{{ $name }}">
-                <a class="mb-button mb-button-light" href="mailto:{{ $rsvp }}?subject={{ rawurlencode('RSVP — '.$name.' Debut') }}&amp;body={{ rawurlencode('Hello! I would like to confirm my attendance.') }}">RSVP by email @include('debuts.partials.heritage-icon',['icon'=>'envelope'])</a>
-                <button type="button" class="mb-text-button" id="mb-rsvp-compose" aria-expanded="false" aria-controls="mb-rsvp-form">Write a reply</button>
-            </div>
-            <form class="mb-rsvp-form" id="mb-rsvp-form" hidden>
-                <label>Your name<input name="guest" required maxlength="120" autocomplete="name"></label>
-                <label>Will you attend?<select name="attendance" required><option value="">Select your response</option><option>Joyfully accepts</option><option>Regretfully declines</option></select></label>
-                <label>Message (optional)<textarea name="message" maxlength="500" rows="3"></textarea></label>
-                <button class="mb-button mb-button-light" type="submit">Open email draft @include('debuts.partials.heritage-icon',['icon'=>'envelope'])</button>
-                <small>This opens your email app. Your reply is sent only when you send the email.</small>
-            </form>
-            @endif
+            @include('debuts.partials.rsvp-form')
             @if(filled($answers['gift_message']??null))<div class="mb-gift"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'gift']) A note on gifts</span><p>{{ $answers['gift_message'] }}</p></div>@endif
         </div>
     </section>
@@ -229,7 +217,7 @@
     </footer>
 </main>
 
-<div class="mb-intro" id="mb-intro" hidden data-intro-click-only="true" role="dialog" aria-modal="true" aria-label="Sealed debut invitation">
+<div class="mb-intro" id="mb-intro" hidden data-intro-click-only="true" data-rsvp-return="{{ $website && session('debut_rsvp_return') ? '1' : '0' }}" role="dialog" aria-modal="true" aria-label="Sealed debut invitation">
     <div class="mb-intro-art" aria-hidden="true">@include('debuts.partials.heritage-corners')</div>
     <div class="mb-intro-top"><span>MAISON BLEU</span><span>PRIVATE CORRESPONDENCE</span></div>
     <div class="mb-intro-stage">

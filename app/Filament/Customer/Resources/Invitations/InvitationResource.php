@@ -148,7 +148,7 @@ class InvitationResource extends Resource
                     ->icon('heroicon-s-users')
                     ->url(fn (InvitationWebsite $record): string => route('wedding.rsvps.manage', $record))
                     ->visible(fn (InvitationWebsite $record): bool => $record->status === 'published'
-                        && InvitationPremium::has(Filament::auth()->user(), $record->template)),
+                        && (\App\Support\DebutInvitation::supports($record->template) || InvitationPremium::has(Filament::auth()->user(), $record->template))),
                 Action::make('manageMusic')
                     ->label('Manage music')
                     ->icon('heroicon-s-musical-note')

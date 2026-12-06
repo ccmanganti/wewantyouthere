@@ -58,7 +58,14 @@
         if (event.key === 'Tab') { event.preventDefault(); open.focus(); }
         if (event.key === 'Escape' && !opening) { opening = true; finishIntro(); }
     });
-    showIntro();
+    if (intro.dataset.rsvpReturn === '1') {
+        document.addEventListener('DOMContentLoaded', () => {
+            document.dispatchEvent(new Event('mb:intro-closed'));
+            document.getElementById('rsvp')?.scrollIntoView({behavior:'instant'});
+        }, {once:true});
+    } else {
+        showIntro();
+    }
 
     const countdown = document.getElementById('mb-countdown');
     if (countdown) {
@@ -131,20 +138,54 @@
     }
 
     const form = document.getElementById('mb-rsvp-form');
-    const compose = document.getElementById('mb-rsvp-compose');
-    compose?.addEventListener('click',()=>{
-        form.hidden=!form.hidden;
-        compose.textContent=form.hidden?'Write a reply':'Close reply';
-        compose.setAttribute('aria-expanded',String(!form.hidden));
-        // Keep the current scroll position while the stationery unfolds.
-        if(!form.hidden)form.elements.guest.focus({preventScroll:true});
-    });
-    form?.addEventListener('submit',e=>{
-        e.preventDefault();
-        const info=document.querySelector('.mb-rsvp-actions').dataset;
-        const data=new FormData(form);
-        const body=['Guest: '+data.get('guest'),'Attendance: '+data.get('attendance'),'Message: '+(data.get('message')||'—')].join('\n');
-        location.href='mailto:'+info.rsvpEmail+'?subject='+encodeURIComponent('RSVP — '+info.rsvpName)+'&body='+encodeURIComponent(body);
-    });
+    if(form && form.dataset.rsvpLive==='1' && typeof fetch==='function'){
+        const status=document.getElementById('mb-rsvp-status');
+        const submit=form.querySelector('button[type=submit]');
+        const label=submit.querySelector('[data-submit-label]');
+        let pending=false,completed=false;
+        function showStatus(message,kind){
+            status.textContent=message;
+            status.dataset.kind=kind;
+            status.hidden=false;
+        }
+        form.addEventListener('submit',async e=>{
+            if(pending||completed){e.preventDefault();return;}
+            if(!form.reportValidity())return;
+            e.preventDefault();
+            pending=true;submit.disabled=true;label.textContent='Recording your response...';
+            form.setAttribute('aria-busy','true');
+            status.hidden=true;
+            form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+            try{
+                const response=await fetch(form.action,{
+                    method:'POST',body:new FormData(form),credentials:'same-origin',
+                    headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}
+                });
+                let payload={};
+                try{payload=await response.json();}catch{}
+                if(response.ok&&response.status===201&&typeof payload.message==='string'){
+                    completed=true;form.reset();form.hidden=true;
+                    showStatus(payload.message,'success');
+                    status.focus({preventScroll:true});
+                }else if(response.status===422){
+                    const errors=Object.entries(payload.errors||{});
+                    const messages=errors.flatMap(([,items])=>Array.isArray(items)?items:[items]).filter(x=>typeof x==='string');
+                    showStatus(messages.join(' ')||'Please check your response and try again.','error');
+                    for(const [name] of errors)form.elements.namedItem(name)?.setAttribute?.('aria-invalid','true');
+                }else if(response.status===419){
+                    showStatus('Your session expired. Refresh this invitation before sending your response.','error');
+                }else if(response.status===429){
+                    showStatus('Too many attempts. Please wait a minute before trying again.','error');
+                }else{
+                    showStatus('We could not confirm whether your response was saved. Please check with the host before submitting again.','error');
+                }
+            }catch{
+                showStatus('The connection was interrupted. Please check with the host before submitting again.','error');
+            }finally{
+                pending=false;form.removeAttribute('aria-busy');
+                if(!completed){submit.disabled=false;label.textContent='Send my RSVP';}
+            }
+        });
+    }
 })();
 </script>

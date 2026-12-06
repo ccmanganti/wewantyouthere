@@ -92,4 +92,27 @@
  .mb-flow-curtain .sg-finale-curtain{display:none!important}
  .mb-flow-curtain .sg-finale-copy{opacity:1!important}
 }
+
+/* An always-visible, mobile-friendly RSVP reply card. */
+.mb-rsvp-stationery{gap:20px;background:#f6efdf;color:#17263b;border:3px double #b89a63;padding:clamp(16px,4vw,30px);position:relative;max-width:460px;margin:30px auto 8px;animation:none!important}
+.mb-rsvp-card-caption{font:600 9px/1.5 var(--sans);letter-spacing:.17em;text-align:center;color:#876b41;border-bottom:1px solid #b59b6c77;padding-bottom:14px}
+.mb-rsvp-stationery label,.mb-rsvp-choices legend{font:600 12px/1.5 var(--sans);color:#25344b}
+.mb-rsvp-stationery label>small{display:inline;font-weight:400;color:#7e6e57}
+.mb-rsvp-stationery input:not([type=radio]),.mb-rsvp-stationery textarea{background:#fffaf0;color:#17263b;border:1px solid #ab966e;padding:12px;font:16px/1.5 var(--sans);min-width:0}
+.mb-rsvp-stationery input::placeholder,.mb-rsvp-stationery textarea::placeholder{color:#91816b;opacity:1}
+.mb-rsvp-choices{display:grid;gap:10px;border:0;margin:0;padding:0;min-width:0}
+.mb-rsvp-choices legend{margin-bottom:10px}
+.mb-rsvp-choices label{display:flex;align-items:center;gap:12px;padding:12px 10px;border:1px solid #b5a27d;background:#fffaf0;cursor:pointer}
+.mb-rsvp-choices input{width:19px;height:19px;flex:none;padding:0;margin:0;accent-color:#192b43}
+.mb-rsvp-choices label:has(input:checked){border-color:#243951;background:#e7e1d3}
+.mb-rsvp-stationery .mb-button{background:#182a41;color:#f3e3c0;border-color:#a68a55;gap:12px;width:100%;white-space:normal}
+.mb-rsvp-stationery .mb-button:hover{background:#293e58}
+.mb-rsvp-stationery .mb-button:disabled{cursor:default;opacity:.65;transform:none}
+.mb-rsvp-stationery>small{font:11px/1.65 var(--sans);color:#71634f;text-align:center}
+.mb-rsvp-stationery [aria-invalid=true]{outline:2px solid #a05242;outline-offset:2px}
+.mb-rsvp-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.mb-rsvp-status{max-width:460px;margin:24px auto;padding:18px 16px;border:1px solid #d4b67e;background:#f6efdf;color:#17263b;font:14px/1.65 var(--sans);text-align:center;white-space:normal;overflow-wrap:anywhere}
+.mb-rsvp-status[data-kind=error]{color:#772c29;background:#f8eae4;border-color:#d2a395}
+.mb-rsvp-status[hidden]{display:none!important}
+@media(max-width:360px){.mb-rsvp-stationery{padding:13px;gap:16px}.mb-rsvp-choices label{padding:10px 8px;gap:8px}}
 </style>

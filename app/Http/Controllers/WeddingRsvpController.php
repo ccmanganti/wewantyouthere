@@ -88,7 +88,7 @@ class WeddingRsvpController extends Controller
     public function manage(Request $request, InvitationWebsite $website): View
     {
         abort_unless((int) $website->user_id === (int) $request->user()->id, 403);
-        abort_unless(InvitationPremium::has($request->user(), $website->template), 403, 'RSVP management requires premium.');
+        abort_unless(\App\Support\DebutInvitation::supports($website->template) || InvitationPremium::has($request->user(), $website->template), 403, 'RSVP management requires premium.');
 
         return view('weddings.rsvps.index', [
             'website' => $website,
