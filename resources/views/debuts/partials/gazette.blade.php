@@ -10,7 +10,7 @@
             <div class="mb-gazette-edition mb-gazette-dateline"><span>THE EIGHTEENTH CHAPTER</span><span>{{ $date?->format('l, F j, Y') ?? 'Special edition' }}</span><span>PRIVATE CELEBRATION</span></div>
         </div>
         <div class="mb-gazette-headline"><span class="mb-kicker">The society pages</span><h3>Introducing a new chapter.</h3><p>{{ $name }} &nbsp; / &nbsp; {{ $answers['event_title'] ?? '18th Birthday' }}</p></div>
-        <div class="mb-gazette-columns @unless($countPhotos)mb-gazette-text-only@endunless">
+        <div class="mb-gazette-columns {{ $countPhotos ? '' : 'mb-gazette-text-only' }}">
             @if($countPhotos)
                 <figure class="mb-gazette-portrait">
                     <img src="{{ $albumPhotoList[$gazetteIndex] }}" style="aspect-ratio:{{ $portraitRatio($gazetteIndex) }}" alt="Commemorative portrait of {{ $name }}" loading="lazy" decoding="async">

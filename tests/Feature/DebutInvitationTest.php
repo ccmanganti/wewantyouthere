@@ -21,7 +21,7 @@ class DebutInvitationTest extends TestCase
         $this->seed(DebutTemplateSeeder::class);
         $this->assertSame(1, InvitationTemplate::where('slug', 'maison-bleu-debut')->count());
         $this->get('/debut-invitation-templates')->assertOk()->assertSee('Maison Bleu');
-        $this->get('/templates/debut/maison-bleu-debut/preview')->assertOk()->assertSee('Isabel Grace')->assertSee('noindex,nofollow');
+        $this->get('/templates/debut/maison-bleu-debut/preview')->assertOk()->assertSee('Isabel Grace')->assertSee('noindex,nofollow')->assertSee('The Debut Gazette')->assertSee('mb-gazette-text-only');
     }
 
     public function test_existing_invitation_photo_import_preserves_answers_and_order(): void
