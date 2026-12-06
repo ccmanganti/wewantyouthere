@@ -36,7 +36,8 @@ class DebutInvitationTest extends TestCase
         try {
             // Create in reverse order; filenames determine final presentation order.
             foreach (['02-second.jpg','01-cover.jpg','03-wide.jpg'] as $name) {
-                copy(UploadedFile::fake()->image($name)->getPathname(),$directory.'/'.$name);
+                $file = UploadedFile::fake()->image($name);
+                copy($file->getPathname(),$directory.'/'.$name);
             }
             $this->artisan('debut:photos',['slug'=>$site->slug,'directory'=>$directory,'--owner'=>'wrong@example.test'])->assertFailed();
             $this->assertEmpty($site->fresh()->media);

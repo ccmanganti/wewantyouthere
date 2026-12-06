@@ -60,7 +60,7 @@
                 <div class="mb-xviii" aria-hidden="true">XVIII</div>
                 <h1>{{ $name }}</h1>
                 <div class="mb-rule"><span>✦</span></div>
-                <p class="mb-hero-sub">A celebration of eighteen.</p>
+                <p class="mb-hero-sub">{{ $answers['event_title'] ?? 'A celebration of eighteen.' }}</p>
                 @if($date)<p class="mb-date">{{ $date->format('l, F j, Y') }}</p>@endif
                 <a class="mb-button mb-button-light" href="#celebration">Discover the evening <span aria-hidden="true">↓</span></a>
             </div>
@@ -191,7 +191,7 @@
             @if($rsvp && filter_var($rsvp,FILTER_VALIDATE_EMAIL))
             <div class="mb-rsvp-actions" data-rsvp-email="{{ $rsvp }}" data-rsvp-name="{{ $name }}">
                 <a class="mb-button mb-button-light" href="mailto:{{ $rsvp }}?subject={{ rawurlencode('RSVP — '.$name.' Debut') }}&amp;body={{ rawurlencode('Hello! I would like to confirm my attendance.') }}">RSVP by email <span aria-hidden="true">↗</span></a>
-                <button type="button" class="mb-text-button" id="mb-rsvp-compose">Write a reply</button>
+                <button type="button" class="mb-text-button" id="mb-rsvp-compose" aria-expanded="false" aria-controls="mb-rsvp-form">Write a reply</button>
             </div>
             <form class="mb-rsvp-form" id="mb-rsvp-form" hidden>
                 <label>Your name<input name="guest" required maxlength="120" autocomplete="name"></label>
