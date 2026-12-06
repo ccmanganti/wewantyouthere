@@ -42,7 +42,7 @@
 .mb-deckled-photo .mb-cinematic-edge{inset:clamp(25px,3vw,45px) clamp(10px,2vw,24px) clamp(42px,6vw,75px)}
 .mb-deckled-photo .mb-cinematic-caption{position:relative;left:auto;right:auto;bottom:auto;padding:14px 22px clamp(36px,5vw,66px);z-index:3}
 .mb-hero-photo{background:radial-gradient(ellipse at 50% 34%,#28384d,#0b1321 76%)}
-.mb-hero-photo>img{object-fit:contain;object-position:50% 0}
+.mb-hero-photo>img{inset:3% 0 auto;height:94%;object-fit:contain;object-position:50% 0}
 .mb-depth-ready.mb-hero-photo [data-mb-depth]{scale:1}
 .sg-finale-photo{background:#0a1220;bottom:clamp(140px,23%,220px)}
 .sg-finale-photo img{height:100%;width:100%;object-fit:contain;object-position:center center;inset:0;position:absolute;padding:12px}

@@ -64,7 +64,7 @@
 
 <main id="mb-main" data-maison-edition="gazette-v7">
     <header class="mb-hero" id="top">
-        <div class="mb-hero-photo" data-mb-parallax>
+        <div class="mb-hero-photo" data-mb-parallax data-mb-safe-frame>
             @if($countPhotos)
                 <img src="{{ $photoList[0] }}" alt="Celebrant portrait" data-mb-depth fetchpriority="high" decoding="async">
             @else

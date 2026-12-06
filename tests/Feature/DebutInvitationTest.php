@@ -36,7 +36,7 @@ class DebutInvitationTest extends TestCase
         try {
             // Create in reverse order; filenames determine final presentation order.
             foreach (['02-second.jpg','01-cover.jpg','03-wide.jpg'] as $name) {
-                $file = UploadedFile::fake()->image($name);
+                $file = $name === '03-wide.jpg' ? UploadedFile::fake()->image($name, 600, 400) : UploadedFile::fake()->image($name, 400, 600);
                 copy($file->getPathname(),$directory.'/'.$name);
             }
             $this->artisan('debut:photos',['slug'=>$site->slug,'directory'=>$directory,'--owner'=>'wrong@example.test'])->assertFailed();
@@ -46,9 +46,13 @@ class DebutInvitationTest extends TestCase
             $this->assertSame($answers,$site->answers);
             $this->assertSame('published',$site->status);
             $this->assertCount(3,$site->media);
+            $this->assertSame([[400,600],[400,600],[600,400]], \App\Support\DebutInvitation::photoSizes($site));
             $media = $site->media;
             uasort($media,fn($a,$b)=>$b['position']<=>$a['position']);
+            foreach ($media as &$entry) unset($entry['width'], $entry['height']);
+            unset($entry);
             $site->update(['media'=>$media]);
+            $this->assertSame([[400,600],[400,600],[600,400]], \App\Support\DebutInvitation::photoSizes($site->fresh()));
             $urls = \App\Support\DebutInvitation::photoUrls($site->fresh());
             $positions = array_column(array_values($media),'position');
             $this->assertSame([2,1,0],$positions);
@@ -66,9 +70,13 @@ class DebutInvitationTest extends TestCase
                 ->assertSee('mb-heritage-crest')
                 ->assertSee('mb-date-ring')
                 ->assertSee('data-mb-parallax')
-                ->assertSee('data-maison-edition="editorial-v6"',false)
+                ->assertSee('data-maison-edition="gazette-v7"',false)
                 ->assertSee('mb-editorial-spread')
+                ->assertSee('The Debut Gazette')
+                ->assertSee('data-mb-scene="gazette"',false)
                 ->assertSee('data-maison-gallery="editorial"',false)
+                ->assertSee('mb-gallery-wide')
+                ->assertSee('--mb-image-ratio:600 / 400')
                 ->assertSee('mb-paper-edge')
                 ->assertSee('output=embed')
                 ->assertSee('https://www.google.com/maps/dir/?api=1')

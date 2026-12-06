@@ -16,7 +16,7 @@ const {chromium}=require('playwright');
       const i=Number(url.match(/(\d+)\.svg$/)?.[1]||0);
       const colors=['#48607d','#a17b50','#857664','#36465c'];
       await new Promise(resolve=>setTimeout(resolve,100));
-      await route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="'+colors[i]+'"/><circle cx="300" cy="300" r="130" fill="#e9dfcb"/></svg>'});
+      await route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+(i===2?900:600)+'" height="'+(i===2?600:900)+'"><rect width="'+(i===2?900:600)+'" height="'+(i===2?600:900)+'" fill="'+colors[i]+'"/><circle cx="300" cy="300" r="130" fill="#e9dfcb"/></svg>'});
     });
     return {requests,state};
   }
@@ -32,6 +32,7 @@ const {chromium}=require('playwright');
       assert.equal(await intro.evaluate(el=>el.classList.contains('opening')),false);
       assert.equal(await page.locator('#sg-book').getAttribute('data-ready-pages'),null,'Album should not warm behind the opening');
       assert.equal(await page.locator('.mb-depth-ready').count(),0,'Parallax must not start under the envelope');
+      assert.equal(await page.locator('.mb-scene-enter').count(),0,'Section choreography must not run under the envelope');
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-sealed.png'});
       const openedAt=Date.now();
       await page.locator('#mb-open').click();
@@ -81,9 +82,29 @@ const {chromium}=require('playwright');
         offsets.push(offset);
       }
       assert.notEqual(offsets[0],offsets[1],'Portrait depth must respond to scrolling');
-      assert.equal(await page.locator('#mb-main').getAttribute('data-maison-edition'),'editorial-v6');
+      assert.equal(await page.locator('#mb-main').getAttribute('data-maison-edition'),'gazette-v7');
       assert.ok(await page.locator('.mb-paper-edge').count()>=4,'Torn paper edges are present');
       assert.equal(await page.locator('.mb-editorial-lead img').count(),1);
+      await page.locator('#gazette').scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>document.getElementById('gazette').classList.contains('mb-scene-enter'));
+      assert.equal(await page.locator('#mb-gazette-title').textContent(),'The Debut Gazette');
+      assert.ok(await page.locator('.mb-gazette-portrait img').evaluate(el=>getComputedStyle(el).objectFit==='contain'));
+      const targets=['.mb-print img','.mb-editorial-lead img','.mb-editorial-small img','.mb-gazette-portrait img','.mb-cinematic>img','.sg-finale-photo img','.mb-gallery-image img'];
+      for(const selector of targets){
+        for(const photo of await page.locator(selector).all()){
+          await photo.scrollIntoViewIfNeeded();
+          await photo.evaluate(el=>el.decode());
+          const geometry=await photo.evaluate(el=>{
+            const r=el.getBoundingClientRect();
+            return {w:r.width,h:r.height,fit:getComputedStyle(el).objectFit,loaded:el.naturalWidth>0};
+          });
+          assert.ok(geometry.w>0&&geometry.h>0&&geometry.loaded&&geometry.fit==='contain','Whole-photo frame: '+selector);
+        }
+      }
+      assert.equal(await page.locator('.mb-editorial-gallery .mb-gallery-wide').count(),1);
+      await page.locator('#gazette').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(900);
+      await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-gazette.png'});
       const artOffsets=[];
       for(const ratio of [.15,.65]){
         await page.evaluate(r=>{
@@ -134,6 +155,7 @@ const {chromium}=require('playwright');
     await reduced.locator('[data-book-step="1"]').click();
     await reduced.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('02 /'));
     assert.equal(await reduced.locator('.mb-depth-ready').count(),0,'Reduced motion must disable parallax');
+    assert.equal(await reduced.locator('.mb-scene-enter').count(),0,'Reduced motion must disable section choreography');
     console.log('Reduced motion passed');
     await reduced.close();
   } finally {await browser.close();}
