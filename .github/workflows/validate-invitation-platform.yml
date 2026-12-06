@@ -99,3 +99,4 @@ jobs:
           php artisan test --filter=GuestRsvpTest
           php artisan test --filter=InvitationPremiumTest
           php artisan test --filter=WeddingAudioTest
+          php artisan test --filter=DebutInvitationTest

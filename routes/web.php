@@ -9,6 +9,7 @@ use App\Http\Controllers\WeddingAudioController;
 use App\Http\Controllers\WeddingRsvpController;
 use App\Http\Controllers\InvitationPremiumController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DebutController;
 
 Route::get('/upgrade/{slug}', [InvitationPremiumController::class, 'show'])->name('premium.show');
 Route::post('/webhooks/stripe/wwyt', [InvitationPremiumController::class, 'webhook'])
@@ -41,6 +42,15 @@ Route::get('/templates/{slug}/preview', [MarketingController::class, 'templatePr
 Route::get('/privacy', fn () => app(MarketingController::class)->legal('privacy'))->name('marketing.privacy');
 Route::get('/terms', fn () => app(MarketingController::class)->legal('terms'))->name('marketing.terms');
 Route::get('/sitemap.xml', [MarketingController::class, 'sitemap'])->name('marketing.sitemap');
+Route::get('/debut-invitation-templates', [DebutController::class, 'catalog'])->name('debut.catalog');
+Route::get('/templates/debut/{slug}/preview', [DebutController::class, 'preview'])->name('debut.preview');
+Route::get('/i/{slug}/debut-photos/{slot}', [DebutController::class, 'photo'])->name('debut.photo');
+Route::middleware('auth')->group(function () {
+    Route::get('/templates/debut/{slug}', [DebutController::class, 'editor'])->name('debut.editor');
+    Route::post('/templates/debut/{slug}', [DebutController::class, 'publish'])->middleware('throttle:12,1')->name('debut.publish');
+    Route::get('/app/debut/{website}/edit', [DebutController::class, 'edit'])->name('debut.edit');
+    Route::put('/app/debut/{website}', [DebutController::class, 'update'])->middleware('throttle:12,1')->name('debut.update');
+});
 Route::get('/{page}', [MarketingController::class, 'landing'])
     ->whereIn('page', array_keys(config('marketing_pages', [])))
     ->name('marketing.landing');

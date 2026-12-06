@@ -448,6 +448,10 @@ class WeddingBuilderController extends Controller
             return redirect()->route('wedding.show', ['slug' => $redirect->website->slug], 301);
         }
 
+        if (\App\Support\DebutInvitation::supports($website->template)) {
+            return app(DebutController::class)->showWebsite($website);
+        }
+
         abort_unless(
             $website->template?->eventType?->slug === 'wedding'
             && ($website->template->settings['renderer'] ?? '') === 'builtin_wedding',

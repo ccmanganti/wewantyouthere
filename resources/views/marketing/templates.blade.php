@@ -11,6 +11,7 @@
     <section class="mkt-page-hero">
         <div class="mkt-wrap">
             <div class="mkt-kicker">THE WEDDING WEBSITE COLLECTION</div>
+            <div style="margin:15px 0;display:flex;flex-wrap:wrap;gap:10px"><a class="mkt-button light" href="{{ route('marketing.templates') }}">Weddings</a><a class="mkt-button ghost-light" href="{{ route('debut.catalog') }}">Debuts · 18th birthday</a></div>
             <h1 class="mkt-display">WEDDING INVITATION <span class="mkt-serif" style="text-transform:none">website templates.</span></h1>
             <p>Explore online wedding invitation website templates built for beautiful celebrations in the Philippines. Open a full-page preview, choose the design you love, and make it uniquely yours.</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:25px">

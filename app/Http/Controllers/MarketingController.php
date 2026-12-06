@@ -117,7 +117,7 @@ class MarketingController extends Controller
     public function sitemap(): Response
     {
         $base = rtrim(config('seo.canonical_base') ?: config('app.url'), '/');
-        $paths = ['/', '/wedding-invitation-templates', '/privacy', '/terms'];
+        $paths = ['/', '/wedding-invitation-templates', '/debut-invitation-templates', '/privacy', '/terms'];
 
         foreach (array_keys(config('marketing_pages', [])) as $slug) {
             $paths[] = '/' . $slug;

@@ -142,7 +142,7 @@ class InvitationResource extends Resource
                     ->icon('heroicon-s-sparkles')
                     ->url(fn (InvitationWebsite $record): string => route('premium.show', $record->template->slug))
                     ->visible(fn (InvitationWebsite $record): bool =>
-                        ! InvitationPremium::has(Filament::auth()->user(), $record->template)),
+                        ! \App\Support\DebutInvitation::supports($record->template) && ! InvitationPremium::has(Filament::auth()->user(), $record->template)),
                 Action::make('manageRsvps')
                     ->label('Guest RSVPs')
                     ->icon('heroicon-s-users')
@@ -162,7 +162,13 @@ class InvitationResource extends Resource
                     ->icon('heroicon-s-photo')
                     ->url(fn (InvitationWebsite $record): string => route('wedding.photos.manage', $record))
                     ->visible(fn (InvitationWebsite $record): bool => \App\Support\CuratedWeddingDesign::isSpecialEditor($record->template)),
+                Action::make('editDebut')
+                    ->label('Edit debut & photos')
+                    ->icon('heroicon-s-pencil-square')
+                    ->url(fn (InvitationWebsite $record): string => route('debut.edit', $record))
+                    ->visible(fn (InvitationWebsite $record): bool => \App\Support\DebutInvitation::supports($record->template)),
                 Action::make('editContent')
+                    ->visible(fn (InvitationWebsite $record): bool => !\App\Support\DebutInvitation::supports($record->template))
                     ->label('Edit details')
                     ->icon('heroicon-s-document-text')
                     ->color('gray')

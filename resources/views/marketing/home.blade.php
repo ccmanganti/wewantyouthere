@@ -180,7 +180,7 @@
             </div>
             <div class="mkt-event-row">
                 <a class="mkt-event mkt-reveal" href="{{ route('marketing.templates') }}"><span class="event-glyph" aria-hidden="true"><i class="fa-solid fa-heart" aria-hidden="true"></i></span><div><h3>Weddings</h3><p>Explore designs now <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></p></div></a>
-                <div class="mkt-event soon mkt-reveal"><span class="event-glyph" aria-hidden="true"><i class="fa-solid fa-crown" aria-hidden="true"></i></span><div><h3>Debuts</h3><p>18 roses, candles and treasures</p><span class="soon-label">COMING SOON</span></div></div>
+                <a class="mkt-event mkt-reveal" href="{{ route('debut.catalog') }}"><span class="event-glyph" aria-hidden="true"><i class="fa-solid fa-star" aria-hidden="true"></i></span><div><h3>Debuts</h3><p>Explore 18th birthday designs <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></p></div></a>
                 <div class="mkt-event soon mkt-reveal"><span class="event-glyph" aria-hidden="true"><i class="fa-solid fa-cake-candles" aria-hidden="true"></i></span><div><h3>Birthdays</h3><p>Every age, every milestone</p><span class="soon-label">COMING SOON</span></div></div>
                 <div class="mkt-event soon mkt-reveal"><span class="event-glyph" aria-hidden="true"><i class="fa-solid fa-baby" aria-hidden="true"></i></span><div><h3>Christenings</h3><p>Families, ninong and ninang</p><span class="soon-label">COMING SOON</span></div></div>
             </div>
