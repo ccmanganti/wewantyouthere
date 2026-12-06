@@ -58,36 +58,36 @@
 .mb-editorial-gallery .mb-gallery-print.mb-gallery-wide .mb-gallery-image{aspect-ratio:var(--mb-image-ratio,3/2)}
 /* Each scene has a different visual entrance. Only descendants are animated,
    not entire scrolling sections, maps, album images or the envelope. */
-.mb-scene-enter[data-mb-scene="letter"] .mb-print{animation:mb-print-arrive .82s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="letter"] .mb-letter-copy h2{animation:mb-inscription .68s .12s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="letter"] .mb-letter-stamp{animation:mb-stamp .5s .24s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="showcase"] .mb-editorial-heading h2{animation:mb-type-reveal .8s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="gazette"] .mb-gazette-masthead{animation:mb-newspaper-masthead .7s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="gazette"] .mb-gazette-headline{animation:mb-type-reveal .74s .08s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="gazette"] .mb-gazette-portrait{animation:mb-column-left .76s .15s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="gazette"] .mb-gazette-story{animation:mb-column-right .76s .19s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="album"] .sg-book-left>span,.mb-scene-enter[data-mb-scene="album"] .sg-book-left>p{animation:mb-book-type .58s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="album"] .sg-book-left>span:nth-child(2){animation-delay:.06s}
-.mb-scene-enter[data-mb-scene="album"] .sg-book-left>span:nth-child(n+3){animation-delay:.12s}
-.mb-scene-enter[data-mb-scene="calendar"] .mb-countdown>div{animation:mb-counter-arrive .52s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="calendar"] .mb-countdown>div:nth-child(2){animation-delay:.06s}
-.mb-scene-enter[data-mb-scene="calendar"] .mb-countdown>div:nth-child(3){animation-delay:.12s}
-.mb-scene-enter[data-mb-scene="calendar"] .mb-countdown>div:nth-child(4){animation-delay:.18s}
-.mb-scene-enter[data-mb-scene="cinema"] .mb-cinematic-caption>span:nth-child(2){animation:mb-cinema-title .8s .1s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="schedule"] .mb-timeline-number{animation:mb-medallion .64s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="schedule"] .mb-timeline:nth-of-type(2) .mb-timeline-number{animation-delay:.16s}
-.mb-scene-enter[data-mb-scene="schedule"] .mb-venue-crest{animation:mb-medallion .66s .13s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="map"] .mb-map-heading-icon{animation:mb-map-pin .7s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="ticket"] .mb-ticket-crest{animation:mb-stamp .68s .1s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="attire"] .mb-swatch-card .mb-icon-label .mb-icon{animation:mb-medallion .58s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="gallery"] .mb-gallery-index{animation:mb-index-arrive .65s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="gallery-print"] .mb-gallery-image{animation:mb-photo-arrive .65s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="gallery-print"]:nth-child(even) .mb-gallery-image{animation-delay:.06s}
-.mb-scene-enter[data-mb-scene="traditions"] .mb-traditions-grid article .mb-kicker{animation:mb-inscription .6s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="finale"] .sg-finale-copy h2{animation:mb-cinema-title .8s .4s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="reply"] .mb-rsvp-heritage{animation:mb-stamp .72s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="reply"] .mb-rsvp-inner h2{animation:mb-type-reveal .65s .1s var(--mb-ease) backwards}
-.mb-scene-enter[data-mb-scene="farewell"] .mb-footer-crest{animation:mb-medallion .65s var(--mb-ease) backwards}
+[data-mb-scene="letter"] .mb-print.mb-scene-armed{animation:mb-print-arrive .82s var(--mb-ease) backwards}
+[data-mb-scene="letter"] .mb-letter-copy h2.mb-scene-armed{animation:mb-inscription .68s .12s var(--mb-ease) backwards}
+[data-mb-scene="letter"] .mb-letter-stamp.mb-scene-armed{animation:mb-stamp .5s .24s var(--mb-ease) backwards}
+[data-mb-scene="showcase"] .mb-editorial-heading h2.mb-scene-armed{animation:mb-type-reveal .8s var(--mb-ease) backwards}
+[data-mb-scene="gazette"] .mb-gazette-masthead.mb-scene-armed{animation:mb-newspaper-masthead .7s var(--mb-ease) backwards}
+[data-mb-scene="gazette"] .mb-gazette-headline.mb-scene-armed{animation:mb-type-reveal .74s .08s var(--mb-ease) backwards}
+[data-mb-scene="gazette"] .mb-gazette-portrait.mb-scene-armed{animation:mb-column-left .76s .15s var(--mb-ease) backwards}
+[data-mb-scene="gazette"] .mb-gazette-story.mb-scene-armed{animation:mb-column-right .76s .19s var(--mb-ease) backwards}
+[data-mb-scene="album"] .sg-book-left>span.mb-scene-armed,[data-mb-scene="album"] .sg-book-left>p.mb-scene-armed{animation:mb-book-type .58s var(--mb-ease) backwards}
+[data-mb-scene="album"] .sg-book-left>span:nth-child(2).mb-scene-armed{animation-delay:.06s}
+[data-mb-scene="album"] .sg-book-left>span:nth-child(n+3).mb-scene-armed{animation-delay:.12s}
+[data-mb-scene="calendar"] .mb-countdown>div.mb-scene-armed{animation:mb-counter-arrive .52s var(--mb-ease) backwards}
+[data-mb-scene="calendar"] .mb-countdown>div:nth-child(2).mb-scene-armed{animation-delay:.06s}
+[data-mb-scene="calendar"] .mb-countdown>div:nth-child(3).mb-scene-armed{animation-delay:.12s}
+[data-mb-scene="calendar"] .mb-countdown>div:nth-child(4).mb-scene-armed{animation-delay:.18s}
+[data-mb-scene="cinema"] .mb-cinematic-caption>span:nth-child(2).mb-scene-armed{animation:mb-cinema-title .8s .1s var(--mb-ease) backwards}
+[data-mb-scene="schedule"] .mb-timeline-number.mb-scene-armed{animation:mb-medallion .64s var(--mb-ease) backwards}
+[data-mb-scene="schedule"] .mb-timeline:nth-of-type(2) .mb-timeline-number.mb-scene-armed{animation-delay:.16s}
+[data-mb-scene="schedule"] .mb-venue-crest.mb-scene-armed{animation:mb-medallion .66s .13s var(--mb-ease) backwards}
+[data-mb-scene="map"] .mb-map-heading-icon.mb-scene-armed{animation:mb-map-pin .7s var(--mb-ease) backwards}
+[data-mb-scene="ticket"] .mb-ticket-crest.mb-scene-armed{animation:mb-stamp .68s .1s var(--mb-ease) backwards}
+[data-mb-scene="attire"] .mb-swatch-card .mb-icon-label .mb-icon.mb-scene-armed{animation:mb-medallion .58s var(--mb-ease) backwards}
+[data-mb-scene="gallery"] .mb-gallery-index.mb-scene-armed{animation:mb-index-arrive .65s var(--mb-ease) backwards}
+[data-mb-scene="gallery-print"] .mb-gallery-image.mb-scene-armed{animation:mb-photo-arrive .65s var(--mb-ease) backwards}
+[data-mb-scene="gallery-print"]:nth-child(even) .mb-gallery-image.mb-scene-armed{animation-delay:.06s}
+[data-mb-scene="traditions"] .mb-traditions-grid article .mb-kicker.mb-scene-armed{animation:mb-inscription .6s var(--mb-ease) backwards}
+[data-mb-scene="finale"] .sg-finale-copy h2.mb-scene-armed{animation:mb-cinema-title .8s .4s var(--mb-ease) backwards}
+[data-mb-scene="reply"] .mb-rsvp-heritage.mb-scene-armed{animation:mb-stamp .72s var(--mb-ease) backwards}
+[data-mb-scene="reply"] .mb-rsvp-inner h2.mb-scene-armed{animation:mb-type-reveal .65s .1s var(--mb-ease) backwards}
+[data-mb-scene="farewell"] .mb-footer-crest.mb-scene-armed{animation:mb-medallion .65s var(--mb-ease) backwards}
 @keyframes mb-print-arrive{from{transform:translate3d(-13px,16px,0) rotate(-6deg);opacity:.64}to{transform:rotate(-3deg);opacity:1}}
 @keyframes mb-inscription{from{translate:12px 0;opacity:.64}to{translate:0 0;opacity:1}}
 @keyframes mb-stamp{from{scale:.87;opacity:.65}to{scale:1;opacity:1}}

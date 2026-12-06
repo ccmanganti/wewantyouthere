@@ -5,12 +5,13 @@
     const intro = document.getElementById('mb-intro');
     const open = document.getElementById('mb-open');
     const replay = document.getElementById('mb-replay');
+    const portrait = intro.querySelector('.mb-intro-portrait img');
     let opening = false;
     let oldOverflow = '';
     function showIntro() {
         if (!intro.hidden) return;
         opening = false;
-        intro.classList.remove('opening','unsealed','reveal-letter','present-letter','dismiss');
+        intro.classList.remove('opening','unsealed','reveal-letter','present-letter','present-portrait','dismiss');
         main.classList.remove('sg-hero-open');
         oldOverflow = document.body.style.overflow;
         document.body.classList.add('mb-intro-active');
@@ -40,7 +41,17 @@
         setTimeout(() => intro.classList.add('unsealed'), 180);
         setTimeout(() => intro.classList.add('reveal-letter'), 740);
         setTimeout(() => intro.classList.add('present-letter'), 1600);
-        setTimeout(finishIntro, 2560);
+        // Never hold the guest on the envelope waiting for a photo. The
+        // small portrait starts loading with the cover; skip it on a slow or
+        // failed request and preserve the original single-letter sequence.
+        setTimeout(() => {
+            if (portrait && portrait.complete && portrait.naturalWidth) {
+                intro.classList.add('present-portrait');
+                setTimeout(finishIntro, 1300);
+            } else {
+                finishIntro();
+            }
+        }, 2560);
     });
     replay.addEventListener('click', () => {
         window.scrollTo({top:0,behavior:'instant'});
@@ -52,16 +63,12 @@
     });
     showIntro();
 
-    if (!reduced && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('mb-js');
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-            });
-        }, {threshold: .12, rootMargin:'0px 0px 40px 0px'});
-        document.querySelectorAll('.mb-reveal').forEach(el => observer.observe(el));
+    if (!reduced && window.MaisonBleuMotion) {
+        document.addEventListener('mb:intro-closed', () => {
+            if (document.documentElement.classList.contains('mb-js')) return;
+            document.documentElement.classList.add('mb-js');
+            window.MaisonBleuMotion.watch(document.querySelectorAll('.mb-reveal'), el=>el.classList.add('is-visible'));
+        },{once:true});
     }
 
     const countdown = document.getElementById('mb-countdown');

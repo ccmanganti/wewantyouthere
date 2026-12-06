@@ -24,15 +24,15 @@
         for(const scene of visible){
             const rect=scene.frame.getBoundingClientRect();
             if(rect.height<=0)continue;
-            const progress=Math.max(-1,Math.min(1,(height/2-(rect.top+rect.height/2))/((height+rect.height)/2)));
+            const progress=Math.max(-1,Math.min(1,(height*.5-(rect.top+rect.height/2))/(height*.65)));
             const art=scene.layer.dataset.mbArt;
             // Image displacement stays inside the 14% overscan. Art can
             // move further because it has its own clipped decorative frame.
             const amplitude=art
-                ? (art==='horizontal'?(innerWidth<=760?65:135):42)
+                ? (art==='horizontal'?(innerWidth<=760?130:260):95)
                 : scene.frame.hasAttribute('data-mb-safe-frame')
-                    ? Math.min(innerWidth<=760?14:24,rect.height*.027)
-                    : Math.min(innerWidth<=760?30:54,rect.height*.055);
+                    ? Math.min(innerWidth<=760?38:70,rect.height*.095)
+                    : Math.min(innerWidth<=760?48:85,rect.height*.10);
             const y=Math.round(progress*amplitude*10)/10;
             if(scene.last!==y)updates.push([scene,y,art]);
         }
@@ -88,22 +88,11 @@
         document.addEventListener('visibilitychange',schedule);
     }
     function startOrnaments(){
-        if(started||motion.matches)return;
+        if(started||motion.matches||!window.MaisonBleuMotion)return;
         started=true;
-        ornamentObserver=new IntersectionObserver(entries=>{
-            for(const entry of entries){
-                if(entry.isIntersecting){
-                    entry.target.classList.add('mb-ornament-visible');
-                    ornamentObserver.unobserve(entry.target);
-                }
-            }
-        },{threshold:.16});
-        document.querySelectorAll('[data-mb-ornament], [data-mb-reveal]').forEach(el=>{
-            if(el.getBoundingClientRect().top>innerHeight){
-                el.classList.add('mb-ornament-ready');
-                ornamentObserver.observe(el);
-            }
-        });
+        const elements=[...document.querySelectorAll('[data-mb-ornament], [data-mb-reveal]')];
+        elements.filter(el=>el.getBoundingClientRect().top>innerHeight).forEach(el=>el.classList.add('mb-ornament-ready'));
+        ornamentObserver=window.MaisonBleuMotion.watch(elements,el=>el.classList.add('mb-ornament-visible'),{delay:230});
     }
     function afterIntro(){
         if(motion.matches)return;

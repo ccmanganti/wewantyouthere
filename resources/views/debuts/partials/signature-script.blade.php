@@ -136,26 +136,14 @@
         },{passive:true});
         book.addEventListener('touchcancel',()=>{x=null;y=null;},{passive:true});
     }
-    if (!reduced && 'IntersectionObserver' in window) {
-        // Set initial states only for offscreen scenes. Already-visible content
-        // stays visible on back navigation and anchor links.
-        const scenes = [...document.querySelectorAll('[data-ticket], .sg-finale')];
-        const observer = new IntersectionObserver(entries => {
-            for(const entry of entries) {
-                if(!entry.isIntersecting)continue;
-                entry.target.classList.add('sg-scene-visible');
-                observer.unobserve(entry.target);
-            }
-        },{threshold:.18});
-        for(const scene of scenes) {
-            const rect=scene.getBoundingClientRect();
-            if(rect.top>innerHeight && rect.height>0) {
-                scene.classList.add('sg-scene-ready');
-                observer.observe(scene);
-                scene.addEventListener('focusin',()=>scene.classList.add('sg-scene-visible'),{once:true});
-            }
-        }
-        root.classList.add('sg-polished');
+    if (!reduced && window.MaisonBleuMotion) {
+        document.addEventListener('mb:intro-closed', () => {
+            const scenes = [...document.querySelectorAll('[data-ticket], .sg-finale')];
+            const waiting = scenes.filter(scene=>scene.getBoundingClientRect().top>innerHeight);
+            waiting.forEach(scene=>scene.classList.add('sg-scene-ready'));
+            window.MaisonBleuMotion.watch(waiting,el=>el.classList.add('sg-scene-visible'),{delay:260});
+            root.classList.add('sg-polished');
+        },{once:true});
     }
 })();
 </script>

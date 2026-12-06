@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101c30">
-<meta name="wwyt-design" content="maison-bleu-gazette-v7">
+<meta name="wwyt-design" content="maison-bleu-duet-v8">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
@@ -13,6 +13,7 @@
 @include('debuts.partials.heritage-styles')
 @include('debuts.partials.editorial-styles')
 @include('debuts.partials.gazette-styles')
+@include('debuts.partials.duet-styles')
 </head>
 <body>
 @php
@@ -62,7 +63,7 @@
 @endphp
 @if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
 
-<main id="mb-main" data-maison-edition="gazette-v7">
+<main id="mb-main" data-maison-edition="duet-v8">
     <header class="mb-hero" id="top">
         <div class="mb-hero-photo" data-mb-parallax data-mb-safe-frame>
             @if($countPhotos)
@@ -237,6 +238,14 @@
             <span class="mb-envelope-back" aria-hidden="true"></span>
             <span class="mb-flap-open" aria-hidden="true"></span>
             <span class="mb-intro-letter"><span class="mb-letter-border"><span class="mb-letter-crest">{{ $initials ?: 'XVIII' }}</span><small>YOU ARE CORDIALLY INVITED</small><strong>{{ $name }}</strong><span class="mb-letter-date">{{ $date?->format('F j, Y') }}</span><span class="mb-letter-bottom">THE EIGHTEENTH CHAPTER</span></span></span>
+            @if($countPhotos)
+            <span class="mb-intro-portrait" aria-hidden="true">
+                <span class="mb-intro-portrait-print">
+                    <img src="{{ $albumPhotoList[0] }}" alt="" loading="eager" decoding="async" fetchpriority="high">
+                    <span>{{ $first ?: $name }} &nbsp; · &nbsp; XVIII</span>
+                </span>
+            </span>
+            @endif
             <span class="mb-envelope-pocket" aria-hidden="true"></span>
             <span class="mb-envelope-flap" aria-hidden="true"></span>
             <span class="mb-wax" aria-hidden="true"><span>{{ $initials ?: '18' }}</span></span>
@@ -253,6 +262,7 @@
     <button class="mb-lb-next" type="button" aria-label="Next portrait">@include('debuts.partials.heritage-icon',['icon'=>'right'])</button>
     <span class="mb-lb-count" aria-live="polite"></span>
 </dialog>
+@include('debuts.partials.visible-motion')
 @include('debuts.partials.maison-bleu-script')
 @include('debuts.partials.signature-script')
 @include('debuts.partials.heritage-motion')
