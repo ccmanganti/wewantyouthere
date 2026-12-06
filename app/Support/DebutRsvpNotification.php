@@ -17,6 +17,9 @@ class DebutRsvpNotification
             if (!$owner || !filter_var($owner, FILTER_VALIDATE_EMAIL)) {
                 throw new \RuntimeException('No valid invitation owner email.');
             }
+            if (!config('mail.mailers.rsvp_smtp.password')) {
+                throw new \RuntimeException('RSVP SMTP mailbox is not configured.');
+            }
             $details = [
                 'event' => trim($website->answers['debutante_name'] ?? $website->name),
                 'event_title' => $website->answers['event_title'] ?? '18th Birthday',

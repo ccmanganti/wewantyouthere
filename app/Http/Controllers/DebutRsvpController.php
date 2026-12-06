@@ -26,7 +26,7 @@ class DebutRsvpController extends Controller
 
         if ($validator->fails()) {
             if ($request->expectsJson()) throw new ValidationException($validator);
-            return redirect()->route('wedding.show', $website->slug)->withFragment('rsvp')
+            return redirect()->to(route('wedding.show', $website->slug).'#rsvp')
                 ->withErrors($validator, 'debutRsvp')
                 ->withInput($request->only(['guest_name','attendance','message']))
                 ->with('debut_rsvp_return', true);
@@ -54,7 +54,7 @@ class DebutRsvpController extends Controller
             return response()->json(['message' => $message], 201);
         }
 
-        return redirect()->route('wedding.show', $website->slug)->withFragment('rsvp')
+        return redirect()->to(route('wedding.show', $website->slug).'#rsvp')
             ->with('debut_rsvp_success', $message)->with('debut_rsvp_return', true);
     }
 }

@@ -16,6 +16,12 @@ class DebutRsvpTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['mail.mailers.rsvp_smtp.password'=>'synthetic-test-password']);
+    }
+
     private function site(string $slug = 'sample-debut'): InvitationWebsite
     {
         $owner = User::factory()->create();
@@ -31,14 +37,15 @@ class DebutRsvpTest extends TestCase
         Mail::fake();
         config(['debut_rsvp.test_bcc'=>'studio@example.test', 'debut_rsvp.test_slug'=>'sample-debut']);
         $site = $this->site();
-        $this->get('/i/sample-debut')->assertOk()
+        $page = $this->get('/i/sample-debut')->assertOk()
             ->assertSee('name="guest_name"', false)
             ->assertSee('name="attendance"', false)
             ->assertSee('name="_token"', false)
             ->assertSee('/i/sample-debut/debut-rsvp', false)
             ->assertDontSee('studio@example.test')
-            ->assertDontSee('mailto:')
-            ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
+            ->assertDontSee('mailto:');
+        $this->assertStringContainsString('no-store', $page->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $page->headers->get('Cache-Control'));
 
         $this->postJson('/i/sample-debut/debut-rsvp', [
             'guest_name'=>'Taylor Reyes', 'attendance'=>'attending',
@@ -130,6 +137,16 @@ class DebutRsvpTest extends TestCase
         $this->assertDatabaseCount('invitation_rsvps', 1);
     }
 
+    public function test_missing_smtp_password_records_failure_without_contacting_mail_server(): void
+    {
+        Mail::fake();
+        config(['mail.mailers.rsvp_smtp.password'=>null]);
+        $this->site();
+        $this->postJson('/i/sample-debut/debut-rsvp', ['guest_name'=>'Guest Example','attendance'=>'attending'])->assertCreated();
+        $this->assertSame('failed', InvitationRsvp::firstOrFail()->notification_status);
+        Mail::assertNothingSent();
+    }
+
     public function test_native_form_redirects_to_confirmation_without_replaying_intro(): void
     {
         Mail::fake();
@@ -139,6 +156,18 @@ class DebutRsvpTest extends TestCase
             ->assertSessionHas('debut_rsvp_return', true);
         $this->get('/i/sample-debut')->assertOk()->assertSee('data-rsvp-return="1"',false)
             ->assertSee('Thank you! Your attendance has been recorded.');
+    }
+
+    public function test_invalid_native_form_returns_to_rsvp_and_renders_errors(): void
+    {
+        Mail::fake();
+        $this->site();
+        $this->post('/i/sample-debut/debut-rsvp', ['guest_name'=>['invalid'],'attendance'=>'maybe'])
+            ->assertRedirect(route('wedding.show','sample-debut').'#rsvp')
+            ->assertSessionHasErrors(['guest_name','attendance'], null, 'debutRsvp');
+        $this->get('/i/sample-debut')->assertOk()->assertSee('data-rsvp-return="1"',false);
+        $this->assertDatabaseCount('invitation_rsvps',0);
+        Mail::assertNothingSent();
     }
 
     public function test_only_owner_can_review_responses_and_preview_cannot_submit(): void

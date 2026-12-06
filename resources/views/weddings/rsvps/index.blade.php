@@ -46,7 +46,7 @@
                             <td>{{ $response->guest_count }}</td>
                             <td class="answer">{{ $response->message ?: '—' }}</td>
                             <td>{{ $response->created_at?->format('M j, Y g:i A') }}</td>
-                            @if(\App\Support\DebutInvitation::supports($website->template))<td>{{ match($response->notification_status) { 'sent' => 'Accepted by mail server', 'failed' => 'Send failed — response saved', 'pending' => 'Pending', default => 'Not tracked' } }}</td>@endif
+                            @if(\App\Support\DebutInvitation::supports($website->template))<td>{{ match($response->notification_status) { 'sent' => 'Accepted by mail server', 'failed' => 'Send failed — response saved (#'.$response->id.')', 'pending' => 'Pending', default => 'Not tracked' } }}</td>@endif
                         </tr>
                     @endforeach
                 </tbody>

@@ -202,6 +202,30 @@ const {chromium}=require('playwright');
       await page.close();
       console.log('Maison Bleu passed at '+viewport.width+'px');
     }
+    // Exercise the real JS submission path with a same-origin synthetic endpoint.
+    const rsvpPage=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    await fixture(rsvpPage);
+    let posted=0;
+    const liveHtml=html.replace('data-rsvp-live="0"','data-rsvp-live="1" method="POST" action="/test-rsvp"')
+        .replace('type="button" disabled>Send my RSVP','type="submit"><span data-submit-label>Send my RSVP</span>');
+    await rsvpPage.route('https://invitation-fixture.test/**',async route=>{
+      if(route.request().method()==='POST'){
+        posted++;
+        const body=route.request().postData();
+        assert.ok(body.includes('guest_name')&&body.includes('Sample Invitee')&&body.includes('attending'));
+        await route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({message:'Thank you! Your attendance has been recorded.'})});
+      }else await route.fulfill({status:200,contentType:'text/html',body:liveHtml});
+    });
+    await rsvpPage.goto('https://invitation-fixture.test/');
+    await rsvpPage.locator('#mb-open').click();
+    await rsvpPage.locator('#mb-intro').waitFor({state:'hidden'});
+    await rsvpPage.locator('#mb-guest-name').fill('Sample Invitee');
+    await rsvpPage.locator('input[name=attendance][value=attending]').check();
+    await rsvpPage.locator('#mb-rsvp-form button[type=submit]').click();
+    await rsvpPage.locator('#mb-rsvp-status[data-kind=success]').waitFor({state:'visible'});
+    assert.equal(posted,1);
+    assert.equal(await rsvpPage.locator('#mb-rsvp-form').isVisible(),false);
+    await rsvpPage.close();
     const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
     await fixture(reduced);
     await reduced.setContent(html);
