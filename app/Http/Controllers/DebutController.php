@@ -105,6 +105,7 @@ class DebutController extends Controller
         abort_unless($website->status === 'published' && DebutInvitation::supports($website->template), 404);
         return view('debuts.show', ['template' => $website->template, 'website' => $website,
             'answers' => $website->answers ?? [], 'photos' => DebutInvitation::photoUrls($website),
-            'albumPhotos' => DebutInvitation::photoUrls($website, true)]);
+            'albumPhotos' => DebutInvitation::photoUrls($website, true),
+            'photoSizes' => DebutInvitation::photoSizes($website)]);
     }
 }

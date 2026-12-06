@@ -1,5 +1,5 @@
 @if(filled($address))
-<section class="mb-map-section" aria-labelledby="mb-map-title">
+<section class="mb-map-section" data-mb-scene="map" aria-labelledby="mb-map-title">
     <div class="mb-map-heading">
         <div><span class="mb-kicker">The destination</span><h3 id="mb-map-title">Find your <em>way there.</em></h3></div>
         @include('debuts.partials.heritage-icon',['icon'=>'pin','iconClass'=>'mb-map-heading-icon'])

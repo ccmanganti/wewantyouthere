@@ -1,5 +1,5 @@
 @if($countPhotos>2)
-<section class="sg-album mb-section" aria-labelledby="sg-album-title">
+<section class="sg-album mb-section" data-mb-scene="album" aria-labelledby="sg-album-title">
  <div class="sg-album-heading"><span class="mb-kicker">From the private collection</span><h2 id="sg-album-title">A study in <em>eighteen.</em></h2><p>Explore the pages of a new chapter.</p></div>
  <div class="sg-book" id="sg-book">
   <div class="sg-book-spread">

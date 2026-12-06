@@ -30,7 +30,9 @@
             // move further because it has its own clipped decorative frame.
             const amplitude=art
                 ? (art==='horizontal'?(innerWidth<=760?65:135):42)
-                : Math.min(innerWidth<=760?30:54,rect.height*.055);
+                : scene.frame.hasAttribute('data-mb-safe-frame')
+                    ? Math.min(innerWidth<=760?14:24,rect.height*.027)
+                    : Math.min(innerWidth<=760?30:54,rect.height*.055);
             const y=Math.round(progress*amplitude*10)/10;
             if(scene.last!==y)updates.push([scene,y,art]);
         }

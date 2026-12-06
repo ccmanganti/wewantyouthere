@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101c30">
-<meta name="wwyt-design" content="maison-bleu-editorial-v6">
+<meta name="wwyt-design" content="maison-bleu-gazette-v7">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
 @include('debuts.partials.motion-polish-styles')
 @include('debuts.partials.heritage-styles')
 @include('debuts.partials.editorial-styles')
+@include('debuts.partials.gazette-styles')
 </head>
 <body>
 @php
@@ -43,6 +44,17 @@
     $countPhotos = count($photoList);
     $albumPhotoList = array_values($albumPhotos ?? $photoList);
     if (count($albumPhotoList) !== $countPhotos) $albumPhotoList = $photoList;
+    $photoSizeList = array_values($photoSizes ?? []);
+    $portraitRatio = function (int $index, string $fallback = '2 / 3') use ($photoSizeList) {
+        $size = $photoSizeList[$index] ?? null;
+        return $size && $size[0] > 0 && $size[1] > 0 ? ((int)$size[0]).' / '.((int)$size[1]) : $fallback;
+    };
+    $isWide = fn(int $index) => isset($photoSizeList[$index][0], $photoSizeList[$index][1]) ? $photoSizeList[$index][0] > $photoSizeList[$index][1] : $index === 2;
+    $wideIndex = $countPhotos > 2 ? 2 : 0;
+    foreach ($photoSizeList as $index => $size) {
+        if ($size && $size[0] > $size[1] && isset($photoList[$index])) { $wideIndex = $index; break; }
+    }
+    $gazetteIndex = min(5, max(0, $countPhotos - 1));
     $monthFirst = $date?->startOfMonth();
     $firstWeekday = $monthFirst?->dayOfWeek ?? 0;
     $daysInMonth = $date?->daysInMonth ?? 0;
@@ -50,7 +62,7 @@
 @endphp
 @if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
 
-<main id="mb-main" data-maison-edition="editorial-v6">
+<main id="mb-main" data-maison-edition="gazette-v7">
     <header class="mb-hero" id="top">
         <div class="mb-hero-photo" data-mb-parallax>
             @if($countPhotos)
@@ -82,10 +94,10 @@
         <div><a href="#celebration">Invitation</a><a href="#details">Details</a><a href="#venue">Venue</a>@if($countPhotos>1)<a href="#portraits">Portraits</a>@endif<a href="#rsvp">RSVP</a></div><span class="mb-reading-progress" aria-hidden="true"></span>
     </nav>
 
-    <section class="mb-letter-section mb-section mb-deckled-letter" id="celebration">
+    <section class="mb-letter-section mb-section mb-deckled-letter" id="celebration" data-mb-scene="letter">
         <div class="mb-letter-photo mb-reveal">
             @if($countPhotos>1)
-                <figure class="mb-print"><img src="{{ $photoList[1] }}" alt="Celebrant editorial portrait" loading="lazy" decoding="async"><figcaption>THE EIGHTEENTH CHAPTER &nbsp; · &nbsp; 01</figcaption></figure>
+                <figure class="mb-print"><img style="aspect-ratio:{{ $portraitRatio(1) }}" src="{{ $photoList[1] }}" alt="Celebrant editorial portrait" loading="lazy" decoding="async"><figcaption>THE EIGHTEENTH CHAPTER &nbsp; · &nbsp; 01</figcaption></figure>
             @else
                 <div class="mb-paper-monogram"><span>XVIII</span><small>A NEW CHAPTER</small></div>
             @endif
@@ -105,9 +117,10 @@
     </section>
 
     @include('debuts.partials.editorial-showcase')
+    @include('debuts.partials.gazette')
     @include('debuts.partials.signature-album')
     @if($date)
-    <section class="mb-calendar-section mb-section mb-deckled-calendar" id="details">
+    <section class="mb-calendar-section mb-section mb-deckled-calendar" id="details" data-mb-scene="calendar">
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">02 / Save the date</span><h2>Circle the date.</h2><p>One evening. A lifetime of memories.</p></div>
         <div class="mb-calendar-layout">
             <article class="mb-calendar mb-reveal" data-mb-ornament>
@@ -138,13 +151,13 @@
     @endif
 
     @if($countPhotos>2)
-    <section class="mb-cinematic mb-deckled-photo" data-mb-parallax aria-label="A portrait of the celebrant">
-        <img src="{{ $photoList[2] }}" alt="Wide editorial portrait" data-mb-depth loading="lazy" decoding="async">
+    <section class="mb-cinematic mb-deckled-photo" data-mb-parallax data-mb-scene="cinema" data-mb-safe-frame style="--mb-image-ratio:{{ $portraitRatio($wideIndex, '3 / 2') }}" aria-label="A portrait of the celebrant">
+        <img src="{{ $photoList[$wideIndex] }}" alt="Editorial landscape feature" data-mb-depth loading="lazy" decoding="async">
         <div class="mb-paper-edge mb-paper-edge-top" aria-hidden="true">@include('debuts.partials.paper-edge')</div><div class="mb-paper-edge mb-paper-edge-bottom" aria-hidden="true">@include('debuts.partials.paper-edge')</div><div class="mb-cinematic-edge" aria-hidden="true"></div><div class="mb-cinematic-caption"><span>CHAPTER XVIII</span><span>The art of becoming.</span><span>THE DEBUT EDITION</span></div>
     </section>
     @endif
 
-    <section class="mb-schedule-section mb-section" @unless($date)id="details"@endunless>
+    <section class="mb-schedule-section mb-section" data-mb-scene="schedule" @unless($date)id="details"@endunless>
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">03 / The evening</span><h2>Meet me there.</h2><p>A special occasion shared with the people who matter.</p></div>
         <div class="mb-schedule-layout">
             <article class="mb-schedule mb-reveal">
@@ -166,7 +179,7 @@
 
     @include('debuts.partials.signature-ticket')
     @if(filled($attire)||filled($motif))
-    <section class="mb-attire-section mb-section">
+    <section class="mb-attire-section mb-section" data-mb-scene="attire">
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">04 / The dress edit</span><h2>Elegance, <em>in good company.</em></h2><p>Dress for a memorable evening.</p></div>
         <div class="mb-attire-layout">
             @if(filled($attire))<article class="mb-swatch-card mb-reveal"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'attire']) Guest dress code</span><h3>{{ \Illuminate\Support\Str::before($attire,' (') }}</h3>
@@ -183,11 +196,11 @@
     @include('debuts.partials.editorial-gallery')
 
     @if($people)
-    <section class="mb-traditions mb-section"><div class="mb-section-heading mb-reveal"><span class="mb-kicker">The people who matter</span><h2>Celebrating together.</h2></div><div class="mb-traditions-grid">@foreach($people as $key=>$value)<article class="mb-reveal"><span class="mb-kicker">{{ config('debut.fields.'.$key.'.0') }}</span><p>{{ $value }}</p></article>@endforeach</div></section>
+    <section class="mb-traditions mb-section" data-mb-scene="traditions"><div class="mb-section-heading mb-reveal"><span class="mb-kicker">The people who matter</span><h2>Celebrating together.</h2></div><div class="mb-traditions-grid">@foreach($people as $key=>$value)<article class="mb-reveal"><span class="mb-kicker">{{ config('debut.fields.'.$key.'.0') }}</span><p>{{ $value }}</p></article>@endforeach</div></section>
     @endif
 
     @include('debuts.partials.signature-finale')
-    <section class="mb-rsvp mb-section mb-deckled-rsvp" id="rsvp">
+    <section class="mb-rsvp mb-section mb-deckled-rsvp" id="rsvp" data-mb-scene="reply">
         <div class="mb-rsvp-inner mb-reveal">
             @include('debuts.partials.heritage-corners')
             @include('debuts.partials.heritage-crest',['crestClass'=>'mb-rsvp-heritage'])
@@ -210,7 +223,7 @@
             @if(filled($answers['gift_message']??null))<div class="mb-gift"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'gift']) A note on gifts</span><p>{{ $answers['gift_message'] }}</p></div>@endif
         </div>
     </section>
-    <footer class="mb-footer">@include('debuts.partials.heritage-crest',['crestClass'=>'mb-footer-crest'])<span class="mb-kicker">The eighteenth chapter</span><p class="mb-signature">{{ $first ?: $name }}</p>@if($date)<span>{{ $date->format('d · m · Y') }}</span>@endif
+    <footer class="mb-footer" data-mb-scene="farewell">@include('debuts.partials.heritage-crest',['crestClass'=>'mb-footer-crest'])<span class="mb-kicker">The eighteenth chapter</span><p class="mb-signature">{{ $first ?: $name }}</p>@if($date)<span>{{ $date->format('d · m · Y') }}</span>@endif
         <div>@if($website)<a href="{{ route('wedding.qr',['slug'=>$website->slug,'download'=>1]) }}">Download QR</a><span> · </span>@endif<a href="#top">Back to top</a><span> · </span><button type="button" id="mb-replay">Replay invitation</button></div>
     </footer>
 </main>
@@ -243,5 +256,6 @@
 @include('debuts.partials.maison-bleu-script')
 @include('debuts.partials.signature-script')
 @include('debuts.partials.heritage-motion')
+@include('debuts.partials.gazette-motion')
 </body>
 </html>

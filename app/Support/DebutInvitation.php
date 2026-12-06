@@ -98,7 +98,9 @@ class DebutInvitation
                 if (!$ext) throw new RuntimeException('Unsupported portrait format.');
                 $path = $upload->storeAs('wedding-sites/'.$website->id.'/debut', $slot.'.'.$ext, 'local');
                 if (!$path) throw new RuntimeException('Unable to save portrait.');
-                $added[$slot] = ['path' => $path, 'mime' => $mime, 'position' => $position];
+                $size = @getimagesize(Storage::disk('local')->path($path));
+                $added[$slot] = ['path' => $path, 'mime' => $mime, 'position' => $position,
+                    'width' => (int)($size[0] ?? 0), 'height' => (int)($size[1] ?? 0)];
                 DebutPortraits::optimize($path);
             }
             $website->update(['media' => array_replace(array_filter($media, fn ($key) => !str_starts_with($key, 'debut_'), ARRAY_FILTER_USE_KEY), $added)]);
@@ -109,6 +111,32 @@ class DebutInvitation
         foreach ($media as $key => $entry) {
             if (str_starts_with($key, 'debut_') && isset($entry['path'])) Storage::disk('local')->delete([$entry['path'], DebutPortraits::variantPath($entry['path'])]);
         }
+    }
+
+    /**
+     * Match the exact photoUrls order. Read headers only for older uploads
+     * without saved dimensions; never decode or resize on a guest request.
+     */
+    public static function photoSizes(InvitationWebsite $website): array
+    {
+        $sizes = [];
+        $media = $website->media ?? [];
+        uasort($media, fn ($a, $b) => ($a['position'] ?? PHP_INT_MAX) <=> ($b['position'] ?? PHP_INT_MAX));
+        foreach ($media as $slot => $entry) {
+            if (!preg_match('/^debut_[a-z0-9]{16}$/D', $slot)) continue;
+            $width = (int)($entry['width'] ?? 0);
+            $height = (int)($entry['height'] ?? 0);
+            if (($width < 1 || $height < 1) && str_starts_with($entry['path'] ?? '', 'wedding-sites/'.$website->id.'/debut/')) {
+                $path = Storage::disk('local')->path($entry['path']);
+                if (is_file($path)) {
+                    $size = @getimagesize($path);
+                    $width = (int)($size[0] ?? 0);
+                    $height = (int)($size[1] ?? 0);
+                }
+            }
+            $sizes[] = $width > 0 && $height > 0 ? [$width, $height] : null;
+        }
+        return $sizes;
     }
 
     public static function photoUrls(InvitationWebsite $website, bool $album = false): array
