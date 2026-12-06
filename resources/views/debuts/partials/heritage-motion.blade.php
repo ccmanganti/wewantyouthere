@@ -24,14 +24,15 @@
         for(const scene of visible){
             const rect=scene.frame.getBoundingClientRect();
             if(rect.height<=0)continue;
-            const progress=Math.max(-1,Math.min(1,(height*.5-(rect.top+rect.height/2))/(height*.65)));
+            const progress=Math.max(-1,Math.min(1,(height/2-(rect.top+rect.height/2))/((height+rect.height)/2)));
             const art=scene.layer.dataset.mbArt;
-            // Image displacement stays inside the 14% overscan. Art can
-            // move further because it has its own clipped decorative frame.
+            // Portrait displacement stays inside the reserved inner margins.
+            // Oversized decorative art has a separate clipped frame.
             const amplitude=art
                 ? (art==='horizontal'?(innerWidth<=760?130:260):95)
                 : scene.frame.hasAttribute('data-mb-safe-frame')
-                    ? Math.min(innerWidth<=760?38:70,rect.height*.095)
+                    ? Math.min(innerWidth<=760?38:70,rect.height*.095,scene.layer.parentElement.clientHeight*.085,
+                        scene.frame.classList.contains('mb-cinematic')?Math.min(95,Math.max(45,innerWidth*.07))-3:Infinity)
                     : Math.min(innerWidth<=760?48:85,rect.height*.10);
             const y=Math.round(progress*amplitude*10)/10;
             if(scene.last!==y)updates.push([scene,y,art]);

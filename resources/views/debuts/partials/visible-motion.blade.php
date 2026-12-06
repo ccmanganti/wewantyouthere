@@ -20,17 +20,19 @@
             cancel(el);remaining.delete(el);observer?.unobserve(el);
             el.removeEventListener('focusin',onFocus);
             reveal(el);
+            if(!remaining.size)disconnect();
         }
         function onFocus(event){finish(event.currentTarget);}
         function disconnect(){
             observer?.disconnect();
-            for(const el of remaining)cancel(el);
+            for(const el of remaining){cancel(el);el.removeEventListener('focusin',onFocus);}
             preference.removeEventListener?.('change',onPreference);
+            document.removeEventListener('mb:intro-closed',resume);
+            removeEventListener('resize',onResize);
         }
         function onPreference(event){
             if(event.matches){for(const el of [...remaining])finish(el);disconnect();}
         }
-        if(!('IntersectionObserver'in window)||preference.matches){targets.forEach(finish);return {disconnect};}
         function queue(el){
             if(!remaining.has(el)||pending.has(el)||!intro.hidden||!visible(el))return;
             pending.set(el,setTimeout(()=>{
@@ -52,7 +54,10 @@
         // Replay may temporarily cover an already-scrolled section. Reobserve
         // when it closes rather than consuming effects behind the overlay.
         const resume=()=>{for(const el of remaining)queue(el);};
+        const onResize=()=>{if(remaining.size)observe();};
+        if(!targets.length||!('IntersectionObserver'in window)||preference.matches){targets.forEach(finish);return {disconnect};}
         document.addEventListener('mb:intro-closed',resume);
+        addEventListener('resize',onResize,{passive:true});
         preference.addEventListener?.('change',onPreference);
         targets.forEach(el=>el.addEventListener('focusin',onFocus));
         observe();

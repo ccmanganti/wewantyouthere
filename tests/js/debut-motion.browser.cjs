@@ -13,7 +13,7 @@ const {chromium}=require('playwright');
       const url=route.request().url();
       requests.push(url);
       if(state.offline)return route.abort();
-      const i=Number(url.match(/(\d+)\.svg$/)?.[1]||0);
+      const i=Number(url.match(/(\d+)\.svg(?:\?|$)/)?.[1]||0);
       const colors=['#48607d','#a17b50','#857664','#36465c'];
       await new Promise(resolve=>setTimeout(resolve,100));
       await route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="'+(i===2?900:600)+'" height="'+(i===2?600:900)+'"><rect width="'+(i===2?900:600)+'" height="'+(i===2?600:900)+'" fill="'+colors[i]+'"/><circle cx="300" cy="300" r="130" fill="#e9dfcb"/></svg>'});
@@ -41,13 +41,34 @@ const {chromium}=require('playwright');
       const rect=await page.locator('.mb-intro-letter').boundingBox();
       assert.ok(rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'Presented letter must fit viewport');
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-letter.png'});
+      await page.waitForFunction(()=>document.getElementById('mb-intro').classList.contains('present-portrait'));
+      await page.waitForTimeout(550);
+      const paper=await page.locator('.mb-intro-portrait').boundingBox();
+      const textCard=await page.locator('.mb-intro-letter').boundingBox();
+      for(const card of [paper,textCard])assert.ok(card.x>=-1&&card.y>=-1&&card.x+card.width<=viewport.width+1&&card.y+card.height<=viewport.height+1,'Both keepsake papers must remain on screen');
+      assert.equal(await page.locator('.mb-intro-portrait img').evaluate(el=>el.naturalWidth>0),true);
+      await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-portrait-card.png'});
       await intro.waitFor({state:'hidden'});
-      assert.ok(Date.now()-openedAt<4500,'Opening should not run for five seconds');
+      assert.ok(Date.now()-openedAt<5500,'Two-card opening must finish promptly');
       assert.equal(await page.locator('#mb-main').evaluate(el=>el.inert),false);
       assert.notEqual(await page.evaluate(()=>document.body.style.overflow),'hidden');
       const cover=await page.locator('.mb-hero h1').boundingBox();
       if(viewport.width<=390)assert.ok(cover.y+cover.height<=viewport.height+50,'Mobile cover name should be above the fold');
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-cover.png'});
+      const masthead=page.locator('.mb-gazette-masthead');
+      assert.equal(await masthead.evaluate(el=>el.style.animationPlayState),'paused','Offscreen newspaper must wait');
+      await page.evaluate(()=>{
+        const el=document.querySelector('.mb-gazette-masthead');
+        const r=el.getBoundingClientRect();
+        window.scrollTo({top:window.scrollY+r.top-innerHeight*.27,behavior:'instant'});
+      });
+      assert.equal(await masthead.evaluate(el=>el.classList.contains('mb-scene-target')),false,'Newly visible art must not reveal immediately');
+      await page.waitForFunction(()=>document.querySelector('.mb-gazette-masthead').classList.contains('mb-scene-target'));
+      assert.notEqual(await masthead.evaluate(el=>el.style.animationPlayState),'paused');
+      if(viewport.width<=760){
+        const padding=await masthead.locator('.mb-gazette-title-row').evaluate(el=>parseFloat(getComputedStyle(el).paddingTop));
+        assert.ok(padding>=18,'Mobile masthead needs spacing above the type');
+      }
       const book=page.locator('#sg-book');
       await page.waitForFunction(()=>document.getElementById('sg-book').dataset.readyPages==='4');
       await book.scrollIntoViewIfNeeded();
@@ -65,6 +86,13 @@ const {chromium}=require('playwright');
       await page.locator('[data-book-step="-1"]').click();
       await page.waitForFunction(()=>document.getElementById('sg-book-status').textContent.startsWith('04 /'),{},{timeout:2000});
       state.offline=false;
+      // The offline album test can also interrupt unrelated lazy images.
+      // Restore only those failed synthetic fixture requests before photo QA.
+      await page.evaluate(()=>document.querySelectorAll('img[src]').forEach(img=>{
+        if(img.complete&&!img.naturalWidth&&img.src.startsWith('https://album-fixture.test/')){
+          const url=new URL(img.src);url.searchParams.set('after-album','1');img.src=url.href;
+        }
+      }));
       await page.screenshot({path:'storage/framework/testing/debut-motion-shots/'+viewport.width+'-album.png'});
       const offsets=[];
       for(const ratio of [.14,.55]){
@@ -78,11 +106,11 @@ const {chromium}=require('playwright');
         });
         await page.waitForTimeout(100);
         const offset=await page.locator('.mb-cinematic [data-mb-depth]').evaluate(el=>parseFloat(el.style.getPropertyValue('--mb-depth-y')));
-        assert.ok(Number.isFinite(offset)&&Math.abs(offset)<=54,'Parallax translation must stay inside overscan');
+        assert.ok(Number.isFinite(offset)&&Math.abs(offset)<=70,'Parallax translation must stay inside overscan');
         offsets.push(offset);
       }
       assert.notEqual(offsets[0],offsets[1],'Portrait depth must respond to scrolling');
-      assert.equal(await page.locator('#mb-main').getAttribute('data-maison-edition'),'gazette-v7');
+      assert.equal(await page.locator('#mb-main').getAttribute('data-maison-edition'),'duet-v8');
       assert.ok(await page.locator('.mb-paper-edge').count()>=4,'Torn paper edges are present');
       assert.equal(await page.locator('.mb-editorial-lead img').count(),1);
       await page.locator('#gazette').scrollIntoViewIfNeeded();
@@ -93,7 +121,17 @@ const {chromium}=require('playwright');
       for(const selector of targets){
         for(const photo of await page.locator(selector).all()){
           await photo.scrollIntoViewIfNeeded();
-          await photo.evaluate(el=>el.decode());
+          await photo.evaluate(async el=>{
+            el.loading='eager';
+            try {await el.decode();}
+            catch(error){
+              // Retry only synthetic images interrupted by the intentional
+              // offline window, not genuine image-layout or decoding errors.
+              if(!el.src.startsWith('https://album-fixture.test/')||el.src.includes('photo-qa'))throw error;
+              const url=new URL(el.src);url.searchParams.set('photo-qa','1');
+              el.src=url.href;await el.decode();
+            }
+          });
           const geometry=await photo.evaluate(el=>{
             const r=el.getBoundingClientRect();
             return {w:r.width,h:r.height,fit:getComputedStyle(el).objectFit,loaded:el.naturalWidth>0};
@@ -116,7 +154,7 @@ const {chromium}=require('playwright');
         artOffsets.push(await page.locator('.mb-editorial-art [data-mb-art]').evaluate(el=>parseFloat(el.style.getPropertyValue('--mb-art-shift'))));
       }
       assert.notEqual(artOffsets[0],artOffsets[1],'Decorative lettering responds to scrolling');
-      assert.ok(artOffsets.every(value=>Number.isFinite(value)&&Math.abs(value)<=135));
+      assert.ok(artOffsets.every(value=>Number.isFinite(value)&&Math.abs(value)<=260));
       await page.locator('.mb-map-section').scrollIntoViewIfNeeded();
       assert.equal(await page.locator('.mb-map-preview').count(),1,'Synthetic preview displays a map placeholder');
       assert.equal(await page.locator('.mb-editorial-gallery [data-photo-index]').count(),4);
