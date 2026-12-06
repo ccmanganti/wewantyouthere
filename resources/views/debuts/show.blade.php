@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101c30">
+<meta name="wwyt-design" content="maison-bleu-editorial-v6">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
 @include('debuts.partials.motion-polish-styles')
 @include('debuts.partials.heritage-styles')
+@include('debuts.partials.editorial-styles')
 </head>
 <body>
 @php
@@ -48,7 +50,7 @@
 @endphp
 @if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
 
-<main id="mb-main">
+<main id="mb-main" data-maison-edition="editorial-v6">
     <header class="mb-hero" id="top">
         <div class="mb-hero-photo" data-mb-parallax>
             @if($countPhotos)
@@ -77,10 +79,10 @@
 
     <nav class="mb-nav" aria-label="Invitation sections">
         <a class="mb-nav-mark" href="#top" aria-label="Back to top">{{ $initials ?: 'XVIII' }} <span>·</span> 18</a>
-        <div><a href="#celebration">The invitation</a><a href="#details">Details</a>@if($countPhotos>1)<a href="#portraits">Portraits</a>@endif<a href="#rsvp">RSVP</a></div>
+        <div><a href="#celebration">Invitation</a><a href="#details">Details</a><a href="#venue">Venue</a>@if($countPhotos>1)<a href="#portraits">Portraits</a>@endif<a href="#rsvp">RSVP</a></div><span class="mb-reading-progress" aria-hidden="true"></span>
     </nav>
 
-    <section class="mb-letter-section mb-section" id="celebration">
+    <section class="mb-letter-section mb-section mb-deckled-letter" id="celebration">
         <div class="mb-letter-photo mb-reveal">
             @if($countPhotos>1)
                 <figure class="mb-print"><img src="{{ $photoList[1] }}" alt="Celebrant editorial portrait" loading="lazy" decoding="async"><figcaption>THE EIGHTEENTH CHAPTER &nbsp; · &nbsp; 01</figcaption></figure>
@@ -102,9 +104,10 @@
         </article>
     </section>
 
+    @include('debuts.partials.editorial-showcase')
     @include('debuts.partials.signature-album')
     @if($date)
-    <section class="mb-calendar-section mb-section" id="details">
+    <section class="mb-calendar-section mb-section mb-deckled-calendar" id="details">
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">02 / Save the date</span><h2>Circle the date.</h2><p>One evening. A lifetime of memories.</p></div>
         <div class="mb-calendar-layout">
             <article class="mb-calendar mb-reveal" data-mb-ornament>
@@ -135,7 +138,7 @@
     @endif
 
     @if($countPhotos>2)
-    <section class="mb-cinematic" data-mb-parallax aria-label="A portrait of the celebrant">
+    <section class="mb-cinematic mb-deckled-photo" data-mb-parallax aria-label="A portrait of the celebrant">
         <img src="{{ $photoList[2] }}" alt="Wide editorial portrait" data-mb-depth loading="lazy" decoding="async">
         <div class="mb-cinematic-edge" aria-hidden="true"></div><div class="mb-cinematic-caption"><span>CHAPTER XVIII</span><span>The art of becoming.</span><span>THE DEBUT EDITION</span></div>
     </section>
@@ -149,15 +152,16 @@
                 @if($time('call_time'))<div class="mb-timeline"><div class="mb-timeline-number">@include('debuts.partials.heritage-icon',['icon'=>'clock'])</div><div><span class="mb-time">{{ $time('call_time') }}</span><h3>Guest arrival</h3><p>Kindly arrive by the call time.</p></div></div>@endif
                 @if($time('event_time'))<div class="mb-timeline"><div class="mb-timeline-number">@include('debuts.partials.heritage-icon',['icon'=>'toast'])</div><div><span class="mb-time">{{ $time('event_time') }}</span><h3>Program begins</h3><p>Let the celebration begin.</p></div></div>@endif
             </article>
-            <article class="mb-venue mb-reveal">
+            <article class="mb-venue mb-reveal" id="venue">
                 @include('debuts.partials.heritage-corners')
                 <span class="mb-kicker">The venue</span>
                 <div class="mb-venue-crest" aria-hidden="true">@include('debuts.partials.heritage-icon',['icon'=>'venue'])</div>
                 <h3>{{ $venue }}</h3>
                 <p>{{ $address }}</p>
-                @if(filled($address))<a class="mb-button mb-button-light" href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($venue.' '.$address) }}" target="_blank" rel="noopener noreferrer">Get directions @include('debuts.partials.heritage-icon',['icon'=>'pin'])</a>@endif
+                @if(filled($address))<a class="mb-button mb-button-light" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ rawurlencode($venue.' '.$address) }}" target="_blank" rel="noopener noreferrer">Get directions @include('debuts.partials.heritage-icon',['icon'=>'pin'])</a>@endif
             </article>
         </div>
+        @include('debuts.partials.editorial-map')
     </section>
 
     @include('debuts.partials.signature-ticket')
@@ -176,26 +180,14 @@
     </section>
     @endif
 
-    @if($countPhotos>1)
-    <section class="mb-gallery-section mb-section" id="portraits">
-        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">05 / The portrait collection</span><h2>Portraits of <em>eighteen.</em></h2><p>A little collection of moments, captured at the start of a new chapter.</p></div>
-        <div class="mb-gallery">
-            @foreach($photoList as $index=>$url)
-            <a class="mb-gallery-print" href="{{ $url }}" data-photo-index="{{ $index }}" aria-label="Enlarge portrait {{ $index+1 }}">
-                <img src="{{ $albumPhotoList[$index] ?? $url }}" alt="Celebrant portrait {{ $index+1 }}" loading="lazy" decoding="async">
-                <span class="mb-gallery-label"><span>XVIII — {{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span>@include('debuts.partials.heritage-icon',['icon'=>'expand'])</span>
-            </a>
-            @endforeach
-        </div>
-    </section>
-    @endif
+    @include('debuts.partials.editorial-gallery')
 
     @if($people)
     <section class="mb-traditions mb-section"><div class="mb-section-heading mb-reveal"><span class="mb-kicker">The people who matter</span><h2>Celebrating together.</h2></div><div class="mb-traditions-grid">@foreach($people as $key=>$value)<article class="mb-reveal"><span class="mb-kicker">{{ config('debut.fields.'.$key.'.0') }}</span><p>{{ $value }}</p></article>@endforeach</div></section>
     @endif
 
     @include('debuts.partials.signature-finale')
-    <section class="mb-rsvp mb-section" id="rsvp">
+    <section class="mb-rsvp mb-section mb-deckled-rsvp" id="rsvp">
         <div class="mb-rsvp-inner mb-reveal">
             @include('debuts.partials.heritage-corners')
             @include('debuts.partials.heritage-crest',['crestClass'=>'mb-rsvp-heritage'])

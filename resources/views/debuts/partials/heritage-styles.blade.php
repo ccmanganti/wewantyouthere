@@ -96,7 +96,7 @@
 .mb-lightbox button .mb-icon{width:21px;height:21px}
 /* Independent transform properties preserve the existing cover animation.
    Overscan is greater than the maximum translation, so edges cannot appear. */
-.mb-depth-ready [data-mb-depth]{scale:1.10;translate:0 var(--mb-depth-y,0px)}
+.mb-depth-ready [data-mb-depth]{scale:1.14;translate:0 var(--mb-depth-y,0px)}
 .mb-depth-active [data-mb-depth]{will-change:translate}
 @media(max-width:760px){
  .mb-hero-copy .mb-engraved-corners{display:none}
