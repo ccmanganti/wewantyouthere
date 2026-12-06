@@ -9,8 +9,8 @@
     </div>
     <div class="mb-editorial-spread">
         <figure class="mb-editorial-lead" data-mb-reveal="print">
-            <div class="mb-editorial-image" data-mb-parallax data-mb-safe-frame style="--mb-image-ratio:{{ $portraitRatio($countPhotos > 3 ? 3 : 1) }}">
-                <img src="{{ $albumPhotoList[3] ?? $albumPhotoList[1] }}" data-mb-depth alt="Featured portrait of {{ $name }}" loading="lazy" decoding="async">
+            <div class="mb-editorial-image" data-mb-parallax data-mb-safe-frame style="--mb-image-ratio:{{ $portraitRatio($showcasePrimary) }}">
+                <img src="{{ $albumPhotoList[$showcasePrimary] }}" data-mb-depth alt="Featured portrait of {{ $name }}" loading="lazy" decoding="async">
             </div>
             <figcaption><span>FIG. I &nbsp; / &nbsp; THE PORTRAIT</span><span>XVIII</span></figcaption>
         </figure>
@@ -23,8 +23,8 @@
             </div>
             @if($countPhotos>2)
             <figure class="mb-editorial-small" data-mb-reveal="print">
-                <div class="mb-editorial-image" data-mb-parallax data-mb-safe-frame style="--mb-image-ratio:{{ $portraitRatio($countPhotos > 4 ? 4 : 0) }}">
-                    <img src="{{ $albumPhotoList[4] ?? $albumPhotoList[0] }}" data-mb-depth alt="Another portrait of {{ $name }}" loading="lazy" decoding="async">
+                <div class="mb-editorial-image" data-mb-parallax data-mb-safe-frame style="--mb-image-ratio:{{ $portraitRatio($showcaseSecondary) }}">
+                    <img src="{{ $albumPhotoList[$showcaseSecondary] }}" data-mb-depth alt="Another portrait of {{ $name }}" loading="lazy" decoding="async">
                 </div>
                 <figcaption>FIG. II &nbsp; / &nbsp; THE EDIT</figcaption>
             </figure>

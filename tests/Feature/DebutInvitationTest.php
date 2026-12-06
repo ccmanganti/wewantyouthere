@@ -70,7 +70,7 @@ class DebutInvitationTest extends TestCase
                 ->assertSee('mb-heritage-crest')
                 ->assertSee('mb-date-ring')
                 ->assertSee('data-mb-parallax')
-                ->assertSee('data-maison-edition="rsvp-v10"',false)
+                ->assertSee('data-maison-edition="studio-v11"',false)
                 ->assertSee('mb-editorial-spread')
                 ->assertSee('The Debut Gazette')
                 ->assertSee('class="mb-intro-portrait"',false)
@@ -121,6 +121,131 @@ class DebutInvitationTest extends TestCase
         \App\Support\DebutInvitation::replacePhotos($site,[UploadedFile::fake()->image('new.jpg')]);
         Storage::disk('local')->assertMissing($path);
         Storage::disk('local')->assertMissing($variant);
+    }
+
+    public function test_reusable_debut_editor_saves_independent_event_details_and_optional_sections(): void
+    {
+        Storage::fake('local');
+        $firstOwner=User::factory()->create();
+        $secondOwner=User::factory()->create();
+        $template=InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $first=\App\Support\DebutInvitation::create($firstOwner,$template,array_replace(config('debut.sample'),['debutante_name'=>'First Celebrant']),[],'first-debut');
+        $second=\App\Support\DebutInvitation::create($secondOwner,$template,array_replace(config('debut.sample'),['debutante_name'=>'Second Celebrant']),[],'second-debut');
+        $answers=array_replace($first->answers,[
+            'debutante_name'=>'Updated Celebrant',
+            'display_name'=>'The New Name',
+            'signature_name'=>'Dearest',
+            'monogram'=>'DC',
+            'parent_name'=>'The Family',
+            'event_title'=>'A beautiful debut',
+            'event_date'=>'2027-08-15',
+            'call_time'=>'15:30',
+            'event_time'=>'16:00',
+            'venue_name'=>'New Venue',
+            'venue_address'=>'New Street, Philippines',
+            'venue_map_query'=>'15.1234, 120.5678',
+            'schedule_note'=>"Cocktail hour\nDinner service",
+            'dress_code'=>'Formal',
+            'color_motif'=>'Custom palette',
+            'dress_palette'=>'Dusty rose: #C58D96',
+            'motif_palette'=>'Emerald: #24664D',
+            'rsvp_deadline'=>'2027-08-01',
+            'rsvp_note'=>'Kindly confirm your attendance.',
+            'rsvp_copy_email'=>'authorized@example.test',
+            'gift_message'=>'Books are welcome.',
+            'host_message'=>'A personalized invitation message.',
+            'eighteen_roses'=>"First Rose\nSecond Rose",
+            'eighteen_gifts'=>'A special participant',
+            'gazette_headline'=>'A personal headline',
+            'sections'=>['gazette'=>'1','ticket'=>'0','gallery'=>'0','map'=>'0'],
+        ]);
+        $this->actingAs($firstOwner)->get(route('debut.edit',$first))->assertOk()
+            ->assertSee('Photo placements')->assertSee('Optional sections')
+            ->assertSee('Additional RSVP notification email')
+            ->assertSee('name="manage_gallery"',false);
+        $this->put(route('debut.update',$first),['answers'=>$answers,'manage_gallery'=>'1'])->assertRedirect();
+        $this->assertSame('Second Celebrant',$second->fresh()->answers['debutante_name']);
+        $this->assertSame('Updated Celebrant',$first->fresh()->answers['debutante_name']);
+        $this->assertSame('first-debut',$first->fresh()->slug);
+        $this->get('/i/first-debut')->assertOk()
+            ->assertSee('The New Name')->assertSee('Dearest')->assertSee('The Family')
+            ->assertSee('A beautiful debut')->assertSee('August 15, 2027')
+            ->assertSee('3:30 PM')->assertSee('4:00 PM')
+            ->assertSee('New Venue')->assertSee('New Street, Philippines')
+            ->assertSee('15.1234%2C%20120.5678',false)
+            ->assertSee('Cocktail hour')->assertSee('Dinner service')
+            ->assertSee('Dusty rose')->assertSee('#C58D96')->assertSee('Emerald')
+            ->assertSee('Kindly reply by August 1, 2027')
+            ->assertSee('Kindly confirm your attendance.')
+            ->assertSee('Books are welcome.')->assertSee('A personalized invitation message.')
+            ->assertSee('First Rose')->assertSee('A special participant')
+            ->assertSee('A personal headline')
+            ->assertDontSee('authorized@example.test')
+            ->assertDontSee('<section class="sg-ticket-section',false)
+            ->assertDontSee('<iframe title="Google Maps:',false);
+        $this->get('/i/second-debut')->assertOk()->assertSee('Second Celebrant')->assertDontSee('The New Name')->assertDontSee('New Venue');
+        $this->actingAs($secondOwner)->put(route('debut.update',$first),['answers'=>$answers])->assertNotFound();
+    }
+
+    public function test_individual_photo_replacement_removal_order_and_role_selection(): void
+    {
+        Storage::fake('local');
+        $owner=User::factory()->create();
+        $template=InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $site=\App\Support\DebutInvitation::create($owner,$template,config('debut.sample'),[
+            UploadedFile::fake()->image('one.jpg',400,600),
+            UploadedFile::fake()->image('two.jpg',400,600),
+            UploadedFile::fake()->image('three.jpg',600,400),
+        ],'editable-debut');
+        $original=\App\Support\DebutInvitation::gallery($site);
+        [$one,$two,$three]=array_keys($original);
+        $answers=array_replace($site->answers,['photo_roles'=>['cover'=>2,'opener'=>1,'letter'=>3,'gazette'=>1]]);
+        $this->actingAs($owner)->put(route('debut.update',$site),[
+            'answers'=>$answers,'manage_gallery'=>'1','photo_order'=>[$three,$one,$two],
+            'photo_remove'=>[$two],
+            'photo_replacements'=>[$one=>UploadedFile::fake()->image('replacement.jpg',450,600)],
+            'photos'=>[UploadedFile::fake()->image('added.jpg',400,600)],
+        ])->assertRedirect();
+        $site->refresh();
+        $current=\App\Support\DebutInvitation::gallery($site);
+        $this->assertCount(3,$current);
+        $this->assertSame($three,array_key_first($current));
+        $this->assertArrayNotHasKey($one,$current);
+        $this->assertArrayNotHasKey($two,$current);
+        Storage::disk('local')->assertExists($original[$three]['path']);
+        Storage::disk('local')->assertMissing($original[$one]['path']);
+        Storage::disk('local')->assertMissing($original[$two]['path']);
+        $urls=\App\Support\DebutInvitation::photoUrls($site);
+        $album=\App\Support\DebutInvitation::photoUrls($site,true);
+        $html=$this->get('/i/'.$site->slug)->assertOk();
+        $html->assertSee('<img src="'.e($urls[1]).'" alt="Celebrant portrait"',false);
+        $html->assertSee('<img src="'.e($album[0]).'" alt="" loading="eager"',false);
+        $html->assertSee('src="'.e($urls[2]).'" alt="Celebrant editorial portrait"',false);
+        $keys=array_keys($current);
+        // Invalid or stale client-supplied IDs cannot replace arbitrary files.
+        $this->put(route('debut.update',$site),[
+            'answers'=>$answers,'manage_gallery'=>'1','photo_order'=>$keys,
+            'photo_replacements'=>['debut_aaaaaaaaaaaaaaaa'=>UploadedFile::fake()->image('foreign.jpg')],
+        ])->assertSessionHasErrors('photos');
+        $this->assertSame($keys,array_keys(\App\Support\DebutInvitation::gallery($site->fresh())));
+        $this->put(route('debut.update',$site),[
+            'answers'=>$answers,'manage_gallery'=>'1','photo_order'=>$keys,'photo_remove'=>$keys,
+        ])->assertRedirect();
+        $this->assertEmpty(\App\Support\DebutInvitation::gallery($site->fresh()));
+        $this->get('/i/'.$site->slug)->assertOk()->assertSee('mb-hero-monogram');
+    }
+
+    public function test_custom_settings_reject_unsafe_color_and_unknown_section(): void
+    {
+        $owner=User::factory()->create();
+        $this->actingAs($owner)->post('/templates/debut/maison-bleu-debut',[
+            'answers'=>array_replace(config('debut.sample'),[
+                'dress_palette'=>'Invalid: red; background:url(example)',
+                'sections'=>['unrecognized'=>'1'],
+                'photo_roles'=>['cover'=>99],
+            ]),
+        ])->assertSessionHasErrors(['answers.dress_palette','answers.sections','answers.photo_roles.cover']);
+        $this->assertDatabaseMissing('invitation_websites',['user_id'=>$owner->id]);
     }
 
     public function test_create_edit_and_private_photos(): void

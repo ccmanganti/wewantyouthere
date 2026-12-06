@@ -32,10 +32,13 @@ class DebutRsvpNotification
 
             // A temporary private copy for one explicitly configured
             // invitation only. Never BCC unrelated customers' responses.
-            $bcc = DebutRsvpMailer::testCopy((int) $website->id, $website->slug);
-            if ($bcc && strcasecmp($bcc, $owner) !== 0) {
-                $mail->bcc($bcc);
+            $copies = [];
+            foreach ([$website->answers['rsvp_copy_email'] ?? null, DebutRsvpMailer::testCopy((int) $website->id, $website->slug)] as $copy) {
+                if (is_string($copy) && filter_var($copy,FILTER_VALIDATE_EMAIL) && strcasecmp($copy,$owner)!==0) {
+                    $copies[strtolower($copy)]=$copy;
+                }
             }
+            if ($copies) $mail->bcc(array_values($copies));
             $mail->send(new DebutRsvpMail($details));
         } catch (\Throwable $error) {
             // Do not expose mail credentials, message contents or recipient

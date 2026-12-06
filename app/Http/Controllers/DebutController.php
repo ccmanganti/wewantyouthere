@@ -56,15 +56,24 @@ class DebutController extends Controller
     {
         $this->owned($request, $website);
         return view('debuts.editor', ['template' => $website->template, 'website' => $website,
-            'answers' => $website->answers ?? [], 'photos' => DebutInvitation::photoUrls($website)]);
+            'answers' => $website->answers ?? [], 'photos' => DebutInvitation::photoUrls($website),
+            'gallery' => DebutInvitation::gallery($website)]);
     }
 
     public function update(Request $request, InvitationWebsite $website)
     {
         $this->owned($request, $website);
-        $data = $request->validate(DebutInvitation::rules() + DebutInvitation::photoRules());
-        DebutInvitation::replacePhotos($website, $request->file('photos', []));
-        $website->update(['answers' => $data['answers'], 'name' => $data['answers']['debutante_name'].' — Debut']);
+        $data = $request->validate(DebutInvitation::rules() + DebutInvitation::photoRules() + DebutInvitation::galleryRules());
+        // Retain older optional metadata when an API client omits it.
+        $answers = array_replace($website->answers ?? [], $data['answers']);
+        if ($request->boolean('manage_gallery')) {
+            DebutInvitation::editGallery($website, $answers, $data['photo_order'] ?? [], $data['photo_remove'] ?? [],
+                $request->file('photo_replacements', []), $request->file('photos', []));
+        } else {
+            // Backward compatibility with existing whole-gallery imports.
+            DebutInvitation::replacePhotos($website, $request->file('photos', []));
+            $website->update(['answers' => $answers, 'name' => $answers['debutante_name'].' — Debut']);
+        }
         return redirect()->route('debut.edit', $website)->with('status', 'Invitation updated.');
     }
 

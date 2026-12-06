@@ -10,6 +10,8 @@ on:
       - 'app/Console/Commands/**'
       - 'config/mail.php'
       - 'config/debut_rsvp.php'
+      - 'config/debut.php'
+      - 'app/Filament/Customer/**'
       - 'app/Providers/**'
       - 'bootstrap/providers.php'
       - 'config/services.php'
@@ -64,7 +66,8 @@ jobs:
             'resources/views/debuts/partials/signature-script.blade.php',
             'resources/views/debuts/partials/heritage-motion.blade.php',
             'resources/views/debuts/partials/gazette-motion.blade.php',
-            'resources/views/debuts/partials/visible-motion.blade.php'
+            'resources/views/debuts/partials/visible-motion.blade.php',
+            'resources/views/debuts/editor.blade.php'
           ];
           const designs = ['burgundy-wax', 'olive-garden', 'painted-orchard', 'pearl-editorial', 'destination-ticket'];
           const files = [...base, ...designs.map(key => 'resources/views/weddings/themes/editorial/intros/'+key+'.blade.php')];

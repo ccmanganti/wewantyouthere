@@ -205,6 +205,17 @@ class DebutRsvpTest extends TestCase
         $this->travelBack();
     }
 
+    public function test_owner_configured_rsvp_copy_is_private_and_preserves_test_copy(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $site->update(['answers'=>array_replace($site->answers,['rsvp_copy_email'=>'authorized@example.test'])]);
+        config(['debut_rsvp.test_bcc'=>'studio@example.test','debut_rsvp.test_slug'=>$site->slug]);
+        $this->get('/i/'.$site->slug)->assertOk()->assertDontSee('authorized@example.test');
+        $this->postJson('/i/'.$site->slug.'/debut-rsvp',['guest_name'=>'Sample Guest','attendance'=>'attending'])->assertCreated();
+        Mail::assertSent(DebutRsvpMail::class,fn($mail)=>$mail->hasTo($site->user->email)&&$mail->hasBcc('authorized@example.test')&&$mail->hasBcc('studio@example.test'));
+    }
+
     public function test_mail_test_command_sends_only_a_synthetic_message(): void
     {
         Mail::fake();

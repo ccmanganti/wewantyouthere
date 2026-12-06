@@ -128,7 +128,7 @@ const {chromium}=require('playwright');
       await page.waitForTimeout(180);
       const resting=await layer.evaluate(el=>parseFloat(el.style.getPropertyValue('--mb-depth-y')));
       assert.ok(Math.abs(settled-resting)<.15,'Parallax must settle when scrolling stops');
-      assert.equal(await page.locator('#mb-main').getAttribute('data-maison-edition'),'rsvp-v10');
+      assert.equal(await page.locator('#mb-main').getAttribute('data-maison-edition'),'studio-v11');
       assert.ok(await page.locator('.mb-paper-edge').count()>=4,'Torn paper edges are present');
       assert.equal(await page.locator('.mb-editorial-lead img').count(),1);
       await page.locator('#gazette').scrollIntoViewIfNeeded();
