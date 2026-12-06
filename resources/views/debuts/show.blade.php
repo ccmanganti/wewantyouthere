@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#101c30">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
+@include('debuts.partials.signature-styles')
 </head>
 <body>
 @php
@@ -94,6 +95,7 @@
         </article>
     </section>
 
+    @include('debuts.partials.signature-album')
     @if($date)
     <section class="mb-calendar-section mb-section" id="details">
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">02 / Save the date</span><h2>Circle the date.</h2><p>One evening. A lifetime of memories.</p></div>
@@ -149,6 +151,7 @@
         </div>
     </section>
 
+    @include('debuts.partials.signature-ticket')
     @if(filled($attire)||filled($motif))
     <section class="mb-attire-section mb-section">
         <div class="mb-section-heading mb-reveal"><span class="mb-kicker">04 / The dress edit</span><h2>Elegance, <em>in good company.</em></h2><p>Dress for a memorable evening.</p></div>
@@ -182,6 +185,7 @@
     <section class="mb-traditions mb-section"><div class="mb-section-heading mb-reveal"><span class="mb-kicker">The people who matter</span><h2>Celebrating together.</h2></div><div class="mb-traditions-grid">@foreach($people as $key=>$value)<article class="mb-reveal"><span class="mb-kicker">{{ config('debut.fields.'.$key.'.0') }}</span><p>{{ $value }}</p></article>@endforeach</div></section>
     @endif
 
+    @include('debuts.partials.signature-finale')
     <section class="mb-rsvp mb-section" id="rsvp">
         <div class="mb-rsvp-inner mb-reveal">
             <div class="mb-rsvp-crest"><span>{{ $initials ?: 'XVIII' }}</span><small>18</small></div>
@@ -234,5 +238,6 @@
     <span class="mb-lb-count" aria-live="polite"></span>
 </dialog>
 @include('debuts.partials.maison-bleu-script')
+@include('debuts.partials.signature-script')
 </body>
 </html>
