@@ -12,6 +12,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\SelectColumn;
 class InvitationWebsiteResource extends Resource {
@@ -48,6 +49,8 @@ class InvitationWebsiteResource extends Resource {
  TextColumn::make('custom_domain'),
  SelectColumn::make('status')->options(['draft'=>'Draft','published'=>'Published','archived'=>'Archived']),
  TextColumn::make('domain_status')->label('Domain verification'),
- ])->headerActions([CreateAction::make()->modalHeading('Create invitation')])->recordActions([EditAction::make()->modalHeading('Edit invitation')]);}
+ ])->headerActions([CreateAction::make()->modalHeading('Create invitation')])->recordActions([
+ Action::make('editDebut')->label('Edit debut & photos')->icon('heroicon-o-pencil-square')->url(fn(InvitationWebsite $record)=>route('debut.edit',$record))->visible(fn(InvitationWebsite $record)=>\App\Support\DebutInvitation::supports($record->template)),
+ EditAction::make()->modalHeading('Edit invitation')]);}
  public static function getPages(): array{return ['index'=>ListInvitationWebsites::route('/')];}
 }

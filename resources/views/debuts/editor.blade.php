@@ -37,13 +37,16 @@
         <div><p class="editor-kicker">MAISON BLEU · THE EIGHTEENTH CHAPTER</p><h1>{{ $website?'Edit your debut':'Create your debut invitation' }}</h1><p class="hint">Personalize the event details, photographs and sections. The signature design and animations remain intact.</p></div>
         <div class="editor-links"><a href="{{ route('debut.preview',$template->slug) }}" target="_blank" rel="noopener">Preview sample</a>
         @if($website && $website->status==='published')<a href="{{ route('wedding.show',$website->slug) }}" target="_blank" rel="noopener">View published invitation</a>@endif
-        <a href="/app/invitations">My invitations</a></div>
+        <a href="{{ ($adminEditing ?? false) ? '/admin/invitation-websites' : '/app/invitations' }}">{{ ($adminEditing ?? false) ? 'Manage invitations' : 'My invitations' }}</a></div>
     </div>
     @if(session('status'))<div class="notice" role="status">{{ session('status') }}</div>@endif
     @if($errors->any())<div class="notice notice-error" role="alert"><strong>Check your changes.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul><p class="hint">For security, selected image files must be selected again after a validation error.</p></div>@endif
     <form id="debut-editor-form" method="post" enctype="multipart/form-data" action="{{ $website?route('debut.update',$website):route('debut.publish',$template->slug) }}">
         @csrf
-        @if($website)@method('PUT')<input type="hidden" name="manage_gallery" value="1">@endif
+        @if($website)
+            @method('PUT')
+            <input type="hidden" name="manage_gallery" value="1">
+        @endif
         @foreach(collect(config('debut.fields'))->except('rsvp_contact')->groupBy(fn($field)=>$field[3],true) as $group=>$fields)
         <details class="editor-group" @if(in_array($group,['Celebrant','Event details']) || $errors->any()) open @endif>
             <summary><h2>{{ $group }}</h2></summary>

@@ -45,7 +45,7 @@ class DebutInvitation
         $rules['answers.photo_roles'] = ['sometimes','array:'.implode(',',array_keys(config('debut.photo_roles')))];
         $rules['answers.photo_roles.*'] = ['required','integer','min:0','max:12'];
         foreach (['dress_palette','motif_palette'] as $field) {
-            $rules['answers.'.$field] = ['nullable','string','max:600',function ($attribute,$value,$fail) {
+            $rules['answers.'.$field] = ['bail','nullable','string','max:600',function ($attribute,$value,$fail) {
                 foreach (preg_split('/\R/u', trim($value)) as $line) {
                     if (trim($line) !== '' && !preg_match('/^\s*[^:#\r\n]{1,40}\s*:\s*#[0-9a-fA-F]{6}\s*$/uD',$line)) {
                         $fail('Use one color per line, for example: Dusty rose: #C58D96.');
@@ -59,7 +59,7 @@ class DebutInvitation
 
     public static function galleryRules(): array
     {
-        $upload = self::photoRules()['photos.*'];
+        $upload = array_replace(self::photoRules()['photos.*'],[0=>'nullable']);
         return [
             'manage_gallery'=>['sometimes','in:1'],
             'photo_order'=>['sometimes','array','max:12'],
@@ -77,12 +77,6 @@ class DebutInvitation
         $media = array_filter($website->media ?? [],fn($slot)=>preg_match('/^debut_[a-z0-9]{16}$/D',$slot),ARRAY_FILTER_USE_KEY);
         uasort($media, fn($a,$b)=>($a['position']??PHP_INT_MAX)<=>($b['position']??PHP_INT_MAX));
         return $media;
-    }
-
-    public static function photoRoles(InvitationWebsite $website): array
-    {
-        $roles = $website->answers['photo_roles'] ?? [];
-        return is_array($roles) ? $roles : [];
     }
 
     public static function palette(?string $custom, string $text): array

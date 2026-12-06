@@ -48,8 +48,8 @@ class DebutController extends Controller
 
     private function owned(Request $request, InvitationWebsite $website): void
     {
-        abort_unless((int) $website->user_id === (int) $request->user()->id
-            && DebutInvitation::supports($website->template), 404);
+        abort_unless(DebutInvitation::supports($website->template)
+            && ((int) $website->user_id === (int) $request->user()->id || $request->user()->hasRole('Superadmin')), 404);
     }
 
     public function edit(Request $request, InvitationWebsite $website)
@@ -57,7 +57,8 @@ class DebutController extends Controller
         $this->owned($request, $website);
         return view('debuts.editor', ['template' => $website->template, 'website' => $website,
             'answers' => $website->answers ?? [], 'photos' => DebutInvitation::photoUrls($website),
-            'gallery' => DebutInvitation::gallery($website)]);
+            'gallery' => DebutInvitation::gallery($website),
+            'adminEditing' => (int) $website->user_id !== (int) $request->user()->id]);
     }
 
     public function update(Request $request, InvitationWebsite $website)
@@ -68,7 +69,7 @@ class DebutController extends Controller
         $answers = array_replace($website->answers ?? [], $data['answers']);
         if ($request->boolean('manage_gallery')) {
             DebutInvitation::editGallery($website, $answers, $data['photo_order'] ?? [], $data['photo_remove'] ?? [],
-                $request->file('photo_replacements', []), $request->file('photos', []));
+                array_filter($request->file('photo_replacements', []) ?? []), $request->file('photos', []) ?? []);
         } else {
             // Backward compatibility with existing whole-gallery imports.
             DebutInvitation::replacePhotos($website, $request->file('photos', []));
@@ -81,7 +82,8 @@ class DebutController extends Controller
     {
         $website = InvitationWebsite::with('template.eventType')->where('slug', $slug)->firstOrFail();
         abort_unless(DebutInvitation::supports($website->template), 404);
-        abort_unless($website->status === 'published' || (int) $request->user()?->id === (int) $website->user_id, 404);
+        abort_unless($website->status === 'published' || (int) $request->user()?->id === (int) $website->user_id
+            || $request->user()?->hasRole('Superadmin'), 404);
         abort_unless(preg_match('/^debut_[a-z0-9]{16}$/D', $slot), 404);
         $item = ($website->media ?? [])[$slot] ?? null;
         abort_unless($item && in_array($item['mime'] ?? '', ['image/jpeg', 'image/png', 'image/webp'], true)

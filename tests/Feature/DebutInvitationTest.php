@@ -203,7 +203,7 @@ class DebutInvitationTest extends TestCase
         $this->actingAs($owner)->put(route('debut.update',$site),[
             'answers'=>$answers,'manage_gallery'=>'1','photo_order'=>[$three,$one,$two],
             'photo_remove'=>[$two],
-            'photo_replacements'=>[$one=>UploadedFile::fake()->image('replacement.jpg',450,600)],
+            'photo_replacements'=>[$one=>UploadedFile::fake()->image('replacement.jpg',450,600),$three=>null],
             'photos'=>[UploadedFile::fake()->image('added.jpg',400,600)],
         ])->assertRedirect();
         $site->refresh();
@@ -233,6 +233,24 @@ class DebutInvitationTest extends TestCase
         ])->assertRedirect();
         $this->assertEmpty(\App\Support\DebutInvitation::gallery($site->fresh()));
         $this->get('/i/'.$site->slug)->assertOk()->assertSee('mb-hero-monogram');
+    }
+
+    public function test_superadmin_can_manage_debut_for_customer_without_transferring_ownership(): void
+    {
+        $owner=User::factory()->create();
+        $admin=User::factory()->create();
+        $admin->assignRole(\Spatie\Permission\Models\Role::findOrCreate('Superadmin','web'));
+        $template=InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $site=\App\Support\DebutInvitation::create($owner,$template,config('debut.sample'),[],'admin-managed-debut',false);
+        $this->actingAs($admin)->get(route('debut.edit',$site))->assertOk()->assertSee('Manage invitations');
+        $this->put(route('debut.update',$site),[
+            'answers'=>array_replace($site->answers,['debutante_name'=>'Managed Celebrant']),
+            'manage_gallery'=>'1',
+        ])->assertRedirect();
+        $site->refresh();
+        $this->assertSame($owner->id,$site->user_id);
+        $this->assertSame('draft',$site->status);
+        $this->assertSame('Managed Celebrant',$site->answers['debutante_name']);
     }
 
     public function test_custom_settings_reject_unsafe_color_and_unknown_section(): void
