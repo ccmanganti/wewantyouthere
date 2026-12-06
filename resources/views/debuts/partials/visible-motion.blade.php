@@ -31,6 +31,7 @@
             }
             entry.bounds=bounds.get(entry.anchor);
             entry.measure?.(entry.bounds);
+            entry.needsWrite=true;
         }
         dirty=false;
     }
@@ -62,7 +63,7 @@
                     if(Math.abs(next-target)<.00035)next=target;
                     else settling=true;
                 }
-                if(entry.value===null||Math.abs(next-entry.value)>.00005||active!==entry.active){
+                if(entry.needsWrite||entry.value===null||Math.abs(next-entry.value)>.00005||active!==entry.active){
                     writes.push([entry,next,active]);
                 }
             }else if(entry.mode==='progress'){
@@ -85,6 +86,7 @@
         for(const [entry,value,active] of writes){
             entry.value=value;
             entry.active=active;
+            entry.needsWrite=false;
             entry.apply(value,active);
         }
         if(settling)schedule();
@@ -134,6 +136,6 @@
         else if(intro.hidden){start();invalidate();}
     });
     window.MaisonBleuMotion={add};
-    if(intro.hidden)start();
+
 })();
 </script>

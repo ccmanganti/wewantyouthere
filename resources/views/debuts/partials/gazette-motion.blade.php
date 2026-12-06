@@ -46,19 +46,19 @@
         const date=calendar.querySelector('.mb-date-ring');
         if(date)engine.add(calendar,value=>{
             calendar.classList.add('mb-flow-calendar');
-            calendar.style.setProperty('--mb-flow',value.toFixed(4));
+            calendar.style.setProperty('--mb-ring-progress',value.toFixed(4));
         },{
             anchor:date.parentElement,start:1.04,end:.55,
-            reset:()=>{calendar.classList.remove('mb-flow-calendar');calendar.style.removeProperty('--mb-flow');}
+            reset:()=>{calendar.classList.remove('mb-flow-calendar');calendar.style.removeProperty('--mb-ring-progress');}
         });
     }
     const finale=document.querySelector('.sg-finale');
     if(finale)engine.add(finale,value=>{
         finale.classList.add('mb-flow-curtain');
-        finale.style.setProperty('--mb-flow',value.toFixed(4));
+        finale.style.setProperty('--mb-curtain-progress',value.toFixed(4));
     },{
         start:1.04,end:.32,
-        reset:()=>{finale.classList.remove('mb-flow-curtain');finale.style.removeProperty('--mb-flow');}
+        reset:()=>{finale.classList.remove('mb-flow-curtain');finale.style.removeProperty('--mb-curtain-progress');}
     });
 })();
 </script>
