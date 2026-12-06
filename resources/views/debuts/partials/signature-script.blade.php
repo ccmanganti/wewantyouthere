@@ -1,6 +1,106 @@
 <script>
-(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const main=document.getElementById('mb-main');const intro=document.getElementById('mb-intro');if(!reduced){document.documentElement.classList.add('sg-motion');new MutationObserver(()=>{if(intro.classList.contains('dismiss')){main.classList.remove('sg-hero-open');void main.offsetWidth;main.classList.add('sg-hero-open')}}).observe(intro,{attributes:true,attributeFilter:['class']});}
-const book=document.getElementById('sg-book');if(book){const urls=JSON.parse(document.getElementById('sg-book-sources').dataset.images);const controls=document.querySelector('.sg-book-controls');const current=document.getElementById('sg-book-current');const turn=book.querySelector('.sg-book-turn');const leaf=turn.querySelector('img');let index=0,busy=false;controls.hidden=false;const update=()=>{current.src=urls[index];const label=String(index+1).padStart(2,'0');document.getElementById('sg-page-number').textContent=label;document.getElementById('sg-book-status').textContent=label+' / '+String(urls.length).padStart(2,'0');};function step(delta){if(busy)return;const next=(index+delta+urls.length)%urls.length;if(reduced){index=next;update();return;}busy=true;const preload=new Image();preload.src=urls[next];const begin=()=>{leaf.src=current.src;turn.classList.add('turning');setTimeout(()=>{index=next;update()},410);setTimeout(()=>{turn.classList.remove('turning');busy=false},860);};if(preload.complete)begin();else{preload.onload=begin;preload.onerror=()=>{busy=false;};}}controls.querySelectorAll('[data-book-step]').forEach(b=>b.addEventListener('click',()=>step(Number(b.dataset.bookStep))));let x=null;book.addEventListener('touchstart',e=>x=e.changedTouches[0].clientX,{passive:true});book.addEventListener('touchend',e=>{if(x===null)return;const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)step(d<0?1:-1);x=null},{passive:true});}
-if(!reduced){const ticket=document.querySelector('[data-ticket]');if(ticket){if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){ticket.classList.add('sg-ticket-visible');io.disconnect()}},{threshold:.2});io.observe(ticket)}else ticket.classList.add('sg-ticket-visible');}const finale=document.querySelector('.sg-finale');if(finale){let pending=false;const render=()=>{pending=false;const r=finale.getBoundingClientRect();const range=Math.max(1,finale.offsetHeight-finale.querySelector('.sg-finale-pin').offsetHeight);const progress=Math.max(0,Math.min(1,(65-r.top)/range));finale.style.setProperty('--sg-progress',progress.toFixed(4));};const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(render)}};addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);render();}const form=document.getElementById('mb-rsvp-form');if(form)new MutationObserver(()=>{if(!form.hidden){form.classList.remove('sg-rsvp-open');void form.offsetWidth;form.classList.add('sg-rsvp-open')}}).observe(form,{attributes:true,attributeFilter:['hidden']});}
+(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const root = document.documentElement;
+    const book = document.getElementById('sg-book');
+    if (book) {
+        const urls = JSON.parse(document.getElementById('sg-book-sources').dataset.images);
+        const controls = document.querySelector('.sg-book-controls');
+        const current = document.getElementById('sg-book-current');
+        const incoming = document.getElementById('sg-book-next');
+        const status = document.getElementById('sg-book-status');
+        const page = document.getElementById('sg-page-number');
+        const buttons = [...controls.querySelectorAll('[data-book-step]')];
+        let index = 0, busy = false, x = null, y = null;
+        controls.hidden = false;
+        function update() {
+            const label = String(index + 1).padStart(2,'0');
+            page.textContent = label;
+            status.textContent = label + ' / ' + String(urls.length).padStart(2,'0');
+            current.alt = 'Featured portrait ' + (index+1) + ' of ' + urls.length;
+        }
+        function loadImage(img, url) {
+            img.src = url;
+            if (img.decode) return img.decode();
+            return new Promise((resolve,reject) => {
+                if (img.complete) return img.naturalWidth ? resolve() : reject(new Error('Image unavailable'));
+                img.onload=resolve; img.onerror=reject;
+            });
+        }
+        async function step(delta) {
+            if (busy || urls.length < 2) return;
+            busy = true;
+            controls.setAttribute('aria-busy','true');
+            const next = (index + delta + urls.length) % urls.length;
+            try {
+                // Keep the old photograph visible until the next has decoded.
+                await loadImage(incoming,urls[next]);
+                if (!reduced && incoming.animate && current.animate) {
+                    const direction = delta > 0 ? -1 : 1;
+                    const origin = delta > 0 ? 'left center' : 'right center';
+                    const timing = {duration:640,easing:'cubic-bezier(.22,.72,.18,1)',fill:'both'};
+                    incoming.style.transformOrigin=origin;
+                    current.style.transformOrigin=origin;
+                    // A shallow leaf turn: the next page is already present under
+                    // the outgoing page, so no black frame, reversal or mid-turn swap.
+                    const arrival=incoming.animate([
+                        {opacity:1,transform:'perspective(1000px) rotateY('+(direction * -14)+'deg) scale(.985)'},
+                        {opacity:1,transform:'perspective(1000px) rotateY(0deg) scale(1)'}
+                    ],timing);
+                    const departure=current.animate([
+                        {opacity:1,transform:'perspective(1000px) rotateY(0deg)'},
+                        {opacity:.9,transform:'perspective(1000px) rotateY('+(direction*35)+'deg)',offset:.42},
+                        {opacity:0,transform:'perspective(1000px) rotateY('+(direction*88)+'deg)'}
+                    ],timing);
+                    try {
+                        await Promise.all([arrival.finished,departure.finished]);
+                        // Commit the decoded picture before dropping animation layers.
+                        await loadImage(current,urls[next]);
+                        index=next; update();
+                    } finally { arrival.cancel(); departure.cancel(); }
+                } else {
+                    await loadImage(current,urls[next]); index=next; update();
+                }
+            } catch {
+                // Do not advance the page counter or remove the existing photo on error.
+                current.src=urls[index];
+                status.textContent='Photo unavailable. Try again.';
+            } finally {
+                incoming.removeAttribute('src');
+                controls.removeAttribute('aria-busy');
+                busy=false;
+            }
+        }
+        buttons.forEach(button=>button.addEventListener('click',()=>step(Number(button.dataset.bookStep))));
+        book.addEventListener('touchstart',e=>{x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY;},{passive:true});
+        book.addEventListener('touchend',e=>{
+            if(x===null)return;
+            const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
+            x=null;y=null;
+            if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.4) step(dx<0?1:-1);
+        },{passive:true});
+        book.addEventListener('touchcancel',()=>{x=null;y=null;},{passive:true});
+    }
+    if (!reduced && 'IntersectionObserver' in window) {
+        // Set initial states only for offscreen scenes. Already-visible content
+        // stays visible on back navigation and anchor links.
+        const scenes = [...document.querySelectorAll('[data-ticket], .sg-finale')];
+        const observer = new IntersectionObserver(entries => {
+            for(const entry of entries) {
+                if(!entry.isIntersecting)continue;
+                entry.target.classList.add('sg-scene-visible');
+                observer.unobserve(entry.target);
+            }
+        },{threshold:.18});
+        for(const scene of scenes) {
+            const rect=scene.getBoundingClientRect();
+            if(rect.top>innerHeight && rect.height>0) {
+                scene.classList.add('sg-scene-ready');
+                observer.observe(scene);
+                scene.addEventListener('focusin',()=>scene.classList.add('sg-scene-visible'),{once:true});
+            }
+        }
+        root.classList.add('sg-polished');
+    }
 })();
 </script>

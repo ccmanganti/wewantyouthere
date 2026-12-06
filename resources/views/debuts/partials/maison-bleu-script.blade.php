@@ -10,7 +10,8 @@
     function showIntro() {
         if (!intro.hidden) return;
         opening = false;
-        intro.classList.remove('opening','unsealed','reveal-letter','dismiss');
+        intro.classList.remove('opening','unsealed','reveal-letter','present-letter','dismiss');
+        main.classList.remove('sg-hero-open');
         oldOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         main.inert = true;
@@ -18,6 +19,8 @@
         open.focus({preventScroll:true});
     }
     function finishIntro() {
+        if (intro.classList.contains('dismiss')) return;
+        if (!reduced) main.classList.add('sg-hero-open');
         intro.classList.add('dismiss');
         setTimeout(() => {
             intro.hidden = true;
@@ -31,9 +34,10 @@
         opening = true;
         intro.classList.add('opening');
         if (reduced) { finishIntro(); return; }
-        setTimeout(() => intro.classList.add('unsealed'), 420);
-        setTimeout(() => intro.classList.add('reveal-letter'), 1370);
-        setTimeout(finishIntro, 3850);
+        setTimeout(() => intro.classList.add('unsealed'), 300);
+        setTimeout(() => intro.classList.add('reveal-letter'), 1150);
+        setTimeout(() => intro.classList.add('present-letter'), 2450);
+        setTimeout(finishIntro, 4050);
     });
     replay.addEventListener('click', () => {
         window.scrollTo({top:0,behavior:'instant'});
@@ -94,14 +98,25 @@
     if (gallery.length && typeof lightbox.showModal === 'function') {
         let current=0, previousFocus=null, scrollState='', swipeStart=null;
         const img=lightbox.querySelector('img');
-        function display(index) {
-            current=(index+gallery.length)%gallery.length;
+        let requestId=0;
+        async function display(index, immediate=false) {
+            const next=(index+gallery.length)%gallery.length;
+            const token=++requestId;
+            if (!immediate) {
+                const incoming=new Image();
+                incoming.src=gallery[next].href;
+                try { if(incoming.decode) await incoming.decode(); else await new Promise((resolve,reject)=>{if(incoming.complete) incoming.naturalWidth?resolve():reject();else{incoming.onload=resolve;incoming.onerror=reject;}}); }
+                catch { return; }
+                if(token!==requestId || !lightbox.open) return;
+            }
+            current=next;
             img.src=gallery[current].href;
             lightbox.querySelector('.mb-lb-count').textContent=(current+1)+' / '+gallery.length;
+            if (!reduced && !immediate && img.animate) img.animate([{opacity:.65},{opacity:1}],{duration:240,easing:'ease-out'});
         }
         gallery.forEach((link,index)=>link.addEventListener('click',e=>{
             e.preventDefault(); previousFocus=link; scrollState=document.body.style.overflow;
-            display(index); lightbox.showModal(); document.body.style.overflow='hidden';
+            display(index,true); lightbox.showModal(); document.body.style.overflow='hidden';
         }));
         lightbox.querySelector('.mb-lb-close').addEventListener('click',()=>lightbox.close());
         lightbox.querySelector('.mb-lb-prev').addEventListener('click',()=>display(current-1));
@@ -113,7 +128,7 @@
         });
         lightbox.addEventListener('touchstart',e=>swipeStart=e.changedTouches[0].clientX,{passive:true});
         lightbox.addEventListener('touchend',e=>{if(swipeStart===null)return;const delta=e.changedTouches[0].clientX-swipeStart;if(Math.abs(delta)>60)display(current+(delta<0?1:-1));swipeStart=null},{passive:true});
-        lightbox.addEventListener('close',()=>{document.body.style.overflow=scrollState;previousFocus?.focus({preventScroll:true});img.removeAttribute('src')});
+        lightbox.addEventListener('close',()=>{requestId++;document.body.style.overflow=scrollState;previousFocus?.focus({preventScroll:true});img.removeAttribute('src')});
     }
 
     const form = document.getElementById('mb-rsvp-form');
@@ -122,7 +137,8 @@
         form.hidden=!form.hidden;
         compose.textContent=form.hidden?'Write a reply':'Close reply';
         compose.setAttribute('aria-expanded',String(!form.hidden));
-        if(!form.hidden)form.elements.guest.focus();
+        // Keep the current scroll position while the stationery unfolds.
+        if(!form.hidden)form.elements.guest.focus({preventScroll:true});
     });
     form?.addEventListener('submit',e=>{
         e.preventDefault();

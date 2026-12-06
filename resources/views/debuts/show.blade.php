@@ -8,6 +8,7 @@
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
+@include('debuts.partials.motion-polish-styles')
 </head>
 <body>
 @php
@@ -219,10 +220,10 @@
         <p class="mb-intro-heading">An invitation <em>to celebrate.</em></p>
         <button class="mb-envelope" id="mb-open" type="button" aria-label="Open the sealed invitation">
             <span class="mb-envelope-back"></span>
-            <span class="mb-flap-inner"></span>
+            
             <span class="mb-intro-letter"><span class="mb-letter-border"><span class="mb-letter-crest">{{ $initials ?: 'XVIII' }}</span><small>YOU ARE CORDIALLY INVITED</small><strong>{{ $name }}</strong><span class="mb-letter-date">{{ $date?->format('F j, Y') }}</span><span class="mb-letter-bottom">THE EIGHTEENTH CHAPTER</span></span></span>
             <span class="mb-envelope-pocket"></span><span class="mb-envelope-fold-left"></span><span class="mb-envelope-fold-right"></span>
-            <span class="mb-envelope-flap"></span>
+            <span class="mb-envelope-flap"><span class="mb-flap-face mb-flap-front"></span><span class="mb-flap-face mb-flap-back"></span></span>
             <span class="mb-wax"><span>{{ $initials ?: '18' }}</span></span>
         </button>
         <p class="mb-open-caption"><span>✦</span> Tap the seal to open <span>✦</span></p>

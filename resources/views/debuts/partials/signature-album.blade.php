@@ -4,11 +4,11 @@
  <div class="sg-book" id="sg-book">
   <div class="sg-book-spread">
    <div class="sg-book-left"><span class="mb-kicker">MAISON BLEU / VOL. XVIII</span><span class="sg-book-roman">XVIII</span><p>The portrait<br>collection.</p><span class="mb-kicker">A moment in time</span></div>
-   <div class="sg-book-right"><img id="sg-book-current" src="{{ $photoList[3] ?? $photoList[0] }}" alt="Featured portrait" loading="lazy" decoding="async"><span class="sg-page-number" id="sg-page-number">01</span></div>
+   <div class="sg-book-right"><div class="sg-book-image"><img id="sg-book-current" src="{{ $photoList[3] ?? $photoList[0] }}" alt="Featured portrait" loading="lazy" decoding="async"><img id="sg-book-next" alt="" aria-hidden="true"></div><span class="sg-page-number" id="sg-page-number">01</span></div>
   </div>
-  <div class="sg-book-turn" aria-hidden="true"><img alt=""></div>
+
  </div>
- <div class="sg-book-controls" hidden><button type="button" data-book-step="-1" aria-label="Previous portrait">←</button><span id="sg-book-status" aria-live="polite">01 / {{ str_pad($countPhotos,2,'0',STR_PAD_LEFT) }}</span><button type="button" data-book-step="1" aria-label="Next portrait">→</button></div>
+ <div class="sg-book-controls" hidden aria-label="Portrait album controls"><button type="button" data-book-step="-1" aria-label="Previous portrait">←</button><span id="sg-book-status" aria-live="polite">01 / {{ str_pad($countPhotos,2,'0',STR_PAD_LEFT) }}</span><button type="button" data-book-step="1" aria-label="Next portrait">→</button></div>
  <div hidden id="sg-book-sources" data-images="{{ json_encode(array_values(array_merge(array_slice($photoList,3),array_slice($photoList,0,3)))) }}"></div>
 </section>
 @endif

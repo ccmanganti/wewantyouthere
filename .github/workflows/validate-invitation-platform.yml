@@ -56,7 +56,8 @@ jobs:
             'resources/views/weddings/themes/curated-editorial-script.blade.php',
             'resources/views/weddings/partials/audio-builder-script.blade.php',
             'resources/views/weddings/audio/manage.blade.php',
-            'resources/views/debuts/partials/maison-bleu-script.blade.php'
+            'resources/views/debuts/partials/maison-bleu-script.blade.php',
+            'resources/views/debuts/partials/signature-script.blade.php'
           ];
           const designs = ['burgundy-wax', 'olive-garden', 'painted-orchard', 'pearl-editorial', 'destination-ticket'];
           const files = [...base, ...designs.map(key => 'resources/views/weddings/themes/editorial/intros/'+key+'.blade.php')];
