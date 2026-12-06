@@ -55,6 +55,41 @@ class CustomerWorkspaceTest extends TestCase
         ]);
     }
 
+    public function test_superadmin_can_create_and_edit_a_customer_with_role(): void
+    {
+        $admin = $this->user('admin-role-test@example.test');
+        $admin->assignRole('Superadmin');
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(\App\Filament\Resources\Users\Pages\ListUsers::class)
+            ->callAction(TestAction::make('create')->table(), data: [
+                'name' => 'New Customer',
+                'email' => 'new-role-test@example.test',
+                'password' => 'temporary-test-password-123',
+                'role' => 'User',
+            ])
+            ->assertHasNoFormErrors();
+
+        $user = User::where('email', 'new-role-test@example.test')->firstOrFail();
+        $this->assertTrue($user->hasRole('User'));
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('temporary-test-password-123', $user->password));
+        $hash = $user->password;
+
+        Livewire::test(\App\Filament\Resources\Users\Pages\ListUsers::class)
+            ->callAction(TestAction::make('edit')->table($user), data: [
+                'name' => 'Updated Customer',
+                'email' => $user->email,
+                'password' => '',
+                'role' => 'Associate',
+            ])
+            ->assertHasNoFormErrors();
+
+        $user->refresh();
+        $this->assertTrue($user->hasRole('Associate'));
+        $this->assertSame($hash, $user->password);
+    }
+
     public function test_customer_panel_requires_sign_in_and_superadmin_stays_restricted(): void
     {
         $this->get('/app')->assertRedirect();

@@ -15,7 +15,7 @@ use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
 
@@ -50,7 +50,7 @@ class UserResource extends Resource
                 ->label('Role')
                 ->options(fn (): array => Role::query()->where('guard_name', 'web')->pluck('name', 'name')->mapWithKeys(fn (string $name, string $key): array => [$key => match ($name) { 'Superadmin' => 'Superadmin', default => ucfirst($name) }])->all())
                 ->required()
-                ->dehydrated(false),
+                ->rule(Rule::exists('roles', 'name')->where('guard_name', 'web')),
         ];
     }
 
@@ -88,10 +88,12 @@ class UserResource extends Resource
                     ->using(function (array $data): User {
                         $role = $data['role'];
                         unset($data['role']);
-                        $user = User::create($data);
-                        $user->assignRole($role);
+                        return DB::transaction(function () use ($data, $role): User {
+                            $user = User::create($data);
+                            $user->assignRole($role);
 
-                        return $user;
+                            return $user;
+                        });
                     }),
             ])
             ->recordActions([
@@ -113,10 +115,12 @@ class UserResource extends Resource
                             ]);
                         }
 
-                        $record->update($data);
-                        $record->syncRoles([$role]);
+                        return DB::transaction(function () use ($record, $data, $role): User {
+                            $record->update($data);
+                            $record->syncRoles([$role]);
 
-                        return $record;
+                            return $record;
+                        });
                     }),
                 DeleteAction::make()
                     ->hidden(fn (User $record): bool => $record->is(auth()->user()) || $record->hasRole('Superadmin')),

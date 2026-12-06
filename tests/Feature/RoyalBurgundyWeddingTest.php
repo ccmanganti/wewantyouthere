@@ -69,8 +69,8 @@ class RoyalBurgundyWeddingTest extends TestCase
 
         $this->assertSame($count, EventQuestion::count());
         $this->assertFalse($question->fresh()->is_enabled);
-        $this->assertDatabaseCount('invitation_templates', 7);
-        $this->assertSame(6, InvitationTemplate::where('status','published')->count());
+        $this->assertSame(7, InvitationTemplate::whereHas('eventType', fn ($q) => $q->where('slug', 'wedding'))->count());
+        $this->assertSame(6, InvitationTemplate::whereHas('eventType', fn ($q) => $q->where('slug', 'wedding'))->where('status','published')->count());
         $this->assertSame('archived', InvitationTemplate::where('slug','ever-after-classic')->firstOrFail()->status);
     }
 

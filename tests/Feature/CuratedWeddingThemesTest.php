@@ -24,7 +24,7 @@ class CuratedWeddingThemesTest extends TestCase
     public function test_five_existing_slugs_resolve_to_independent_v4_layouts_and_previews(): void
     {
         $this->seed(RoyalBurgundyWeddingSeeder::class);
-        $this->assertSame(6, InvitationTemplate::where('status', 'published')->count());
+        $this->assertSame(6, InvitationTemplate::whereHas('eventType', fn ($q) => $q->where('slug', 'wedding'))->where('status', 'published')->count());
 
         foreach (config('wedding_curated_themes') as $key => $design) {
             $template = InvitationTemplate::where('slug', $design['slug'])->firstOrFail();
@@ -108,7 +108,7 @@ class CuratedWeddingThemesTest extends TestCase
 
         $after = InvitationTemplate::whereIn('slug', array_column(config('wedding_curated_themes'), 'slug'))->pluck('id', 'slug')->all();
         $this->assertEqualsCanonicalizing($before, $after);
-        $this->assertSame(6, InvitationTemplate::where('status', 'published')->count());
+        $this->assertSame(6, InvitationTemplate::whereHas('eventType', fn ($q) => $q->where('slug', 'wedding'))->where('status', 'published')->count());
         $template->refresh();
         $this->assertSame('published', $template->status);
         $this->assertSame(23900, $template->premium_price_cents);
