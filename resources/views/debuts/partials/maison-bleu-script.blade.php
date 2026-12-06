@@ -39,19 +39,16 @@
         intro.classList.add('opening');
         if (reduced) { finishIntro(); return; }
         setTimeout(() => intro.classList.add('unsealed'), 180);
-        setTimeout(() => intro.classList.add('reveal-letter'), 740);
-        setTimeout(() => intro.classList.add('present-letter'), 1600);
-        // Never hold the guest on the envelope waiting for a photo. The
-        // small portrait starts loading with the cover; skip it on a slow or
-        // failed request and preserve the original single-letter sequence.
         setTimeout(() => {
+            // Choose the stack before the extraction begins. Never insert a
+            // second sheet halfway through the opening or wait on the network.
             if (portrait && portrait.complete && portrait.naturalWidth) {
                 intro.classList.add('present-portrait');
-                setTimeout(finishIntro, 1300);
-            } else {
-                finishIntro();
             }
-        }, 2560);
+            intro.classList.add('reveal-letter');
+        }, 740);
+        setTimeout(() => intro.classList.add('present-letter'), 1600);
+        setTimeout(finishIntro, 3000);
     });
     replay.addEventListener('click', () => {
         window.scrollTo({top:0,behavior:'instant'});
@@ -62,14 +59,6 @@
         if (event.key === 'Escape' && !opening) { opening = true; finishIntro(); }
     });
     showIntro();
-
-    if (!reduced && window.MaisonBleuMotion) {
-        document.addEventListener('mb:intro-closed', () => {
-            if (document.documentElement.classList.contains('mb-js')) return;
-            document.documentElement.classList.add('mb-js');
-            window.MaisonBleuMotion.watch(document.querySelectorAll('.mb-reveal'), el=>el.classList.add('is-visible'));
-        },{once:true});
-    }
 
     const countdown = document.getElementById('mb-countdown');
     if (countdown) {

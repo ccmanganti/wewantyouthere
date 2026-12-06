@@ -136,14 +136,5 @@
         },{passive:true});
         book.addEventListener('touchcancel',()=>{x=null;y=null;},{passive:true});
     }
-    if (!reduced && window.MaisonBleuMotion) {
-        document.addEventListener('mb:intro-closed', () => {
-            const scenes = [...document.querySelectorAll('[data-ticket], .sg-finale')];
-            const waiting = scenes.filter(scene=>scene.getBoundingClientRect().top>innerHeight);
-            waiting.forEach(scene=>scene.classList.add('sg-scene-ready'));
-            window.MaisonBleuMotion.watch(waiting,el=>el.classList.add('sg-scene-visible'),{delay:260});
-            root.classList.add('sg-polished');
-        },{once:true});
-    }
 })();
 </script>

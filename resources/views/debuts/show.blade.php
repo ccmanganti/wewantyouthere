@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101c30">
-<meta name="wwyt-design" content="maison-bleu-duet-v8">
+<meta name="wwyt-design" content="maison-bleu-flow-v9">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
@@ -63,7 +63,7 @@
 @endphp
 @if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
 
-<main id="mb-main" data-maison-edition="duet-v8">
+<main id="mb-main" data-maison-edition="flow-v9">
     <header class="mb-hero" id="top">
         <div class="mb-hero-photo" data-mb-parallax data-mb-safe-frame>
             @if($countPhotos)
@@ -237,7 +237,7 @@
         <button class="mb-envelope" id="mb-open" type="button" aria-label="Open the sealed invitation">
             <span class="mb-envelope-back" aria-hidden="true"></span>
             <span class="mb-flap-open" aria-hidden="true"></span>
-            <span class="mb-intro-letter"><span class="mb-letter-border"><span class="mb-letter-crest">{{ $initials ?: 'XVIII' }}</span><small>YOU ARE CORDIALLY INVITED</small><strong>{{ $name }}</strong><span class="mb-letter-date">{{ $date?->format('F j, Y') }}</span><span class="mb-letter-bottom">THE EIGHTEENTH CHAPTER</span></span></span>
+            <span class="mb-insert-stack"><span class="mb-intro-letter"><span class="mb-letter-border"><span class="mb-letter-crest">{{ $initials ?: 'XVIII' }}</span><small>YOU ARE CORDIALLY INVITED</small><strong>{{ $name }}</strong><span class="mb-letter-date">{{ $date?->format('F j, Y') }}</span><span class="mb-letter-bottom">THE EIGHTEENTH CHAPTER</span></span></span>
             @if($countPhotos)
             <span class="mb-intro-portrait" aria-hidden="true">
                 <span class="mb-intro-portrait-print">
@@ -246,6 +246,7 @@
                 </span>
             </span>
             @endif
+            </span>
             <span class="mb-envelope-pocket" aria-hidden="true"></span>
             <span class="mb-envelope-flap" aria-hidden="true"></span>
             <span class="mb-wax" aria-hidden="true"><span>{{ $initials ?: '18' }}</span></span>

@@ -62,3 +62,7 @@ The invitation now features a personalized commemorative newspaper and independe
 ## Duet v8
 
 Each section's individual animated element waits until it enters the central viewport band, then waits approximately 200–260 ms before revealing. Fast scroll-past cancels the pending effect. Reduced-motion preferences are respected. Decorative scroll art has a wider motion range, with portrait translation limited by actual frame margins. Newspaper typography is respaced for narrow phones. The envelope presents the personalized text stationery first, then a second ivory portrait print from the existing optimized collection if it has loaded. If the photo is unavailable, the original short introduction completes without blocking. The two-card sequence takes about 4.4 seconds. No customer data changes or migrations are required. Release marker: `data-maison-edition="duet-v8"`.
+
+## Flow v9
+
+The original timed scroll reveals have been replaced by monotonic, scroll-distance-driven motion. A single animation frame scheduler uses untransformed layout coordinates, batches reads and writes, and settles parallax briefly without CSS transition restarts. The full invitation remains readable without motion. The envelope extracts a single overlapping stack, with the portrait above and behind the personalized invitation. Slow portrait requests fall back to the text-only opening without blocking. No customer data changes, asset re-upload, or migrations are required. Release marker: `data-maison-edition="flow-v9"`.

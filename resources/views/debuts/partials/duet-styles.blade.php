@@ -1,23 +1,28 @@
 <style>
-/* Two physical paper keepsakes, on one flat compositing plane. */
-.mb-envelope>span.mb-intro-portrait{position:absolute;left:50%;top:0;width:42%;height:106%;z-index:8;display:block;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,24%) scale(.86) rotate(0);transform-origin:center center;background:#f5eddd;padding:clamp(5px,1.4vw,10px);border:1px solid #bba16b;box-shadow:0 10px 22px #02081365;transition:transform .78s var(--mb-ease),opacity .38s ease,visibility .38s}
-.mb-intro-portrait-print{height:100%;width:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:4px;border:1px solid #b3996b66;padding:3px;overflow:hidden}
+/* A single paper stack extracts from the pocket. The taller portrait
+   sits behind the invitation, visible above it, not beside it. */
+.mb-envelope>.mb-insert-stack{position:absolute;inset:0;z-index:2;display:block;pointer-events:none;transform:translate3d(0,0,0);transition:transform .86s var(--mb-ease)}
+.mb-insert-stack>.mb-intro-letter{position:absolute;display:block;z-index:2;transition:transform .86s var(--mb-ease)}
+.mb-insert-stack>.mb-intro-portrait{position:absolute;left:50%;top:4%;width:43%;height:98%;z-index:1;display:block;pointer-events:none;visibility:hidden;opacity:0;transform:translate3d(-50%,0,0);transform-origin:center center;background:#f5eddd;padding:clamp(4px,1.3vw,9px);border:1px solid #bba16b;box-shadow:0 8px 20px #02081358;transition:transform .86s var(--mb-ease),opacity .3s ease}
+.mb-intro-portrait-print{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #b3996b66;padding:3px;overflow:hidden}
 .mb-intro-portrait-print img{display:block;width:100%;height:0;flex:1 1 0;min-height:0;object-fit:contain;object-position:center;background:#17243a}
-.mb-intro-portrait-print>span{font:600 clamp(6px,1.6vw,9px)/1.35 var(--sans);letter-spacing:.06em;color:#755d37;max-width:100%;overflow-wrap:anywhere;text-transform:uppercase}
-.mb-intro.present-portrait .mb-intro-letter{transform:translate(-24%,-34%) rotate(-4deg) scale(.75);z-index:6;transition:transform .78s var(--mb-ease)}
-.mb-intro.present-portrait .mb-intro-portrait{opacity:1;visibility:visible;transform:translate(20%,-35%) rotate(4deg);transition:transform .78s var(--mb-ease),opacity .38s ease,visibility 0s}
-.mb-intro.present-portrait .mb-envelope-back,.mb-intro.present-portrait .mb-envelope-pocket,.mb-intro.present-portrait .mb-flap-open{opacity:0}
+.mb-intro-portrait-print>span{order:-1;font:600 clamp(6px,1.6vw,9px)/1.35 var(--sans);letter-spacing:.06em;color:#755d37;max-width:100%;overflow-wrap:anywhere;text-transform:uppercase}
+.mb-intro.present-portrait.reveal-letter .mb-insert-stack{transform:translate3d(0,-36%,0)}
+.mb-intro.present-portrait.reveal-letter .mb-intro-letter{transform:translate3d(0,42%,0) rotate(-2.5deg);z-index:2}
+.mb-intro.present-portrait.reveal-letter .mb-intro-portrait{visibility:visible;opacity:1;transform:translate3d(-50%,-48%,0) rotate(3deg)}
+.mb-intro.present-portrait.reveal-letter .mb-envelope-back,.mb-intro.present-portrait.reveal-letter .mb-envelope-pocket{transform:translate3d(0,105%,0)}
+.mb-intro.present-portrait.reveal-letter .mb-flap-open{transform:translate3d(0,85%,0)}
+.mb-intro.present-letter .mb-insert-stack{z-index:6}
 /* A wider travel range, with actual margins around the complete photos. */
 .mb-editorial-image img{inset:10%;width:80%;height:80%}
 .mb-cinematic.mb-deckled-photo>img{padding-block:clamp(45px,7vw,95px)}
 .mb-hero-photo>img{inset:10% 0 auto;height:80%}
 .sg-finale-photo img{inset:10% 0 auto;height:80%;padding:0 12px}
 .mb-depth-ready[data-mb-safe-frame] [data-mb-depth]{scale:1}
-.mb-depth-ready [data-mb-art]{transition:translate .12s linear}
+.mb-depth-ready [data-mb-art],.mb-depth-ready [data-mb-depth]{transition:none!important}
 .mb-editorial-art>span{color:#d9c29932}
 .mb-gallery-art>span{color:#b59a6433}
-.mb-js .mb-reveal{transition-duration:.65s,.72s}
-.mb-ornament-ready[data-mb-reveal="print"]{transition-duration:.85s,.75s}
+
 /* Newspaper typography and rule spacing, including 320px phones. */
 .mb-gazette-masthead{padding-inline:2px}
 .mb-gazette-edition{padding-block:14px;line-height:1.55}
@@ -63,5 +68,28 @@
  .mb-scene-armed{animation:none!important}
  .mb-depth-ready [data-mb-art]{transition:none!important}
  .mb-intro-portrait{transition:none!important}
+}
+
+/* Scroll-scrubbed, monotonic reveals. No paused keyframes, timers or
+   transitions on properties driven by scroll. All content remains readable. */
+.mb-flow-item{--mb-rest:calc(1 - var(--mb-flow,1));translate:calc(var(--mb-rest)*var(--mb-flow-x,0px)) calc(var(--mb-rest)*var(--mb-flow-y,18px));rotate:calc(var(--mb-rest)*var(--mb-flow-rotate,0deg));scale:calc(1 - var(--mb-rest)*var(--mb-flow-shrink,0));opacity:calc(1 - var(--mb-rest)*var(--mb-flow-fade,.25));transition:none!important;animation:none!important}
+.mb-flow-item:focus-within{--mb-flow:1!important}
+.mb-flow-item.mb-flow-print{--mb-flow-x:-18px;--mb-flow-y:25px;--mb-flow-rotate:-2deg;--mb-flow-fade:.25}
+.mb-flow-item.mb-flow-column{--mb-flow-x:16px;--mb-flow-y:20px;--mb-flow-fade:.28}
+.mb-flow-item.mb-flow-medallion{--mb-flow-shrink:.13;--mb-flow-rotate:-9deg;--mb-flow-y:12px;--mb-flow-fade:.22}
+.mb-flow-item.mb-flow-masthead{--mb-flow-shrink:.035;--mb-flow-y:12px;--mb-flow-fade:.22}
+.mb-flow-item.mb-flow-photo{--mb-flow-y:30px;--mb-flow-fade:.28}
+.mb-flow-item.mb-flow-swatch{--mb-flow-y:12px;--mb-flow-shrink:.06;--mb-flow-fade:.2}
+.mb-flow-calendar .mb-date-ring path{stroke-dashoffset:calc(1 - var(--mb-flow,1));transition:none!important}
+.mb-flow-curtain .sg-finale-curtain{display:block;transition:none!important;box-shadow:none}
+.mb-flow-curtain .sg-left{transform:translate3d(calc(-104% * var(--mb-flow,1)),0,0)}
+.mb-flow-curtain .sg-right{transform:translate3d(calc(104% * var(--mb-flow,1)),0,0)}
+.mb-flow-curtain .sg-finale-copy{opacity:clamp(.6,var(--mb-flow,1),1);transform:none;transition:none!important}
+.mb-flow-curtain:focus-within{--mb-flow:1!important}
+@media(prefers-reduced-motion:reduce){
+ .mb-flow-item{translate:none!important;rotate:none!important;scale:none!important;opacity:1!important}
+ .mb-flow-calendar .mb-date-ring path{stroke-dashoffset:0!important}
+ .mb-flow-curtain .sg-finale-curtain{display:none!important}
+ .mb-flow-curtain .sg-finale-copy{opacity:1!important}
 }
 </style>
