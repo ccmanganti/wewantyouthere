@@ -19,7 +19,7 @@ class DebutRsvpTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['mail.mailers.rsvp_smtp.password'=>'synthetic-test-password']);
+        config(['mail.default'=>'smtp']);
     }
 
     private function site(string $slug = 'sample-debut'): InvitationWebsite
@@ -121,13 +121,15 @@ class DebutRsvpTest extends TestCase
     public function test_mail_failure_does_not_lose_guest_response_and_can_be_retried(): void
     {
         $site = $this->site();
-        Mail::shouldReceive('mailer')->once()->with('rsvp_smtp')->andThrow(new \RuntimeException('Synthetic SMTP outage'));
+        $original = Mail::getFacadeRoot();
+        Mail::shouldReceive('mailer')->once()->with('smtp')->andThrow(new \RuntimeException('Synthetic mail outage'));
         $this->postJson('/i/sample-debut/debut-rsvp', [
             'guest_name'=>'Saved Guest','attendance'=>'attending',
         ])->assertCreated();
         $rsvp=InvitationRsvp::firstOrFail();
         $this->assertSame('failed',$rsvp->notification_status);
         $this->assertNull($rsvp->notification_sent_at);
+        Mail::swap($original);
         Mail::fake();
         $this->artisan('rsvp:retry', ['id'=>$rsvp->id])
             ->expectsConfirmation('Retry this notification? If the original transport failed after acceptance, a duplicate email is possible.', 'yes')
@@ -137,10 +139,10 @@ class DebutRsvpTest extends TestCase
         $this->assertDatabaseCount('invitation_rsvps', 1);
     }
 
-    public function test_missing_smtp_password_records_failure_without_contacting_mail_server(): void
+    public function test_missing_live_mailer_records_failure_without_contacting_mail_server(): void
     {
         Mail::fake();
-        config(['mail.mailers.rsvp_smtp.password'=>null]);
+        config(['mail.default'=>'missing-transport']);
         $this->site();
         $this->postJson('/i/sample-debut/debut-rsvp', ['guest_name'=>'Guest Example','attendance'=>'attending'])->assertCreated();
         $this->assertSame('failed', InvitationRsvp::firstOrFail()->notification_status);
@@ -179,10 +181,34 @@ class DebutRsvpTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/app/invitations/'.$site->id.'/rsvps')->assertForbidden();
     }
 
+    public function test_existing_transport_and_log_fallback_are_selected_without_new_credentials(): void
+    {
+        $this->assertSame('smtp', \App\Support\DebutRsvpMailer::name());
+        config(['mail.default'=>'failover']);
+        $this->assertSame('smtp', \App\Support\DebutRsvpMailer::name());
+        config(['mail.default'=>'log']);
+        $this->assertSame('rsvp_local', \App\Support\DebutRsvpMailer::name());
+        $this->assertSame('sendmail', config('mail.mailers.rsvp_local.transport'));
+    }
+
+    public function test_temporary_test_copy_is_scoped_and_expires(): void
+    {
+        Mail::fake();
+        $site = $this->site();
+        $this->artisan('rsvp:mail-test', ['recipient'=>'studio@example.test','--copy-for'=>$site->slug])->assertSuccessful();
+        $this->assertSame('studio@example.test', \App\Support\DebutRsvpMailer::testCopy((int) $site->id, $site->slug));
+        $this->assertDatabaseCount('invitation_rsvps',0);
+        $this->postJson('/i/sample-debut/debut-rsvp', ['guest_name'=>'Guest Example','attendance'=>'attending'])->assertCreated();
+        Mail::assertSent(DebutRsvpMail::class, fn($mail)=>!$mail->test && $mail->hasBcc('studio@example.test'));
+        $this->travel(25)->hours();
+        $this->assertNull(\App\Support\DebutRsvpMailer::testCopy((int) $site->id, $site->slug));
+        $this->travelBack();
+    }
+
     public function test_mail_test_command_sends_only_a_synthetic_message(): void
     {
         Mail::fake();
-        config(['mail.mailers.rsvp_smtp.password'=>'synthetic-test-password']);
+        config(['mail.default'=>'smtp']);
         $this->artisan('rsvp:mail-test', ['recipient'=>'studio@example.test'])->assertSuccessful();
         Mail::assertSent(DebutRsvpMail::class, fn ($mail) =>
             $mail->test && $mail->hasTo('studio@example.test')

@@ -17,9 +17,6 @@ class DebutRsvpNotification
             if (!$owner || !filter_var($owner, FILTER_VALIDATE_EMAIL)) {
                 throw new \RuntimeException('No valid invitation owner email.');
             }
-            if (!config('mail.mailers.rsvp_smtp.password')) {
-                throw new \RuntimeException('RSVP SMTP mailbox is not configured.');
-            }
             $details = [
                 'event' => trim($website->answers['debutante_name'] ?? $website->name),
                 'event_title' => $website->answers['event_title'] ?? '18th Birthday',
@@ -31,14 +28,12 @@ class DebutRsvpNotification
                 'received' => $rsvp->created_at?->copy()->timezone('Asia/Manila')->format('F j, Y \a\t g:i A').' PHT',
                 'dashboard' => route('wedding.rsvps.manage', $website),
             ];
-            $mail = Mail::mailer('rsvp_smtp')->to($owner);
+            $mail = Mail::mailer(DebutRsvpMailer::name())->to($owner);
 
             // A temporary private copy for one explicitly configured
             // invitation only. Never BCC unrelated customers' responses.
-            $bcc = config('debut_rsvp.test_bcc');
-            $slug = config('debut_rsvp.test_slug');
-            if (is_string($bcc) && filter_var($bcc, FILTER_VALIDATE_EMAIL)
-                && is_string($slug) && $slug === $website->slug && strcasecmp($bcc, $owner) !== 0) {
+            $bcc = DebutRsvpMailer::testCopy((int) $website->id, $website->slug);
+            if ($bcc && strcasecmp($bcc, $owner) !== 0) {
                 $mail->bcc($bcc);
             }
             $mail->send(new DebutRsvpMail($details));

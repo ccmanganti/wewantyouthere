@@ -49,19 +49,6 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
-        // Dedicated authenticated sender for debut RSVP notifications.
-        // Do not change the default mailer used by other features.
-        'rsvp_smtp' => [
-            'transport' => 'smtp',
-            'scheme' => env('RSVP_SMTP_SCHEME', 'smtps'),
-            'host' => env('RSVP_SMTP_HOST', 'smtp.hostinger.com'),
-            'port' => (int) env('RSVP_SMTP_PORT', 465),
-            'username' => 'rsvp@wewantyouthere.com',
-            'password' => env('RSVP_SMTP_PASSWORD', env('MAIL_USERNAME') === 'rsvp@wewantyouthere.com' ? env('MAIL_PASSWORD') : null),
-            'timeout' => 12,
-            'local_domain' => 'wewantyouthere.com',
-        ],
-
         'ses' => [
             'transport' => 'ses',
         ],
