@@ -21,6 +21,7 @@
     $help = [
         'debutante_name'=>'Used for the invitation, newspaper, guest list and RSVP email subject.',
         'display_name'=>'Leave blank to use the full name.',
+        'family_members'=>'One additional family member per line. The parent/guardian above is included automatically.',
         'signature_name'=>'Leave blank to use the celebrant’s first name.',
         'monogram'=>'Leave blank to generate initials automatically.',
         'venue_map_query'=>'Optional exact place name or coordinates, e.g. 15.1234, 120.5678. Leave blank to use the venue and address.',
@@ -51,6 +52,7 @@
         <details class="editor-group" @if(in_array($group,['Celebrant','Event details']) || $errors->any()) open @endif>
             <summary><h2>{{ $group }}</h2></summary>
             <div class="editor-fields">
+            @if($group==='Optional traditions')<p class="hint wide">Enter one participant per line, in program order. Existing numbered lists are accepted. Blank sections will not appear.</p>@endif
             @if($group==='Guest information')<p class="hint wide">RSVP notifications are sent to the account owner's email. A separate notification copy is optional. The additional address is never displayed to guests.</p>@endif
             @foreach($fields as $key=>[$label,$type,$required,$section])
             <label @class(['wide'=>$type==='textarea'])>

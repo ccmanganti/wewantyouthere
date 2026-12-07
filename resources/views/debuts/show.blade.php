@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101c30">
-<meta name="wwyt-design" content="maison-bleu-studio-v11">
+<meta name="wwyt-design" content="maison-bleu-traditions-v12">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
@@ -14,6 +14,7 @@
 @include('debuts.partials.editorial-styles')
 @include('debuts.partials.gazette-styles')
 @include('debuts.partials.duet-styles')
+@include('debuts.partials.traditions-styles')
 <style>.mb-custom-note,.mb-letter-body,.mb-traditions-grid article p,.mb-gift p,.mb-gazette-story p{white-space:pre-line;overflow-wrap:anywhere}.mb-rsvp-deadline{font-weight:600}.mb-hero h1,.mb-letter-border strong,.mb-gazette-headline h3{overflow-wrap:anywhere}</style>
 </head>
 <body>
@@ -45,7 +46,20 @@
     $motif = $answers['color_motif'] ?? '';
     $dressSwatches = \App\Support\DebutInvitation::palette($answers['dress_palette'] ?? null,$attire);
     $motifSwatches = \App\Support\DebutInvitation::palette($answers['motif_palette'] ?? null,$motif);
-    $people = array_filter(array_intersect_key($answers,array_flip(['godparents','eighteen_roses','eighteen_candles','eighteen_treasures','eighteen_gifts','other_participants'])),fn($value)=>is_string($value)&&filled($value)&&!in_array(strtolower(trim($value)),['n/a','none','not applicable'],true));
+    $people = [];
+    foreach (config('debut.traditions',[]) as $key) {
+        $value=$answers[$key] ?? null;
+        if (!is_string($value) || !filled($value) || in_array(strtolower(trim($value)),['n/a','none','not applicable'],true)) continue;
+        $lines=preg_split('/\R/u',trim($value)) ?: [];
+        $names=[];
+        foreach ($lines as $line) {
+            $line=trim(preg_replace('/^\s*\d{1,3}[.)]\s+/u','',$line) ?? $line);
+            if ($line!=='') $names[]=$line;
+        }
+        if ($names) $people[$key]=$names;
+    }
+    $family=array_filter(array_map('trim',preg_split('/\R/u',trim(($answers['parent_name']??'')."\n".($answers['family_members']??''))) ?: []),fn($person)=>$person!=='');
+    $family=array_values(array_unique($family));
     $photoList = array_values($photos ?? []);
     $countPhotos = count($photoList);
     $albumPhotoList = array_values($albumPhotos ?? $photoList);
@@ -82,7 +96,7 @@
 @endphp
 @if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
 
-<main id="mb-main" data-maison-edition="studio-v11">
+<main id="mb-main" data-maison-edition="traditions-v12">
     <header class="mb-hero" id="top">
         <div class="mb-hero-photo" data-mb-parallax data-mb-safe-frame>
             @if($countPhotos)
@@ -128,8 +142,13 @@
             <h2>To the next<br><em>beautiful chapter.</em></h2>
             <div class="mb-rule">@include('debuts.partials.heritage-icon',['icon'=>'flourish'])</div>
             <p class="mb-letter-body">{{ $answers['host_message'] ?? 'You are cordially invited to celebrate my eighteenth birthday.' }}</p>
-            @if(filled($answers['parent_name']??null))
-                <p class="mb-parent"><span class="mb-kicker">Together with my family</span><br>{{ $answers['parent_name'] }}</p>
+            @if($family)
+                <div class="mb-parent">
+                    <span class="mb-kicker">Together with my family</span>
+                    @foreach($family as $person)
+                        <span class="mb-family-name">{{ $person }}</span>
+                    @endforeach
+                </div>
             @endif
             <p class="mb-signature">{{ $first ?: $name }}</p>
             <span class="mb-kicker">With love, always</span>
@@ -228,9 +247,7 @@
         @include('debuts.partials.editorial-gallery')
     @endif
 
-    @if($people)
-    <section class="mb-traditions mb-section" data-mb-scene="traditions"><div class="mb-section-heading mb-reveal"><span class="mb-kicker">The people who matter</span><h2>Celebrating together.</h2></div><div class="mb-traditions-grid">@foreach($people as $key=>$value)<article class="mb-reveal"><span class="mb-kicker">{{ config('debut.fields.'.$key.'.0') }}</span><p>{{ $value }}</p></article>@endforeach</div></section>
-    @endif
+    @include('debuts.partials.traditions')
 
     @if($section('finale'))
         @include('debuts.partials.signature-finale')

@@ -70,7 +70,7 @@ class DebutInvitationTest extends TestCase
                 ->assertSee('mb-heritage-crest')
                 ->assertSee('mb-date-ring')
                 ->assertSee('data-mb-parallax')
-                ->assertSee('data-maison-edition="studio-v11"',false)
+                ->assertSee('data-maison-edition="traditions-v12"',false)
                 ->assertSee('mb-editorial-spread')
                 ->assertSee('The Debut Gazette')
                 ->assertSee('class="mb-intro-portrait"',false)
@@ -264,6 +264,28 @@ class DebutInvitationTest extends TestCase
             ]),
         ])->assertSessionHasErrors(['answers.dress_palette','answers.sections','answers.photo_roles.cover']);
         $this->assertDatabaseMissing('invitation_websites',['user_id'=>$owner->id]);
+    }
+
+    public function test_debut_family_and_tradition_lists_are_ordered_and_editable(): void
+    {
+        $owner=User::factory()->create();
+        $template=InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $site=\App\Support\DebutInvitation::create($owner,$template,config('debut.sample'),[],'traditions-test');
+        $answers=array_replace($site->answers,[
+            'parent_name'=>'Sample Parent',
+            'family_members'=>"Sample Family Member\nAnother Family Member",
+            'eighteen_gifts'=>"1. Gift Participant One\n2. Gift Participant Two",
+            'eighteen_bills'=>"1. Bill Participant One\n2. Bill Participant Two",
+            'eighteen_candles'=>"Candle Participant One\nCandle Participant Two",
+            'eighteen_roses'=>"Rose Participant One\nRose Participant Two",
+        ]);
+        $this->actingAs($owner)->put(route('debut.update',$site),['answers'=>$answers])->assertRedirect();
+        $this->get(route('debut.edit',$site))->assertOk()->assertSee('Additional family members')->assertSee('18 Bills');
+        $page=$this->get('/i/'.$site->slug)->assertOk();
+        $page->assertSeeInOrder(['Together with my family','Sample Parent','Sample Family Member','Another Family Member']);
+        $page->assertSeeInOrder(['data-tradition="eighteen_gifts"','<li>Gift Participant One</li>','<li>Gift Participant Two</li>','data-tradition="eighteen_bills"','<li>Bill Participant One</li>','<li>Bill Participant Two</li>','data-tradition="eighteen_candles"','data-tradition="eighteen_roses"'],false);
+        $page->assertDontSee('<li>1. Gift Participant One</li>',false);
+        $page->assertDontSee('data-tradition="eighteen_treasures"',false);
     }
 
     public function test_create_edit_and_private_photos(): void
