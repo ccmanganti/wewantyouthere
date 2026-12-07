@@ -288,6 +288,49 @@ class DebutInvitationTest extends TestCase
         $page->assertDontSee('data-tradition="eighteen_treasures"',false);
     }
 
+    public function test_private_update_merges_event_details_and_preserves_media_and_rsvps(): void
+    {
+        Storage::fake('local');
+        $owner=User::factory()->create();
+        $template=InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $site=\App\Support\DebutInvitation::create($owner,$template,array_replace(config('debut.sample'),[
+            'photo_roles'=>['cover'=>1],
+            'parent_name'=>'Sample Parent',
+        ]),[
+            UploadedFile::fake()->image('one.jpg',400,600),
+            UploadedFile::fake()->image('two.jpg',400,600),
+        ],'private-update-test');
+        $site->rsvps()->create(['guest_name'=>'Sample Guest','attendance'=>'attending','guest_count'=>1]);
+        $media=$site->media;
+        $patchFile=tempnam(sys_get_temp_dir(),'wwyt-patch-');
+        try {
+            $patch=['family_members'=>'Sample Relative','photo_roles'=>['letter'=>2]];
+            foreach (['gifts','bills','candles','roses'] as $kind) {
+                $patch['eighteen_'.$kind]=implode("\n",array_map(fn($i)=>$i.'. '.ucfirst($kind).' Participant '.$i,range(1,18)));
+            }
+            file_put_contents($patchFile,json_encode($patch));
+            $args=['slug'=>$site->slug,'--owner'=>$owner->email,'--file'=>$patchFile];
+            $this->artisan('debut:update',array_replace($args,['--owner'=>'wrong@example.test']))->assertFailed();
+            $this->assertArrayNotHasKey('family_members',$site->fresh()->answers);
+            $this->artisan('debut:update',$args)->assertSuccessful();
+            $site->refresh();
+            $this->assertSame('Sample Relative',$site->answers['family_members']);
+            $this->assertSame('Sample Parent',$site->answers['parent_name']);
+            $this->assertSame(['cover'=>1,'letter'=>2],$site->answers['photo_roles']);
+            $this->assertSame($media,$site->media);
+            $this->assertSame($owner->id,$site->user_id);
+            $this->assertSame('published',$site->status);
+            $this->assertSame(1,$site->rsvps()->count());
+            $page=$this->get('/i/'.$site->slug)->assertOk();
+            $this->assertSame(72,substr_count($page->getContent(), ' Participant '));
+            file_put_contents($patchFile,json_encode(['family_members'=>'Do not save','photo_roles'=>['letter'=>9]]));
+            $this->artisan('debut:update',$args)->assertFailed();
+            $this->assertSame('Sample Relative',$site->fresh()->answers['family_members']);
+        } finally {
+            @unlink($patchFile);
+        }
+    }
+
     public function test_create_edit_and_private_photos(): void
     {
         Storage::fake('local');
