@@ -39,6 +39,7 @@ class DebutInvitation
                 $rules['answers.'.$key][] = 'max:'.($type === 'textarea' ? 2000 : 255);
             }
         }
+        $rules['answers.rsvp_plus_one'] = ['sometimes', 'nullable', 'in:0,1'];
         $rules['answers.monogram'] = ['nullable','string','max:6'];
         $rules['answers.sections'] = ['sometimes','array:'.implode(',',array_keys(config('debut.sections')))];
         $rules['answers.sections.*'] = ['required','in:0,1'];
@@ -55,6 +56,11 @@ class DebutInvitation
             }];
         }
         return $rules;
+    }
+
+    public static function allowsPlusOne(array $answers): bool
+    {
+        return in_array($answers['rsvp_plus_one'] ?? null, ['1', 1, true], true);
     }
 
     public static function galleryRules(): array

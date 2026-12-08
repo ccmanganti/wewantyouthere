@@ -216,6 +216,68 @@ class DebutRsvpTest extends TestCase
         Mail::assertSent(DebutRsvpMail::class,fn($mail)=>$mail->hasTo($site->user->email)&&$mail->hasBcc('authorized@example.test')&&$mail->hasBcc('studio@example.test'));
     }
 
+    public function test_host_can_enable_one_named_companion_and_receive_both_names(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $this->get('/i/'.$site->slug)->assertOk()->assertDontSee('name="plus_one_name"',false);
+        $this->actingAs($site->user)->get(route('debut.edit',$site))
+            ->assertOk()->assertSee('Invitee + one companion');
+        $this->put(route('debut.update',$site),['answers'=>array_replace($site->answers,['rsvp_plus_one'=>'1'])])->assertRedirect();
+        $this->get('/i/'.$site->slug)->assertOk()->assertSee('name="plus_one_name"',false)
+            ->assertSee('Maximum of two guests, including you.');
+        $this->postJson('/i/'.$site->slug.'/debut-rsvp',[
+            'guest_name'=>'Sample Invitee','attendance'=>'attending','plus_one_name'=>'Sample Companion',
+            'party_size'=>20,'guest_count'=>20,
+        ])->assertCreated()->assertJsonPath('message','Thank you! Your RSVP for two guests has been recorded.');
+        $response=InvitationRsvp::firstOrFail();
+        $this->assertSame('Sample Companion',$response->plus_one_name);
+        $this->assertSame(2,$response->guest_count);
+        Mail::assertSent(DebutRsvpMail::class,fn($mail)=>$mail->hasTo($site->user->email)
+            && $mail->details['plus_one_name']==='Sample Companion'
+            && $mail->details['guest_count']===2);
+        $mail=Mail::sent(DebutRsvpMail::class)->first();
+        $this->assertStringContainsString('Sample Companion',$mail->render());
+        $this->assertStringContainsString('Plus-one: Sample Companion',view($mail->content()->text,['details'=>$mail->details,'test'=>false])->render());
+        $this->get('/app/invitations/'.$site->id.'/rsvps')->assertOk()->assertSee('Sample Companion')->assertSee('Attending guests');
+    }
+
+    public function test_companion_is_optional_declines_do_not_count_and_disabled_hosts_reject_companions(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $url='/i/'.$site->slug.'/debut-rsvp';
+        $this->postJson($url,['guest_name'=>'Not Allowed','attendance'=>'attending','plus_one_name'=>'Extra Guest'])
+            ->assertUnprocessable()->assertJsonValidationErrors('plus_one_name');
+        $this->assertDatabaseCount('invitation_rsvps',0);
+        $site->update(['answers'=>array_replace($site->answers,['rsvp_plus_one'=>'1'])]);
+        $this->postJson($url,['guest_name'=>'Solo Guest','attendance'=>'attending','plus_one_name'=>''])
+            ->assertCreated();
+        $this->assertDatabaseHas('invitation_rsvps',['guest_name'=>'Solo Guest','guest_count'=>1,'plus_one_name'=>null]);
+        $this->postJson($url,['guest_name'=>'Declining Guest','attendance'=>'declined','plus_one_name'=>'Not Attending'])
+            ->assertCreated();
+        $this->assertDatabaseHas('invitation_rsvps',['guest_name'=>'Declining Guest','guest_count'=>0,'plus_one_name'=>null]);
+        $this->postJson($url,['guest_name'=>'Invalid Guest','attendance'=>'attending','plus_one_name'=>['First','Second']])
+            ->assertUnprocessable()->assertJsonValidationErrors('plus_one_name');
+        $this->assertDatabaseCount('invitation_rsvps',2);
+        $this->post('/i/'.$site->slug.'/rsvp',['guest_name'=>'Alternate Route','attendance'=>'attending','party_size'=>12])
+            ->assertNotFound();
+        $this->assertDatabaseCount('invitation_rsvps',2);
+    }
+
+    public function test_native_rsvp_retains_companion_when_validation_fails(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $site->update(['answers'=>array_replace($site->answers,['rsvp_plus_one'=>'1'])]);
+        $this->post('/i/'.$site->slug.'/debut-rsvp',['guest_name'=>'','attendance'=>'attending','plus_one_name'=>'Sample Companion'])
+            ->assertRedirect(route('wedding.show',$site->slug).'#rsvp')
+            ->assertSessionHasErrors('guest_name',null,'debutRsvp');
+        $this->get('/i/'.$site->slug)->assertOk()->assertSee('value="Sample Companion"',false);
+        $this->assertDatabaseCount('invitation_rsvps',0);
+        Mail::assertNothingSent();
+    }
+
     public function test_mail_test_command_sends_only_a_synthetic_message(): void
     {
         Mail::fake();
@@ -223,7 +285,8 @@ class DebutRsvpTest extends TestCase
         $this->artisan('rsvp:mail-test', ['recipient'=>'studio@example.test'])->assertSuccessful();
         Mail::assertSent(DebutRsvpMail::class, fn ($mail) =>
             $mail->test && $mail->hasTo('studio@example.test')
-            && $mail->envelope()->subject === 'Test RSVP: Sample Celebrant - Attending');
+            && $mail->envelope()->subject === 'Test RSVP: Sample Celebrant - Attending'
+            && $mail->details['plus_one_name'] === 'Sample Companion' && $mail->details['guest_count'] === 2);
         $this->assertDatabaseCount('invitation_rsvps',0);
     }
 }

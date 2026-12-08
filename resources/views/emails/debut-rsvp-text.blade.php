@@ -3,6 +3,9 @@ We Want You There
 
 Invitation: {{ $details['event'] }} - {{ $details['event_title'] }}
 Guest: {{ $details['guest'] }}
+@if(filled($details['plus_one_name'] ?? null))
+Plus-one: {{ $details['plus_one_name'] }}
+@endif
 Attendance: {{ $details['attendance'] === 'attending' ? 'Joyfully accepts' : 'Regretfully declines' }}
 Guests attending: {{ $details['guest_count'] }}
 Received: {{ $details['received'] }}

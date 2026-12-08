@@ -108,6 +108,10 @@
 .mb-rsvp-stationery .mb-button{background:#182a41;color:#f3e3c0;border-color:#a68a55;gap:12px;width:100%;white-space:normal}
 .mb-rsvp-stationery .mb-button:hover{background:#293e58}
 .mb-rsvp-stationery .mb-button:disabled{cursor:default;opacity:.65;transform:none}
+.mb-plus-one{display:grid;gap:8px;padding:13px 12px;border:1px solid #b5a27d;background:#eee5d3;min-width:0}
+.mb-plus-one[hidden]{display:none!important}
+.mb-plus-one>small{font:11px/1.55 var(--sans);color:#71634f}
+.mb-plus-one label{min-width:0}
 .mb-rsvp-stationery>small{font:11px/1.65 var(--sans);color:#71634f;text-align:center}
 .mb-rsvp-stationery [aria-invalid=true]{outline:2px solid #a05242;outline-offset:2px}
 .mb-rsvp-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

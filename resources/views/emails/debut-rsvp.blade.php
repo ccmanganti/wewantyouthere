@@ -16,6 +16,9 @@
     <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #d8c8a9;background:#faf7ef;">
         <tr><td style="padding:20px 18px 8px;font:11px Arial,sans-serif;letter-spacing:1px;color:#766341;">INVITED GUEST</td></tr>
         <tr><td style="padding:0 18px 18px;font:normal 26px/1.25 Georgia,serif;overflow-wrap:anywhere;">{{ $details['guest'] }}</td></tr>
+        @if(filled($details['plus_one_name'] ?? null))
+        <tr><td style="border-top:1px solid #d8c8a9;padding:16px 18px;font:15px/1.5 Arial,sans-serif;overflow-wrap:anywhere;"><strong style="color:#7c6949;">Plus-one:</strong> {{ $details['plus_one_name'] }}</td></tr>
+        @endif
         <tr><td style="border-top:1px solid #d8c8a9;padding:16px 18px;font:15px/1.5 Arial,sans-serif;"><strong style="color:#7c6949;">Attendance:</strong> {{ $details['attendance'] === 'attending' ? 'Joyfully accepts' : 'Regretfully declines' }}</td></tr>
         <tr><td style="border-top:1px solid #d8c8a9;padding:16px 18px;font:15px/1.5 Arial,sans-serif;"><strong style="color:#7c6949;">Guests attending:</strong> {{ $details['guest_count'] }}</td></tr>
         <tr><td style="border-top:1px solid #d8c8a9;padding:16px 18px;font:14px/1.5 Arial,sans-serif;"><strong style="color:#7c6949;">Received:</strong> {{ $details['received'] }}</td></tr>

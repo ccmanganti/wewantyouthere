@@ -22,6 +22,7 @@ class DebutRsvpNotification
                 'event_title' => $website->answers['event_title'] ?? '18th Birthday',
                 'event_date' => $website->answers['event_date'] ?? null,
                 'guest' => $rsvp->guest_name,
+                'plus_one_name' => $rsvp->plus_one_name,
                 'attendance' => $rsvp->attendance,
                 'guest_count' => $rsvp->guest_count,
                 'message' => $rsvp->message,

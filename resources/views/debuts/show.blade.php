@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101c30">
-<meta name="wwyt-design" content="maison-bleu-traditions-v12">
+<meta name="wwyt-design" content="maison-bleu-plus-one-v13">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
 @include('debuts.partials.signature-styles')
@@ -96,7 +96,7 @@
 @endphp
 @if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
 
-<main id="mb-main" data-maison-edition="traditions-v12">
+<main id="mb-main" data-maison-edition="plus-one-v13">
     <header class="mb-hero" id="top">
         <div class="mb-hero-photo" data-mb-parallax data-mb-safe-frame>
             @if($countPhotos)

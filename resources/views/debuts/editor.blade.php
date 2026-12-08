@@ -26,6 +26,7 @@
         'monogram'=>'Leave blank to generate initials automatically.',
         'venue_map_query'=>'Optional exact place name or coordinates, e.g. 15.1234, 120.5678. Leave blank to use the venue and address.',
         'rsvp_copy_email'=>'The account owner always receives guest responses. Enter an additional authorized recipient only if they should also receive guest names and messages.',
+        'rsvp_plus_one'=>'If enabled, each attending invitee can name one companion. At most two attendees per RSVP.',
         'rsvp_deadline'=>'Displayed to guests as a suggested reply date; it does not close the form.',
         'dress_palette'=>'Optional. One color per line, e.g. Dusty rose: #C58D96. Blank uses recognized color names from the dress code.',
         'motif_palette'=>'Optional. One color per line, e.g. Emerald: #24664D. Blank uses recognized color names from the motif.',
@@ -57,7 +58,12 @@
             @foreach($fields as $key=>[$label,$type,$required,$section])
             <label @class(['wide'=>$type==='textarea'])>
                 <span>{{ $label }}{{ $required?' *':'' }}</span>
-                @if($type==='textarea')
+                @if($key==='rsvp_plus_one')
+                    <select name="answers[{{ $key }}]">
+                        <option value="0" @selected((string)$value($key,'0')!=='1')>Invitee only</option>
+                        <option value="1" @selected((string)$value($key,'0')==='1')>Invitee + one companion</option>
+                    </select>
+                @elseif($type==='textarea')
                     <textarea name="answers[{{ $key }}]" rows="3" maxlength="{{ in_array($key,['dress_palette','motif_palette']) ? 600 : 2000 }}" @required($required)>{{ $value($key) }}</textarea>
                 @else
                     <input type="{{ $type }}" name="answers[{{ $key }}]" value="{{ $value($key) }}" @required($required) @if(in_array($type,['text','email']))maxlength="{{ $key==='monogram'?6:255 }}"@endif>

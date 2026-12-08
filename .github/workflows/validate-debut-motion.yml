@@ -30,7 +30,7 @@ jobs:
           mkdir -p storage/framework/testing
           php artisan tinker --execute='$answers = array_replace(config("debut.sample"), ["debutante_name"=>"Sample Celebrant Name", "rsvp_contact"=>"sample@example.test"]); $photos=[]; $albumPhotos=[]; for($i=0;$i<4;$i++){ $photos[]="https://album-fixture.test/photo-".$i.".svg"; $albumPhotos[]="https://album-fixture.test/album-".$i.".svg"; } file_put_contents(storage_path("framework/testing/debut-motion.html"), view("debuts.show",["answers"=>$answers,"photos"=>$photos,"albumPhotos"=>$albumPhotos,"photoSizes"=>[[600,900],[600,900],[900,600],[600,900]],"website"=>null])->render());'
           test -s storage/framework/testing/debut-motion.html
-          grep -q 'data-maison-edition="traditions-v12"' storage/framework/testing/debut-motion.html
+          grep -q 'data-maison-edition="plus-one-v13"' storage/framework/testing/debut-motion.html
       - name: Run Chromium motion checks
         run: |
           npm install --prefix "$RUNNER_TEMP/wwyt-motion" --no-save playwright@1.51.1

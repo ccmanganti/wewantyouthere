@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InvitationRsvp extends Model
 {
-    protected $fillable = ['invitation_website_id','guest_name','attendance','guest_count','message','notification_status','notification_sent_at'];
+    protected $fillable = ['invitation_website_id','guest_name','plus_one_name','attendance','guest_count','message','notification_status','notification_sent_at'];
 
     protected function casts(): array
     {

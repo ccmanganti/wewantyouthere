@@ -138,6 +138,19 @@
     }
 
     const form = document.getElementById('mb-rsvp-form');
+    if(form){
+        const companion=form.querySelector('#mb-plus-one-name');
+        const group=form.querySelector('#mb-rsvp-plus-one');
+        if(companion&&group){
+            const syncCompanion=()=>{
+                const declined=form.querySelector('input[name="attendance"][value="declined"]').checked;
+                group.hidden=declined;
+                companion.disabled=declined;
+            };
+            form.querySelectorAll('input[name="attendance"]').forEach(radio=>radio.addEventListener('change',syncCompanion));
+            syncCompanion();
+        }
+    }
     if(form && form.dataset.rsvpLive==='1' && typeof fetch==='function'){
         const status=document.getElementById('mb-rsvp-status');
         const submit=form.querySelector('button[type=submit]');

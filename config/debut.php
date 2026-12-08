@@ -22,6 +22,7 @@ return [
         'rsvp_contact' => ['Legacy RSVP contact (private)', 'email', false, 'Guest information'],
         'rsvp_copy_email' => ['Additional RSVP notification email (optional)', 'email', false, 'Guest information'],
         'rsvp_deadline' => ['Suggested RSVP deadline', 'date', false, 'Guest information'],
+        'rsvp_plus_one' => ['Allow one additional guest (0 = no, 1 = yes)', 'text', false, 'Guest information'],
         'rsvp_note' => ['RSVP instructions', 'textarea', false, 'Guest information'],
         'dress_palette' => ['Custom attire color swatches', 'textarea', false, 'Guest information'],
         'motif_palette' => ['Custom motif color swatches', 'textarea', false, 'Guest information'],

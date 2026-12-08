@@ -20,6 +20,8 @@ class WeddingRsvpController extends Controller
         $website = InvitationWebsite::query()->where('slug', $slug)
             ->where('status', 'published')->firstOrFail();
 
+        // Debut responses must use their own named-companion validation.
+        abort_if(\App\Support\DebutInvitation::supports($website->template), 404);
         abort_unless(InvitationPremium::has($website->user, $website->template), 403, 'RSVP is a premium invitation feature.');
 
         $answers = $website->answers ?? [];

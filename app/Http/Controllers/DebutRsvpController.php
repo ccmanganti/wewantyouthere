@@ -17,9 +17,13 @@ class DebutRsvpController extends Controller
             ->where('slug', $slug)->where('status', 'published')->firstOrFail();
         abort_unless(DebutInvitation::supports($website->template), 404);
 
+        $allowPlusOne = DebutInvitation::allowsPlusOne($website->answers ?? []);
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'guest_name' => ['required', 'string', 'min:2', 'max:120'],
             'attendance' => ['required', Rule::in(['attending', 'declined'])],
+            // Declines cannot add attendees; when the host does not allow
+            // companions, reject a nonempty companion on an attending reply.
+            'plus_one_name' => ['exclude_unless:attendance,attending', 'bail', Rule::prohibitedIf(!$allowPlusOne), 'nullable', 'string', 'min:2', 'max:120'],
             'message' => ['nullable', 'string', 'max:500'],
             'website' => ['nullable', 'size:0'],
         ]);
@@ -28,17 +32,20 @@ class DebutRsvpController extends Controller
             if ($request->expectsJson()) throw new ValidationException($validator);
             return redirect()->to(route('wedding.show', $website->slug).'#rsvp')
                 ->withErrors($validator, 'debutRsvp')
-                ->withInput($request->only(['guest_name','attendance','message']))
+                ->withInput($request->only(['guest_name','attendance','plus_one_name','message']))
                 ->with('debut_rsvp_return', true);
         }
 
         $data = $validator->validated();
-        // One named invitee per response. Never rely on a guest-supplied
-        // recipient, sender, subject, invitation ID or headcount.
+        $attending = $data['attendance'] === 'attending';
+        $companion = $attending && $allowPlusOne ? (trim($data['plus_one_name'] ?? '') ?: null) : null;
+        // Derive the count exclusively from validated names and attendance.
+        // Never accept guest-supplied party sizes or arbitrary counts.
         $rsvp = $website->rsvps()->create([
             'guest_name' => trim($data['guest_name']),
             'attendance' => $data['attendance'],
-            'guest_count' => $data['attendance'] === 'attending' ? 1 : 0,
+            'plus_one_name' => $companion,
+            'guest_count' => $attending ? ($companion !== null ? 2 : 1) : 0,
             'message' => trim($data['message'] ?? '') ?: null,
             'notification_status' => 'pending',
         ]);
@@ -47,7 +54,7 @@ class DebutRsvpController extends Controller
         // RSVP was recorded, not that an email reached an inbox.
         $notification->send($website, $rsvp);
         $message = $rsvp->attendance === 'attending'
-            ? 'Thank you! Your attendance has been recorded.'
+            ? ($companion !== null ? 'Thank you! Your RSVP for two guests has been recorded.' : 'Thank you! Your attendance has been recorded.')
             : 'Thank you for letting us know. Your response has been recorded.';
 
         if ($request->expectsJson()) {

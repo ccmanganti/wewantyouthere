@@ -41,7 +41,11 @@
                 <tbody>
                     @foreach($responses as $response)
                         <tr>
-                            <td><strong>{{ $response->guest_name }}</strong></td>
+                            <td><strong>{{ $response->guest_name }}</strong>
+                                @if(filled($response->plus_one_name))
+                                    <div style="margin-top:6px;color:#695956;overflow-wrap:anywhere"><span style="font-size:11px">Plus-one:</span> {{ $response->plus_one_name }}</div>
+                                @endif
+                            </td>
                             <td>{{ $response->attendance === 'attending' ? 'Attending' : 'Declined' }}</td>
                             <td>{{ $response->guest_count }}</td>
                             <td class="answer">{{ $response->message ?: '—' }}</td>
