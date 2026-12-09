@@ -31,8 +31,8 @@ class DebutRsvpController extends Controller
                 'nullable', 'string', 'min:2', 'max:120',
                 function ($attribute, $value, $fail) use ($request) {
                     $guest = $request->input('guest_name');
-                    if (is_string($guest) && RsvpGuestNames::same($guest, $value)) {
-                        $fail('Your plus-one must have a different name from yours. Enter your companion’s full name or choose attending alone.');
+                    if (is_string($guest) && RsvpGuestNames::possibleDuplicate($guest, $value)) {
+                        $fail('Your plus-one appears to match your own name. Enter your companion’s distinct full name or choose Just me.');
                     }
                 },
             ],

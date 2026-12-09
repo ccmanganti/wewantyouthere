@@ -12,6 +12,7 @@ class RepairRsvpCompanions extends Command
 {
     protected $signature = 'rsvp:repair-companions {slug : Existing debut invitation slug}
         {--owner= : Required invitation owner email}
+        {--id=* : Optionally restrict repair to reviewed response IDs}
         {--apply : Clear matching companion names and correct counts after confirmation}';
 
     protected $description = 'Review and correct duplicate self-named plus-ones without deleting responses or resending mail';
@@ -27,14 +28,32 @@ class RepairRsvpCompanions extends Command
         }
 
         $matches = fn($response) => is_string($response->plus_one_name)
-            && RsvpGuestNames::same($response->guest_name,$response->plus_one_name);
-        $candidates = $website->rsvps()->whereNotNull('plus_one_name')->orderBy('id')->get()
-            ->filter($matches);
+            && RsvpGuestNames::possibleDuplicate($response->guest_name,$response->plus_one_name);
+        $query = $website->rsvps()->whereNotNull('plus_one_name');
+        $ids=$this->option('id');
+        if ($ids) {
+            foreach ($ids as $id) {
+                if (!ctype_digit((string)$id) || (int)$id<1) {
+                    $this->error('Response IDs must be positive integers.');
+                    return self::FAILURE;
+                }
+            }
+            $query->whereIn('id',$ids);
+        }
+        $candidates=$query->orderBy('id')->get()->filter($matches)->keyBy('id');
         $this->line('Matching self-named plus-ones: '.$candidates->count());
         if ($candidates->isEmpty()) return self::SUCCESS;
 
-        $this->table(['Response ID','Attendance','Current count','Corrected count'],
-            $candidates->map(fn($response)=>[$response->id,$response->attendance,$response->guest_count,$response->attendance==='attending'?1:0])->values()->all());
+        // Names are shown only in the authorized operator's private terminal
+        // so the host can distinguish genuine companions before any changes.
+        $this->table(['Response ID','Invitee','Saved plus-one','Match','Current count','Corrected count'],
+            $candidates->map(fn($response)=>[
+                $response->id,
+                $this->terminalName($response->guest_name),
+                $this->terminalName($response->plus_one_name),
+                RsvpGuestNames::duplicateReason($response->guest_name,$response->plus_one_name),
+                $response->guest_count,$response->attendance==='attending'?1:0
+            ])->values()->all());
         if (!$this->option('apply')) {
             $this->info('Preview only. No responses changed. Use --apply to review and confirm the repair.');
             return self::SUCCESS;
@@ -47,7 +66,7 @@ class RepairRsvpCompanions extends Command
             $changed=0;
             foreach ($website->rsvps()->whereIn('id',$candidates->pluck('id'))->lockForUpdate()->get() as $response) {
                 if (!$matches($response)) continue;
-                $original=$candidates->firstWhere('id',$response->id);
+                $original=$candidates->get($response->id);
                 // Avoid editing a response that changed after the preview.
                 if ($response->guest_name!==$original->guest_name || $response->plus_one_name!==$original->plus_one_name
                     || $response->attendance!==$original->attendance || $response->guest_count!==$original->guest_count) continue;
@@ -58,5 +77,11 @@ class RepairRsvpCompanions extends Command
         });
         $this->info('Corrected '.$changed.' response(s). No responses deleted or notifications resent.');
         return self::SUCCESS;
+    }
+
+    private function terminalName(string $name): string
+    {
+        $safe=preg_replace('/[\p{C}]/u',' ',$name) ?? '';
+        return \Symfony\Component\Console\Formatter\OutputFormatter::escape($safe);
     }
 }

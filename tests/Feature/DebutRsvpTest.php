@@ -357,6 +357,28 @@ class DebutRsvpTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_middle_initial_variations_are_rejected_but_different_names_are_not(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $site->update(['answers'=>array_replace($site->answers,['rsvp_plus_one'=>'1'])]);
+        $url='/i/'.$site->slug.'/debut-rsvp';
+        foreach (['SAMPLE BENEDICT GUEST','Sample Benedict A. Guest'] as $duplicate) {
+            $this->postJson($url,['guest_name'=>'Sample Benedict A Guest','attendance'=>'attending',
+                'companion_choice'=>'with_companion','plus_one_name'=>$duplicate])
+                ->assertUnprocessable()->assertJsonValidationErrors('plus_one_name');
+        }
+        $this->assertDatabaseCount('invitation_rsvps',0);
+        Mail::assertNothingSent();
+        foreach (['Sample Benedict B Guest','Different Benedict Guest','Sample Benedict A Guest Jr.'] as $different) {
+            $this->postJson($url,['guest_name'=>'Sample Benedict A Guest','attendance'=>'attending',
+                'companion_choice'=>'with_companion','plus_one_name'=>$different])->assertCreated();
+        }
+        $this->assertDatabaseCount('invitation_rsvps',3);
+        $this->assertSame(6,(int)InvitationRsvp::sum('guest_count'));
+        Mail::assertSent(DebutRsvpMail::class,3);
+    }
+
     public function test_attending_alone_ignores_an_autofilled_companion_and_decline_ignores_choice(): void
     {
         Mail::fake();
@@ -383,21 +405,26 @@ class DebutRsvpTest extends TestCase
         $site=$this->site();
         $other=$this->site('other-debut');
         $duplicate=$site->rsvps()->create(['guest_name'=>'Sample Invitee','plus_one_name'=>'SAMPLE  INVITEE','attendance'=>'attending','guest_count'=>2,'notification_status'=>'sent']);
+        $variant=$site->rsvps()->create(['guest_name'=>'Example Benedict A Guest','plus_one_name'=>'EXAMPLE BENEDICT GUEST','attendance'=>'attending','guest_count'=>2,'notification_status'=>'sent']);
         $valid=$site->rsvps()->create(['guest_name'=>'First Guest','plus_one_name'=>'Second Guest','attendance'=>'attending','guest_count'=>2,'notification_status'=>'sent']);
         $untouched=$other->rsvps()->create(['guest_name'=>'Other Guest','plus_one_name'=>'Other Guest','attendance'=>'attending','guest_count'=>2]);
         $args=['slug'=>$site->slug,'--owner'=>$site->user->email];
         $this->artisan('rsvp:repair-companions',array_replace($args,['--owner'=>'wrong@example.test']))->assertFailed();
-        $this->artisan('rsvp:repair-companions',$args)->expectsOutput('Matching self-named plus-ones: 1')->assertSuccessful();
+        $this->artisan('rsvp:repair-companions',$args)->expectsOutput('Matching self-named plus-ones: 2')->assertSuccessful();
+        $this->artisan('rsvp:repair-companions',$args+['--id'=>[$variant->id]])->expectsOutput('Matching self-named plus-ones: 1')->assertSuccessful();
         $this->assertSame(2,$duplicate->fresh()->guest_count);
+        $this->assertSame(2,$variant->fresh()->guest_count);
         $this->artisan('rsvp:repair-companions',$args+['--apply'=>true])
             ->expectsConfirmation('Clear these duplicated companion names and adjust attendance counts? Genuine same-name companions must be verified first.','yes')->assertSuccessful();
         $this->assertNull($duplicate->fresh()->plus_one_name);
         $this->assertSame(1,$duplicate->fresh()->guest_count);
         $this->assertSame('sent',$duplicate->fresh()->notification_status);
+        $this->assertNull($variant->fresh()->plus_one_name);
+        $this->assertSame(1,$variant->fresh()->guest_count);
         $this->assertSame('Second Guest',$valid->fresh()->plus_one_name);
         $this->assertSame(2,$valid->fresh()->guest_count);
         $this->assertSame(2,$untouched->fresh()->guest_count);
-        $this->assertDatabaseCount('invitation_rsvps',3);
+        $this->assertDatabaseCount('invitation_rsvps',4);
         Mail::assertNothingSent();
     }
 

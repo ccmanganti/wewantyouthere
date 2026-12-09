@@ -146,8 +146,20 @@
         if(guest&&companion&&group&&details){
             const choices=[...group.querySelectorAll('input[name="companion_choice"]')];
             const normalize=name=>name.normalize('NFC').trim().replace(/[\s\p{Z}]+/gu,' ').toLocaleLowerCase();
+            const tokens=name=>normalize(name).split(' ').map(word=>word.replace(/^(\p{L})\.$/u,'$1'));
+            const possibleDuplicate=(first,second)=>{
+                const normalized=normalize(first);
+                if(normalized && normalized===normalize(second))return true;
+                let a=tokens(first),b=tokens(second);
+                if(a.length<2||b.length<2)return false;
+                const equal=(x,y)=>x.length===y.length&&x.every((word,i)=>word===y[i]);
+                if(equal(a,b))return true;
+                if(b.length>a.length)[a,b]=[b,a];
+                if(a.length!==b.length+1||a[0]!==b[0]||a[a.length-1]!==b[b.length-1])return false;
+                return a.some((word,i)=>i>0&&i<a.length-1&&/^\p{L}$/u.test(word)&&equal(a.filter((_,j)=>j!==i),b));
+            };
             const checkNames=()=>{
-                companion.setCustomValidity(!companion.disabled && normalize(companion.value) && normalize(companion.value)===normalize(guest.value)
+                companion.setCustomValidity(!companion.disabled && possibleDuplicate(guest.value,companion.value)
                     ? 'Enter your companion’s own full name, or select Just me.' : '');
             };
             const syncCompanion=()=>{
