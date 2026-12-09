@@ -14,8 +14,11 @@ Event date: {{ $details['event_date'] ?: 'Not specified' }}
 Personal message:
 {{ $details['message'] ?: 'No message provided.' }}
 
+@if(isset($details['totals']))
+RSVP overview: {{ $details['totals']['responses'] }} responses; {{ $details['totals']['attending'] }} attending guests; {{ $details['totals']['declined'] }} declined responses.
+@endif
 @if($details['dashboard'])
-View guest responses: {{ $details['dashboard'] }}
+View all RSVPs: {{ $details['dashboard'] }}
 Sign in to your We Want You There account to review your guest list.
 @endif
 @if($test)

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 
 class TestRsvpMail extends Command
 {
-    protected $signature = 'rsvp:mail-test {recipient : Test inbox address} {--copy-for= : Enable a 24-hour test BCC for this debut slug after sending}';
+    protected $signature = 'rsvp:mail-test {recipient : Test inbox address} {--copy-for= : Enable a 24-hour test BCC for this debut slug after sending} {--invitation= : Include the private guest-list button for this invitation without enabling a BCC}';
     protected $description = 'Send one synthetic RSVP email through the existing application mail transport';
 
     public function handle(): int
@@ -23,9 +23,15 @@ class TestRsvpMail extends Command
             return self::FAILURE;
         }
         $website = null;
-        if ($slug = $this->option('copy-for')) {
+        $copyFor = $this->option('copy-for');
+        $invitation = $this->option('invitation');
+        if ($copyFor && $invitation && $copyFor !== $invitation) {
+            $this->error('Use matching invitation slugs.');
+            return self::FAILURE;
+        }
+        if ($slug = $copyFor ?: $invitation) {
             $website = InvitationWebsite::with('template.eventType')->where('slug',$slug)->where('status','published')->first();
-            if (!$website || !DebutInvitation::supports($website->template)) {
+            if (!$website || ($copyFor && !DebutInvitation::supports($website->template))) {
                 $this->error('Published debut invitation not found.');
                 return self::FAILURE;
             }
@@ -44,16 +50,17 @@ class TestRsvpMail extends Command
                 'guest_count'=>2,
                 'message'=>'This is a test of the RSVP notification layout and sender.',
                 'received'=>now('Asia/Manila')->format('F j, Y \a\t g:i A').' PHT',
-                'dashboard'=>null,
+                'dashboard'=>$website ? DebutRsvpMailer::guestListUrl($website) : null,
+                'totals'=>['responses'=>1,'attending'=>2,'declined'=>0],
             ], true));
             $this->info('Test message accepted by the mail transport. Check the inbox (and spam folder) to confirm delivery.');
-            if ($website) {
+            if ($website && $copyFor) {
                 Cache::put(DebutRsvpMailer::testCopyKey((int) $website->id), $recipient, now()->addHours(24));
                 $this->info('Temporary test BCC enabled for this invitation for 24 hours. Clearing the application cache also removes it.');
             }
             return self::SUCCESS;
         } catch (\Throwable $error) {
-            $this->error('Test send failed ('.get_class($error).'). Existing mail delivery is unavailable or rejected the sender. No guest data was created.');
+            $this->error('Test send failed: '.DebutRsvpMailer::failureReason($error).' ('.get_class($error).'). No guest data was created.');
             return self::FAILURE;
         }
     }

@@ -28,9 +28,18 @@
     <h2 style="margin:24px 0 8px;font:normal 19px/1.4 Georgia,serif;">A personal message</h2>
     <p style="margin:0 0 24px;padding:14px;border-left:3px solid #b99b65;background:#f7f3eb;font:15px/1.7 Arial,sans-serif;overflow-wrap:anywhere;">{!! nl2br(e($details['message'])) !!}</p>
     @endif
+    @if(isset($details['totals']))
+    <h2 style="margin:24px 0 12px;font:normal 20px/1.4 Georgia,serif;">RSVP overview</h2>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #ded2bc;background:#f8f4ec;text-align:center;"><tr>
+        <td width="33%" style="padding:14px 4px;border-right:1px solid #ded2bc;"><strong style="font:normal 27px Georgia,serif;">{{ $details['totals']['responses'] }}</strong><br><span style="font:11px/1.4 Arial,sans-serif;color:#625d55;">Responses</span></td>
+        <td width="34%" style="padding:14px 4px;border-right:1px solid #ded2bc;"><strong style="font:normal 27px Georgia,serif;">{{ $details['totals']['attending'] }}</strong><br><span style="font:11px/1.4 Arial,sans-serif;color:#625d55;">Attending guests</span></td>
+        <td width="33%" style="padding:14px 4px;"><strong style="font:normal 27px Georgia,serif;">{{ $details['totals']['declined'] }}</strong><br><span style="font:11px/1.4 Arial,sans-serif;color:#625d55;">Declined responses</span></td>
+    </tr></table>
+    @endif
     @if($details['dashboard'])
-    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:25px 0 16px;"><tr><td bgcolor="#14243a" style="border:1px solid #b99b65;"><a href="{{ $details['dashboard'] }}" style="display:inline-block;padding:14px 22px;color:#ffffff;font:bold 14px/1.4 Arial,sans-serif;text-decoration:none;">View guest responses</a></td></tr></table>
-    <p style="margin:0;font:12px/1.6 Arial,sans-serif;color:#625d55;">Sign in to your We Want You There account to review your guest list.</p>
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:25px 0 16px;"><tr><td bgcolor="#14243a" style="border:1px solid #b99b65;"><a href="{{ $details['dashboard'] }}" style="display:inline-block;padding:14px 22px;color:#ffffff;font:bold 14px/1.4 Arial,sans-serif;text-decoration:none;">View all RSVPs</a></td></tr></table>
+    <p style="margin:0;font:12px/1.6 Arial,sans-serif;color:#625d55;">View the full, up-to-date guest list, including companions, attendance and messages. Sign in to the invitation owner's account to keep guest information private.</p>
+    <p style="margin:12px 0 0;font:11px/1.6 Arial,sans-serif;color:#625d55;overflow-wrap:anywhere;">If the button does not open, copy this link: <a href="{{ $details['dashboard'] }}" style="color:#45556a;">{{ $details['dashboard'] }}</a></p>
     @endif
 </td></tr>
 <tr><td align="center" style="border-top:1px solid #ded2bc;background:#f8f4ec;padding:21px 18px;color:#625d55;font:12px/1.6 Arial,sans-serif;">

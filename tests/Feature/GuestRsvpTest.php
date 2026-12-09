@@ -20,6 +20,8 @@ class GuestRsvpTest extends TestCase
     {
         parent::setUp();
         $this->seed(RoyalBurgundyWeddingSeeder::class);
+        config(['mail.default'=>'smtp']);
+        Mail::fake();
     }
 
     private function site(string $slug = 'sample-wedding', array $answers = []): InvitationWebsite
@@ -100,6 +102,11 @@ class GuestRsvpTest extends TestCase
             'attendance' => 'attending', 'guest_count' => 2,
         ]);
         $this->assertSame('Looking forward to celebrating!', InvitationRsvp::firstOrFail()->message);
+        $this->assertSame('sent', InvitationRsvp::firstOrFail()->notification_status);
+        Mail::assertSent(\App\Mail\DebutRsvpMail::class,fn($mail)=>$mail->hasTo($site->user->email)
+            && $mail->details['dashboard']===\App\Support\DebutRsvpMailer::guestListUrl($site)
+            && $mail->details['event_title']==='Wedding'
+            && str_contains($mail->render(),'View all RSVPs'));
 
         $this->actingAs($site->user)->get("/app/invitations/{$site->id}/rsvps")->assertOk()
             ->assertSee('Taylor Reyes')->assertSee('Attending');

@@ -74,15 +74,20 @@ class DebutRsvpTest extends TestCase
         });
         $mail = Mail::sent(DebutRsvpMail::class)->first();
         $html = $mail->render();
-        $this->assertStringContainsString('View guest responses', $html);
+        $this->assertStringContainsString('View all RSVPs', $html);
+        $this->assertStringContainsString('RSVP overview', $html);
+        $this->assertStringContainsString(\App\Support\DebutRsvpMailer::guestListUrl($site), $html);
+        $this->assertSame(['responses'=>1,'attending'=>1,'declined'=>0], $mail->details['totals']);
         $this->assertStringContainsString('Taylor Reyes', $html);
         $this->assertStringContainsString('&lt;script&gt;unsafe&lt;/script&gt;', $html);
         $this->assertStringNotContainsString('<script>unsafe</script>', $html);
         $text = view($mail->content()->text, ['details'=>$mail->details, 'test'=>false])->render();
         $this->assertStringContainsString('Taylor Reyes', $text);
         $this->assertStringContainsString('Joyfully accepts', $text);
-        $this->actingAs($site->user)->get('/app/invitations/'.$site->id.'/rsvps')->assertOk()
+        $this->assertStringContainsString('View all RSVPs:', $text);
+        $privatePage = $this->actingAs($site->user)->get('/app/invitations/'.$site->id.'/rsvps')->assertOk()
             ->assertSee('Taylor Reyes')->assertSee('Accepted by mail server');
+        $this->assertStringContainsString('no-store', $privatePage->headers->get('Cache-Control'));
     }
 
     public function test_declined_response_has_no_test_copy_for_other_invitations(): void
@@ -189,6 +194,72 @@ class DebutRsvpTest extends TestCase
         config(['mail.default'=>'log']);
         $this->assertSame('rsvp_local', \App\Support\DebutRsvpMailer::name());
         $this->assertSame('sendmail', config('mail.mailers.rsvp_local.transport'));
+    }
+
+    public function test_existing_authenticated_sender_is_reused_even_when_default_mailer_is_log(): void
+    {
+        config(['mail.default'=>'log','mail.mailers.smtp.url'=>null,
+            'mail.mailers.smtp.host'=>'smtp.example.test','mail.mailers.smtp.port'=>465,
+            'mail.mailers.smtp.username'=>'rsvp@wewantyouthere.com','mail.mailers.smtp.password'=>'synthetic-password']);
+        $this->assertSame('smtp',\App\Support\DebutRsvpMailer::name());
+        $this->assertSame('log',config('mail.default'));
+        config(['mail.mailers.smtp.username'=>'different@example.test']);
+        $this->assertSame('rsvp_local',\App\Support\DebutRsvpMailer::name());
+        config(['mail.mailers.smtp.url'=>'smtps://rsvp%40wewantyouthere.com:synthetic-password@smtp.example.test:465']);
+        $this->assertSame('smtp',\App\Support\DebutRsvpMailer::name());
+    }
+
+    public function test_diagnostics_do_not_send_mail_and_report_retryable_ids(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $failed=$site->rsvps()->create(['guest_name'=>'Sample Guest','attendance'=>'attending','guest_count'=>1,'notification_status'=>'failed']);
+        $site->rsvps()->create(['guest_name'=>'Another Guest','attendance'=>'declined','guest_count'=>0,'notification_status'=>'sent']);
+        config(['mail.mailers.smtp.url'=>null,'mail.mailers.smtp.host'=>'smtp.example.test',
+            'mail.mailers.smtp.username'=>'rsvp@wewantyouthere.com','mail.mailers.smtp.password'=>'do-not-print-this']);
+        $this->artisan('rsvp:diagnose',['slug'=>$site->slug])
+            ->expectsOutput('Owner recipient: '.$site->user->email)
+            ->expectsOutput('Selected mailer: smtp (smtp)')
+            ->expectsOutput('SMTP credentials configured: yes')
+            ->expectsOutput('Retryable response IDs (up to 20): '.$failed->id)
+            ->doesntExpectOutputToContain('do-not-print-this')
+            ->assertSuccessful();
+        Mail::assertNothingSent();
+    }
+
+    public function test_failure_reasons_are_classified_without_exposing_exception_text(): void
+    {
+        $this->assertSame('authentication',\App\Support\DebutRsvpMailer::failureReason(new \RuntimeException('535 Authentication failed. Secret information')));
+        $this->assertSame('sender_rejected',\App\Support\DebutRsvpMailer::failureReason(new \RuntimeException('550 Relay access denied')));
+        $this->assertSame('connection_or_tls',\App\Support\DebutRsvpMailer::failureReason(new \RuntimeException('Connection refused')));
+        $this->assertSame('rate_limit_or_quota',\App\Support\DebutRsvpMailer::failureReason(new \RuntimeException('Rate limit exceeded')));
+    }
+
+    public function test_test_email_can_include_real_guest_list_link_without_enabling_copy(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $this->artisan('rsvp:mail-test',['recipient'=>'studio@example.test','--invitation'=>$site->slug])->assertSuccessful();
+        Mail::assertSent(DebutRsvpMail::class,fn($mail)=>$mail->test
+            && $mail->details['dashboard']===\App\Support\DebutRsvpMailer::guestListUrl($site)
+            && str_contains($mail->render(),'View all RSVPs'));
+        $this->assertNull(\App\Support\DebutRsvpMailer::testCopy((int)$site->id,$site->slug));
+        $this->assertDatabaseCount('invitation_rsvps',0);
+        $this->get('/app/invitations/'.$site->id.'/rsvps')->assertRedirect(route('login'));
+    }
+
+    public function test_previously_accepted_notification_requires_explicit_resend_option(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $response=$site->rsvps()->create(['guest_name'=>'Example Guest','attendance'=>'attending','guest_count'=>1,'notification_status'=>'sent']);
+        $this->artisan('rsvp:retry',['id'=>$response->id])->assertFailed();
+        Mail::assertNothingSent();
+        $this->artisan('rsvp:retry',['id'=>$response->id,'--accepted'=>true])
+            ->expectsConfirmation('Retry this notification? If the original transport failed after acceptance, a duplicate email is possible.', 'yes')
+            ->assertSuccessful();
+        Mail::assertSent(DebutRsvpMail::class,1);
+        $this->assertDatabaseCount('invitation_rsvps',1);
     }
 
     public function test_temporary_test_copy_is_scoped_and_expires(): void

@@ -88,6 +88,14 @@ class GoogleLoginTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_google_sign_in_preserves_an_intended_guest_list_link(): void
+    {
+        $this->mockGoogle('google-rsvp-owner', 'rsvp-owner@example.test');
+        $url=url('/app/invitations/123/rsvps');
+        $this->withSession(['url.intended'=>$url])->get('/auth/google/callback')->assertRedirect($url);
+        $this->assertAuthenticated();
+    }
+
     public function test_google_must_supply_a_verified_email(): void
     {
         $this->mockGoogle('google-unverified', 'unverified@example.test', false);

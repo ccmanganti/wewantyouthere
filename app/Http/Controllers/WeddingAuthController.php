@@ -60,7 +60,7 @@ class WeddingAuthController extends Controller
 
         return $request->session()->has('pending_wedding')
             ? app(WeddingBuilderController::class)->complete($request)
-            : redirect()->route('home');
+            : redirect()->intended(route('home'));
     }
 
     public function logout(Request $request): RedirectResponse

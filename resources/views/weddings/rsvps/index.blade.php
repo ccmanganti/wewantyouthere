@@ -26,7 +26,7 @@
 @section('content')
 <main class="wwyt-responses">
     <span style="font-size:11px;letter-spacing:.18em;color:#810100">YOUR INVITATION / GUEST LIST</span>
-    <h1>Guest responses</h1>
+    <h1>All guest responses</h1>
     <p>{{ $website->name }} · View attendance confirmations and personal messages submitted through your published website.</p>
     <div class="wwyt-response-actions"><a href="/app/invitations">← Back to My Invitations</a></div>
     <div class="wwyt-response-stats">
@@ -34,10 +34,11 @@
         <div><strong>{{ $attending }}</strong><span>Attending guests</span></div>
         <div><strong>{{ $declined }}</strong><span>Declined</span></div>
     </div>
+    <p style="font-size:12px">This is your complete saved guest list, even if email delivery fails. “Accepted by mail server” does not guarantee inbox delivery.</p>
     <div class="wwyt-response-table">
         @if($responses->count())
             <table>
-                <thead><tr><th>Guest</th><th>Response</th><th>Party size</th><th>Message</th><th>Received</th>@if(\App\Support\DebutInvitation::supports($website->template))<th>Email notification</th>@endif</tr></thead>
+                <thead><tr><th>Guest</th><th>Response</th><th>Party size</th><th>Message</th><th>Received</th><th>Email notification</th></tr></thead>
                 <tbody>
                     @foreach($responses as $response)
                         <tr>
@@ -50,7 +51,7 @@
                             <td>{{ $response->guest_count }}</td>
                             <td class="answer">{{ $response->message ?: '—' }}</td>
                             <td>{{ $response->created_at?->format('M j, Y g:i A') }}</td>
-                            @if(\App\Support\DebutInvitation::supports($website->template))<td>{{ match($response->notification_status) { 'sent' => 'Accepted by mail server', 'failed' => 'Send failed — response saved (#'.$response->id.')', 'pending' => 'Pending', default => 'Not tracked' } }}</td>@endif
+                            <td>{{ match($response->notification_status) { 'sent' => 'Accepted by mail server', 'failed' => 'Send failed — response saved (#'.$response->id.')', 'pending' => 'Pending', default => 'Not tracked' } }}</td>
                         </tr>
                     @endforeach
                 </tbody>

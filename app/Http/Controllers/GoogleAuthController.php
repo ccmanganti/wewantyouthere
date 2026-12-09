@@ -132,7 +132,8 @@ class GoogleAuthController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        // The existing Filament middleware resumes an invitation awaiting publication.
-        return redirect('/app');
+        // Preserve a private guest-list link opened before sign-in; otherwise
+        // the existing Filament middleware resumes a pending publication.
+        return redirect()->intended('/app');
     }
 }
