@@ -118,4 +118,8 @@ Route::post('/i/{slug}/rsvp', [WeddingRsvpController::class, 'store'])
     ->middleware('throttle:6,1')->name('wedding.rsvp.store');
 Route::middleware('auth')->get('/app/invitations/{website}/rsvps', [WeddingRsvpController::class, 'manage'])
     ->name('wedding.rsvps.manage');
+Route::middleware('auth')->get('/app/invitations/{website}/rsvps/{response}/delete', [WeddingRsvpController::class, 'confirmDelete'])
+    ->whereNumber('response')->name('wedding.rsvps.confirmDelete');
+Route::middleware('auth')->delete('/app/invitations/{website}/rsvps/{response}', [WeddingRsvpController::class, 'destroy'])
+    ->whereNumber('response')->name('wedding.rsvps.destroy');
 Route::get('/i/{slug}', [WeddingBuilderController::class, 'show'])->name('wedding.show');

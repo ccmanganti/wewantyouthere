@@ -17,7 +17,12 @@
 .wwyt-response-table td,.wwyt-response-table th{text-align:left;border-bottom:1px solid #e7d9cd;padding:15px}
 .wwyt-response-table th{font-size:11px;text-transform:uppercase;color:#83645c;letter-spacing:.08em;background:#fcf6ec}
 .wwyt-response-table td{font-size:13px;vertical-align:top}
-.wwyt-response-table .answer{white-space:pre-wrap;max-width:320px}
+.wwyt-response-table .answer{white-space:pre-wrap;max-width:320px;overflow-wrap:anywhere}
+.wwyt-response-table td:first-child{min-width:150px;max-width:260px;overflow-wrap:anywhere}
+.wwyt-rsvp-delete{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 10px;margin-top:9px;border:1px solid #d9b5ae;border-radius:7px;background:#fff9f7;color:#8e292b;font-size:12px;font-weight:600;text-decoration:none}
+.wwyt-rsvp-delete:hover{background:#f8e6e3;border-color:#a32936}
+.wwyt-rsvp-delete:focus-visible{outline:2px solid #a32936;outline-offset:3px}
+.wwyt-rsvp-deleted{padding:13px 15px;margin:0 0 16px;border:1px solid #c5d7c1;border-radius:8px;background:#edf4e9;color:#31532f;font-size:13px;line-height:1.5}
 .wwyt-response-empty{padding:35px;text-align:center;color:#7b6961}
 #guest-list{scroll-margin-top:20px;min-width:0}
 .wwyt-rsvp-pagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;min-width:0}
@@ -56,6 +61,9 @@ a.wwyt-rsvp-page-button:hover,a.wwyt-rsvp-page-number:hover{background:#f5e9df;b
     </div>
     <p style="font-size:12px">This is your complete saved guest list, even if email delivery fails. “Accepted by mail server” does not guarantee inbox delivery.</p>
     <div id="guest-list">
+        @if(session('rsvp_deleted'))
+            <div class="wwyt-rsvp-deleted" role="status">{{ session('rsvp_deleted') }}</div>
+        @endif
         @include('weddings.rsvps.pagination', ['position'=>'top'])
     <div class="wwyt-response-table">
         @if($responses->count())
@@ -68,6 +76,7 @@ a.wwyt-rsvp-page-button:hover,a.wwyt-rsvp-page-number:hover{background:#f5e9df;b
                                 @if(filled($response->plus_one_name))
                                     <div style="margin-top:6px;color:#695956;overflow-wrap:anywhere"><span style="font-size:11px">Plus-one:</span> {{ $response->plus_one_name }}</div>
                                 @endif
+                                <div><a class="wwyt-rsvp-delete" href="{{ route('wedding.rsvps.confirmDelete',['website'=>$website,'response'=>$response->id,'page'=>$responses->currentPage()],false) }}" aria-label="Delete RSVP for {{ $response->guest_name }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete</a></div>
                             </td>
                             <td>{{ $response->attendance === 'attending' ? 'Attending' : 'Declined' }}</td>
                             <td>{{ $response->guest_count }}</td>

@@ -106,3 +106,7 @@ The duplicate guard now recognizes matching names with one omitted interior init
 ### RSVP guest-list pagination
 
 The shared owner-only guest list uses a dedicated, responsive pagination view instead of Laravel's Tailwind-dependent default. Previous/Next and numbered links use relative paths to the same invitation, with a guest-list anchor. Controls appear above and below multi-page results; mobile shows the page number between two large touch targets. Invalid or out-of-range page requests are normalized to a valid page, and results use created_at plus ID for deterministic ordering. Counts still cover the full invitation. No RSVP rows or database schema are changed.
+
+### Owner-only RSVP deletion
+
+Each saved RSVP has a Delete link below the invitee name, accessible on narrow screens without scrolling to the far-right table columns. It opens an owner-only confirmation page showing the primary name, companion and count. A CSRF-protected DELETE request removes the selected response scoped to the invitation, then redirects to a valid guest-list page and recalculates all totals. Cancel is read-only. Both debut and paid wedding management use the same ownership and entitlement checks. No guest emails are sent by deletion; previously delivered messages cannot be recalled. Deletion is permanent and requires no schema change.

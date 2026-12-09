@@ -150,6 +150,71 @@ class DebutRsvpTest extends TestCase
             ->assertDontSee('aria-label="Next page"',false)->assertDontSee('aria-label="Previous page"',false);
     }
 
+    public function test_owner_can_delete_one_rsvp_and_totals_update_without_sending_mail(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $attending=$site->rsvps()->create(['guest_name'=>'Remove Guest','attendance'=>'attending','guest_count'=>2,'plus_one_name'=>'Remove Companion','message'=>'Sample message','notification_status'=>'sent']);
+        $retained=$site->rsvps()->create(['guest_name'=>'Keep Guest','attendance'=>'attending','guest_count'=>1]);
+        $declined=$site->rsvps()->create(['guest_name'=>'Declined Guest','attendance'=>'declined','guest_count'=>0]);
+        $path=route('wedding.rsvps.manage',$site,false);
+        $confirm=$path.'/'.$attending->id.'/delete';
+        $this->actingAs($site->user)->get($path)->assertOk()
+            ->assertSee('href="'.$confirm.'?page=1"',false)->assertSee('Delete RSVP for Remove Guest')
+            ->assertViewHas('attending',3)->assertViewHas('declined',1);
+        $preview=$this->get($confirm.'?page=1')->assertOk()
+            ->assertSee('Delete this RSVP?')->assertSee('Remove Guest')->assertSee('Remove Companion')
+            ->assertSee('name="_method" value="DELETE"',false)->assertSee('name="_token"',false)
+            ->assertSee('href="'.$path.'?page=1#guest-list"',false);
+        $this->assertStringContainsString('no-store',$preview->headers->get('Cache-Control'));
+        $this->assertDatabaseCount('invitation_rsvps',3); // viewing or cancelling does not delete
+        $this->delete($path.'/'.$attending->id,['page'=>1])->assertStatus(303)
+            ->assertRedirect($path.'?page=1#guest-list');
+        $this->assertModelMissing($attending);
+        $this->assertModelExists($retained);
+        $this->assertModelExists($declined);
+        $this->get($path.'?page=1')->assertOk()->assertSee('RSVP deleted. Your guest totals have been updated.')
+            ->assertDontSee('Remove Guest')->assertDontSee('Remove Companion')
+            ->assertViewHas('attending',1)->assertViewHas('declined',1)
+            ->assertSee('Showing 1–2 of 2 responses');
+        $this->delete($path.'/'.$declined->id,['page'=>1])->assertStatus(303);
+        $this->get($path)->assertOk()->assertViewHas('attending',1)->assertViewHas('declined',0);
+        $this->delete($path.'/'.$attending->id)->assertNotFound();
+        Mail::assertNothingSent();
+    }
+
+    public function test_rsvp_deletion_is_owner_only_and_scoped_to_the_invitation(): void
+    {
+        $site=$this->site();
+        $other=$this->site('other-delete');
+        $row=$site->rsvps()->create(['guest_name'=>'Protected Guest','attendance'=>'attending','guest_count'=>1]);
+        $foreign=$other->rsvps()->create(['guest_name'=>'Other Guest','attendance'=>'attending','guest_count'=>1]);
+        $path=route('wedding.rsvps.manage',$site,false);
+        $this->get($path.'/'.$row->id.'/delete')->assertRedirect(route('login'));
+        $this->delete($path.'/'.$row->id)->assertRedirect(route('login'));
+        $this->actingAs($other->user)->get($path.'/'.$row->id.'/delete')->assertForbidden();
+        $this->delete($path.'/'.$row->id)->assertForbidden();
+        $this->actingAs($site->user)->get($path.'/'.$foreign->id.'/delete')->assertNotFound();
+        $this->delete($path.'/'.$foreign->id)->assertNotFound();
+        $this->get($path.'/'.$row->id)->assertStatus(405);
+        $this->assertDatabaseCount('invitation_rsvps',2);
+    }
+
+    public function test_delete_last_response_on_second_page_returns_to_first_page(): void
+    {
+        $site=$this->site();
+        $oldest=$site->rsvps()->create(['guest_name'=>'Oldest Guest','attendance'=>'attending','guest_count'=>1]);
+        for ($i=1;$i<=25;$i++) {
+            $site->rsvps()->create(['guest_name'=>'Recent Guest '.$i,'attendance'=>'attending','guest_count'=>1]);
+        }
+        $path=route('wedding.rsvps.manage',$site,false);
+        $this->actingAs($site->user)->get($path.'?page=2')->assertOk()
+            ->assertSee('href="'.$path.'/'.$oldest->id.'/delete?page=2"',false);
+        $this->delete($path.'/'.$oldest->id,['page'=>2])->assertStatus(303)->assertRedirect($path.'?page=1#guest-list');
+        $this->get($path)->assertOk()->assertSee('Showing 1–25 of 25 responses')->assertViewHas('attending',25)
+            ->assertDontSee('aria-label="Next page"',false);
+    }
+
     public function test_declined_response_has_no_test_copy_for_other_invitations(): void
     {
         Mail::fake();

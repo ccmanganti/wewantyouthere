@@ -127,6 +127,24 @@ class GuestRsvpTest extends TestCase
             ->assertSee('href="'.$path.'?page=1#guest-list"',false);
     }
 
+    public function test_wedding_owner_can_delete_rsvp_with_existing_premium_access(): void
+    {
+        $site=$this->site();
+        $row=$site->rsvps()->create(['guest_name'=>'Sample Wedding Guest','attendance'=>'attending','guest_count'=>2]);
+        $path=route('wedding.rsvps.manage',$site,false);
+        $this->actingAs($site->user)->get($path.'/'.$row->id.'/delete')->assertOk();
+        InvitationTemplatePurchase::where('user_id',$site->user_id)->delete();
+        $this->delete($path.'/'.$row->id)->assertForbidden();
+        $this->assertModelExists($row);
+        $paid=$this->site('paid-delete-wedding');
+        $paidRow=$paid->rsvps()->create(['guest_name'=>'Other Wedding Guest','attendance'=>'attending','guest_count'=>2]);
+        $paidPath=route('wedding.rsvps.manage',$paid,false);
+        $this->actingAs($paid->user)->delete($paidPath.'/'.$paidRow->id)->assertStatus(303);
+        $this->assertModelMissing($paidRow);
+        $this->get($paidPath)->assertOk()->assertViewHas('attending',0);
+        Mail::assertNothingSent();
+    }
+
     public function test_declined_rsvp_has_zero_attendees(): void
     {
         $this->site();

@@ -67,20 +67,61 @@ class WeddingRsvpController extends Controller
                 : 'Thank you for letting us know. Your response has been recorded.');
     }
 
-    public function manage(Request $request, InvitationWebsite $website): Response
+    private const PER_PAGE = 25;
+
+    private function authorizeManagement(Request $request, InvitationWebsite $website): void
     {
         abort_unless((int) $website->user_id === (int) $request->user()->id, 403);
         abort_unless(\App\Support\DebutInvitation::supports($website->template) || InvitationPremium::has($request->user(), $website->template), 403, 'RSVP management requires premium.');
+    }
+
+    private function pageNumber(mixed $requestedPage, int $total): int
+    {
+        $lastPage = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = filter_var($requestedPage, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return min($lastPage, $page ?: 1);
+    }
+
+    private function guestListPath(InvitationWebsite $website, int $page): string
+    {
+        return route('wedding.rsvps.manage', $website, false).'?page='.$page.'#guest-list';
+    }
+
+    public function confirmDelete(Request $request, InvitationWebsite $website, string $response): Response
+    {
+        $this->authorizeManagement($request, $website);
+        $rsvp = $website->rsvps()->whereKey($response)->firstOrFail();
+        $page = $this->pageNumber($request->query('page', 1), $website->rsvps()->count());
+
+        return response()->view('weddings.rsvps.confirm-delete', [
+            'website'=>$website, 'response'=>$rsvp, 'page'=>$page,
+            'returnUrl'=>$this->guestListPath($website, $page),
+        ])->header('Cache-Control','private, no-store, max-age=0');
+    }
+
+    public function destroy(Request $request, InvitationWebsite $website, string $response): RedirectResponse
+    {
+        $this->authorizeManagement($request, $website);
+
+        // Scope the lookup and deletion to the owner's invitation. Never
+        // accept an arbitrary RSVP ID, party size, or redirect from the form.
+        $deleted = $website->rsvps()->whereKey($response)->delete();
+        abort_unless($deleted === 1, 404);
+
+        $page = $this->pageNumber($request->input('page', 1), $website->rsvps()->count());
+        return redirect()->to($this->guestListPath($website, $page), 303)
+            ->with('rsvp_deleted', 'RSVP deleted. Your guest totals have been updated.');
+    }
+
+    public function manage(Request $request, InvitationWebsite $website): Response
+    {
+        $this->authorizeManagement($request, $website);
 
         // Normalize invalid and stale page URLs before querying an offset.
         // Use a stable secondary sort for submissions made in the same second.
-        $perPage = 25;
+        $perPage = self::PER_PAGE;
         $total = $website->rsvps()->count();
-        $lastPage = max(1, (int) ceil($total / $perPage));
-        $requestedPage = filter_var($request->query('page', 1), FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1],
-        ]);
-        $page = min($lastPage, $requestedPage ?: 1);
+        $page = $this->pageNumber($request->query('page', 1), $total);
         $responses = $website->rsvps()
             ->latest('created_at')->orderByDesc('id')
             ->paginate($perPage, ['*'], 'page', $page, $total)
