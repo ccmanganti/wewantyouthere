@@ -102,3 +102,7 @@ The debut RSVP asks an attending guest to choose Just me (default) or Me and one
 ### Middle-initial variants and existing RSVP data
 
 The duplicate guard now recognizes matching names with one omitted interior initial or periods after initials. It does not compare only surnames or remove full middle names, suffixes, or different initials. The repair command previews the saved primary and companion names and match reason in the private operator terminal; optionally use `--id=RESPONSE_ID` (repeatable) to limit the confirmed repair to reviewed rows. Existing data is not changed merely by deploying code. Run the scoped repair with `--apply` after checking the preview. True same-name companions must be verified before clearing them. Previously delivered emails are unchanged.
+
+### RSVP guest-list pagination
+
+The shared owner-only guest list uses a dedicated, responsive pagination view instead of Laravel's Tailwind-dependent default. Previous/Next and numbered links use relative paths to the same invitation, with a guest-list anchor. Controls appear above and below multi-page results; mobile shows the page number between two large touch targets. Invalid or out-of-range page requests are normalized to a valid page, and results use created_at plus ID for deterministic ordering. Counts still cover the full invitation. No RSVP rows or database schema are changed.

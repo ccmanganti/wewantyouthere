@@ -90,6 +90,66 @@ class DebutRsvpTest extends TestCase
         $this->assertStringContainsString('no-store', $privatePage->headers->get('Cache-Control'));
     }
 
+    public function test_guest_list_pagination_uses_working_relative_links_and_stable_order(): void
+    {
+        $site = $this->site();
+        $other = $this->site('other-page-test');
+        for ($i=1; $i<=35; $i++) {
+            $row = $site->rsvps()->create([
+                'guest_name'=>sprintf('Pagination Guest %02d',$i),
+                'attendance'=>$i===1?'declined':'attending',
+                'guest_count'=>$i===1?0:($i===35?2:1),
+                'plus_one_name'=>$i===35?'Sample Companion':null,
+            ]);
+            // Force equal timestamps so the ID tie-breaker is exercised.
+            $row->forceFill(['created_at'=>'2026-01-01 12:00:00'])->save();
+        }
+        $other->rsvps()->create(['guest_name'=>'Unrelated Guest','attendance'=>'attending','guest_count'=>1]);
+        $path=route('wedding.rsvps.manage',$site,false);
+        $this->actingAs($site->user);
+        $first=$this->get($path)->assertOk()
+            ->assertSee('Showing 1–25 of 35 responses')
+            ->assertSee('href="'.$path.'?page=2#guest-list"',false)
+            ->assertSee('rel="next" aria-label="Next page"',false)
+            ->assertSee('aria-disabled="true" aria-label="Previous page"',false)
+            ->assertSee('Pagination Guest 35')->assertSee('Pagination Guest 11')
+            ->assertDontSee('Pagination Guest 10')->assertDontSee('Unrelated Guest')
+            ->assertSee('data-rsvp-pagination="top"',false)->assertSee('data-rsvp-pagination="bottom"',false)
+            ->assertViewHas('attending',35)->assertViewHas('declined',1);
+        $firstRows=$first->viewData('responses')->pluck('id')->all();
+        $second=$this->get($path.'?page=2')->assertOk()
+            ->assertSee('Showing 26–35 of 35 responses')
+            ->assertSee('href="'.$path.'?page=1#guest-list"',false)
+            ->assertSee('rel="prev" aria-label="Previous page"',false)
+            ->assertSee('aria-disabled="true" aria-label="Next page"',false)
+            ->assertSee('Pagination Guest 10')->assertSee('Pagination Guest 01')
+            ->assertDontSee('Pagination Guest 11')->assertDontSee('Unrelated Guest')
+            ->assertViewHas('attending',35)->assertViewHas('declined',1);
+        $secondRows=$second->viewData('responses')->pluck('id')->all();
+        $this->assertCount(25,$firstRows);
+        $this->assertCount(10,$secondRows);
+        $this->assertCount(35,array_unique(array_merge($firstRows,$secondRows)));
+
+        $this->get($path.'?page=999999999999')->assertOk()->assertSee('Showing 26–35 of 35 responses');
+        foreach (['0','-2','abc'] as $badPage) {
+            $this->get($path.'?page='.$badPage)->assertOk()->assertSee('Showing 1–25 of 35 responses');
+        }
+        $this->get($path.'?page%5B%5D=2')->assertOk()->assertSee('Showing 1–25 of 35 responses');
+        $this->actingAs($other->user)->get($path.'?page=2')->assertForbidden();
+    }
+
+    public function test_guest_list_has_no_navigation_for_empty_or_single_page(): void
+    {
+        $site=$this->site();
+        $path=route('wedding.rsvps.manage',$site,false);
+        $this->actingAs($site->user)->get($path.'?page=2')->assertOk()
+            ->assertSee('No responses to display.')->assertDontSee('aria-label="Next page"',false);
+        $site->rsvps()->create(['guest_name'=>'Single Guest','attendance'=>'attending','guest_count'=>1]);
+        $this->get($path.'?page=2')->assertOk()
+            ->assertSee('Showing 1–1 of 1 responses')->assertSee('Single Guest')
+            ->assertDontSee('aria-label="Next page"',false)->assertDontSee('aria-label="Previous page"',false);
+    }
+
     public function test_declined_response_has_no_test_copy_for_other_invitations(): void
     {
         Mail::fake();

@@ -112,6 +112,21 @@ class GuestRsvpTest extends TestCase
             ->assertSee('Taylor Reyes')->assertSee('Attending');
     }
 
+    public function test_wedding_guest_list_uses_the_same_pagination_controls(): void
+    {
+        $site=$this->site();
+        for ($i=1;$i<=26;$i++) {
+            $site->rsvps()->create(['guest_name'=>sprintf('Wedding Guest %02d',$i),'attendance'=>'attending','guest_count'=>1]);
+        }
+        $path=route('wedding.rsvps.manage',$site,false);
+        $this->actingAs($site->user)->get($path)->assertOk()
+            ->assertSee('Showing 1–25 of 26 responses')
+            ->assertSee('href="'.$path.'?page=2#guest-list"',false);
+        $this->get($path.'?page=2')->assertOk()->assertSee('Showing 26–26 of 26 responses')
+            ->assertSee('Wedding Guest 01')->assertDontSee('Wedding Guest 02')
+            ->assertSee('href="'.$path.'?page=1#guest-list"',false);
+    }
+
     public function test_declined_rsvp_has_zero_attendees(): void
     {
         $this->site();

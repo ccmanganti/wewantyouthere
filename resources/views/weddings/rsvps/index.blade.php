@@ -19,6 +19,26 @@
 .wwyt-response-table td{font-size:13px;vertical-align:top}
 .wwyt-response-table .answer{white-space:pre-wrap;max-width:320px}
 .wwyt-response-empty{padding:35px;text-align:center;color:#7b6961}
+#guest-list{scroll-margin-top:20px;min-width:0}
+.wwyt-rsvp-pagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;min-width:0}
+.wwyt-rsvp-page-summary{font-size:13px;color:#695956;line-height:1.5;margin:0;font-variant-numeric:tabular-nums}
+.wwyt-rsvp-pagination{display:flex;align-items:center;gap:8px;min-width:0}
+.wwyt-rsvp-page-button,.wwyt-rsvp-page-number{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:1px solid #d9c8bb;border-radius:7px;padding:9px 14px;background:#fff;color:#6f101a;font:600 13px/1.25 'DM Sans',Arial,sans-serif;white-space:nowrap;text-decoration:none}
+a.wwyt-rsvp-page-button:hover,a.wwyt-rsvp-page-number:hover{background:#f5e9df;border-color:#a32936}
+.wwyt-rsvp-pagination a:focus-visible{outline:2px solid #a32936;outline-offset:3px}
+.wwyt-rsvp-page-button[aria-disabled=true]{color:#867c77;background:#f1ede7;border-color:#dfd8d2;cursor:default}
+.wwyt-rsvp-page-number[aria-current=page]{background:#6f101a;border-color:#6f101a;color:white}
+.wwyt-rsvp-page-numbers{display:flex;align-items:center;gap:5px}
+.wwyt-rsvp-page-gap{color:#695956;padding:0 3px}
+.wwyt-rsvp-page-indicator{display:none;color:#695956;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .wwyt-rsvp-pagebar{display:grid;gap:10px}
+ .wwyt-rsvp-pagination{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px;width:100%}
+ .wwyt-rsvp-page-numbers{display:none}
+ .wwyt-rsvp-page-indicator{display:block;min-width:0;white-space:nowrap}
+ .wwyt-rsvp-page-button{padding:10px 8px;font-size:12px}
+}
+@media(max-width:350px){.wwyt-rsvp-page-indicator{font-size:11px}.wwyt-rsvp-pagination{gap:4px}.wwyt-rsvp-page-button{padding-inline:5px}}
 @media(max-width:620px){.wwyt-responses{padding:23px 14px 70px}.wwyt-response-stats{gap:6px}.wwyt-response-stats>div{padding:12px}.wwyt-response-stats strong{font-size:26px}.wwyt-response-stats span{font-size:10px}}
 </style>
 @endpush
@@ -35,6 +55,8 @@
         <div><strong>{{ $declined }}</strong><span>Declined</span></div>
     </div>
     <p style="font-size:12px">This is your complete saved guest list, even if email delivery fails. “Accepted by mail server” does not guarantee inbox delivery.</p>
+    <div id="guest-list">
+        @include('weddings.rsvps.pagination', ['position'=>'top'])
     <div class="wwyt-response-table">
         @if($responses->count())
             <table>
@@ -60,6 +82,9 @@
             <div class="wwyt-response-empty">No responses yet. Guests can reply using the RSVP form on your invitation website.</div>
         @endif
     </div>
-    <div style="margin-top:18px">{{ $responses->links() }}</div>
+        @if($responses->hasPages())
+            @include('weddings.rsvps.pagination', ['position'=>'bottom'])
+        @endif
+    </div>
 </main>
 @endsection

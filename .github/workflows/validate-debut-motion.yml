@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'resources/views/debuts/**'
+      - 'resources/views/weddings/rsvps/**'
+      - 'app/Http/Controllers/WeddingRsvpController.php'
+      - 'tests/js/rsvp-pagination.browser.cjs'
       - 'tests/js/debut-motion.browser.cjs'
       - '.github/workflows/validate-debut-motion.yml'
 permissions:
@@ -29,12 +32,16 @@ jobs:
           sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
           mkdir -p storage/framework/testing
           php artisan tinker --execute='$answers = array_replace(config("debut.sample"), ["debutante_name"=>"Sample Celebrant Name", "rsvp_contact"=>"sample@example.test"]); $photos=[]; $albumPhotos=[]; for($i=0;$i<4;$i++){ $photos[]="https://album-fixture.test/photo-".$i.".svg"; $albumPhotos[]="https://album-fixture.test/album-".$i.".svg"; } file_put_contents(storage_path("framework/testing/debut-motion.html"), view("debuts.show",["answers"=>$answers,"photos"=>$photos,"albumPhotos"=>$albumPhotos,"photoSizes"=>[[600,900],[600,900],[900,600],[600,900]],"website"=>null])->render());'
+          php artisan tinker --execute='$website = new \App\Models\InvitationWebsite(["name"=>"Sample Guest List"]); $all = collect(range(35,1))->map(fn($i)=>new \App\Models\InvitationRsvp(["guest_name"=>sprintf("Pagination Guest %02d",$i),"attendance"=>"attending","guest_count"=>1])); foreach ([1,2] as $page) { $responses = new \Illuminate\Pagination\LengthAwarePaginator($all->forPage($page,25)->values(),35,25,$page,["path"=>"/app/invitations/123/rsvps","fragment"=>"guest-list"]); file_put_contents(storage_path("framework/testing/rsvp-page-".$page.".html"),view("weddings.rsvps.index",["website"=>$website,"responses"=>$responses,"attending"=>35,"declined"=>0])->render()); }'
+          test -s storage/framework/testing/rsvp-page-1.html
+          test -s storage/framework/testing/rsvp-page-2.html
           test -s storage/framework/testing/debut-motion.html
           grep -q 'data-maison-edition="plus-one-v13"' storage/framework/testing/debut-motion.html
       - name: Run Chromium motion checks
         run: |
           npm install --prefix "$RUNNER_TEMP/wwyt-motion" --no-save playwright@1.51.1
           "$RUNNER_TEMP/wwyt-motion/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/wwyt-motion/node_modules" node tests/js/rsvp-pagination.browser.cjs
           NODE_PATH="$RUNNER_TEMP/wwyt-motion/node_modules" node tests/js/debut-motion.browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()

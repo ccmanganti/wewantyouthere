@@ -72,9 +72,26 @@ class WeddingRsvpController extends Controller
         abort_unless((int) $website->user_id === (int) $request->user()->id, 403);
         abort_unless(\App\Support\DebutInvitation::supports($website->template) || InvitationPremium::has($request->user(), $website->template), 403, 'RSVP management requires premium.');
 
+        // Normalize invalid and stale page URLs before querying an offset.
+        // Use a stable secondary sort for submissions made in the same second.
+        $perPage = 25;
+        $total = $website->rsvps()->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $requestedPage = filter_var($request->query('page', 1), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        $page = min($lastPage, $requestedPage ?: 1);
+        $responses = $website->rsvps()
+            ->latest('created_at')->orderByDesc('id')
+            ->paginate($perPage, ['*'], 'page', $page, $total)
+            // Relative links remain on the current HTTPS origin even behind a
+            // reverse proxy. No unrelated query parameters are carried over.
+            ->withPath(route('wedding.rsvps.manage', $website, false))
+            ->fragment('guest-list');
+
         return response()->view('weddings.rsvps.index', [
             'website' => $website,
-            'responses' => $website->rsvps()->latest()->paginate(25),
+            'responses' => $responses,
             'attending' => $website->rsvps()->where('attendance', 'attending')->sum('guest_count'),
             'declined' => $website->rsvps()->where('attendance', 'declined')->count(),
         ])->header('Cache-Control','private, no-store, max-age=0');
