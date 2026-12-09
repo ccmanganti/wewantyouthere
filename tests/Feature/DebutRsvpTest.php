@@ -219,9 +219,9 @@ class DebutRsvpTest extends TestCase
             'mail.mailers.smtp.username'=>'rsvp@wewantyouthere.com','mail.mailers.smtp.password'=>'do-not-print-this']);
         $this->artisan('rsvp:diagnose',['slug'=>$site->slug])
             ->expectsOutput('Owner recipient: '.$site->user->email)
+            ->expectsOutput('Retryable response IDs (up to 20): '.$failed->id)
             ->expectsOutput('Selected mailer: smtp (smtp)')
             ->expectsOutput('SMTP credentials configured: yes')
-            ->expectsOutput('Retryable response IDs (up to 20): '.$failed->id)
             ->doesntExpectOutputToContain('do-not-print-this')
             ->assertSuccessful();
         Mail::assertNothingSent();
@@ -298,7 +298,7 @@ class DebutRsvpTest extends TestCase
         $this->get('/i/'.$site->slug)->assertOk()->assertSee('name="plus_one_name"',false)
             ->assertSee('Maximum of two guests, including you.');
         $this->postJson('/i/'.$site->slug.'/debut-rsvp',[
-            'guest_name'=>'Sample Invitee','attendance'=>'attending','plus_one_name'=>'Sample Companion',
+            'guest_name'=>'Sample Invitee','attendance'=>'attending','companion_choice'=>'with_companion','plus_one_name'=>'Sample Companion',
             'party_size'=>20,'guest_count'=>20,
         ])->assertCreated()->assertJsonPath('message','Thank you! Your RSVP for two guests has been recorded.');
         $response=InvitationRsvp::firstOrFail();
@@ -334,6 +334,71 @@ class DebutRsvpTest extends TestCase
         $this->post('/i/'.$site->slug.'/rsvp',['guest_name'=>'Alternate Route','attendance'=>'attending','party_size'=>12])
             ->assertNotFound();
         $this->assertDatabaseCount('invitation_rsvps',2);
+    }
+
+    public function test_duplicate_self_named_companions_are_rejected_even_with_case_and_spacing_differences(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $site->update(['answers'=>array_replace($site->answers,['rsvp_plus_one'=>'1'])]);
+        $url='/i/'.$site->slug.'/debut-rsvp';
+        foreach (['Sample Invitee','  SAMPLE   INVITEE  '] as $duplicate) {
+            $this->postJson($url,[
+                'guest_name'=>'Sample Invitee','attendance'=>'attending',
+                'companion_choice'=>'with_companion','plus_one_name'=>$duplicate,
+            ])->assertUnprocessable()->assertJsonValidationErrors('plus_one_name');
+        }
+        // Older clients are subject to the same duplicate guard.
+        $this->postJson($url,['guest_name'=>'Sample Invitee','attendance'=>'attending','plus_one_name'=>'Sample Invitee'])
+            ->assertUnprocessable()->assertJsonValidationErrors('plus_one_name');
+        $this->postJson($url,['guest_name'=>'Sample Invitee','attendance'=>'attending','companion_choice'=>'with_companion'])
+            ->assertUnprocessable()->assertJsonValidationErrors('plus_one_name');
+        $this->assertDatabaseCount('invitation_rsvps',0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_attending_alone_ignores_an_autofilled_companion_and_decline_ignores_choice(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $site->update(['answers'=>array_replace($site->answers,['rsvp_plus_one'=>'1'])]);
+        $url='/i/'.$site->slug.'/debut-rsvp';
+        $this->postJson($url,[
+            'guest_name'=>'Sample Invitee','attendance'=>'attending',
+            'companion_choice'=>'alone','plus_one_name'=>'Sample Invitee',
+        ])->assertCreated()->assertJsonPath('message','Thank you! Your attendance has been recorded.');
+        $this->assertDatabaseHas('invitation_rsvps',['guest_name'=>'Sample Invitee','guest_count'=>1,'plus_one_name'=>null]);
+        $this->postJson($url,[
+            'guest_name'=>'Declining Invitee','attendance'=>'declined',
+            'companion_choice'=>'with_companion','plus_one_name'=>'Declining Invitee',
+        ])->assertCreated();
+        $this->assertDatabaseHas('invitation_rsvps',['guest_name'=>'Declining Invitee','guest_count'=>0,'plus_one_name'=>null]);
+        Mail::assertSent(DebutRsvpMail::class,fn($mail)=>$mail->details['guest']==='Sample Invitee'
+            && $mail->details['plus_one_name']===null && $mail->details['guest_count']===1);
+    }
+
+    public function test_repair_is_owner_scoped_dry_run_first_and_preserves_valid_companions(): void
+    {
+        Mail::fake();
+        $site=$this->site();
+        $other=$this->site('other-debut');
+        $duplicate=$site->rsvps()->create(['guest_name'=>'Sample Invitee','plus_one_name'=>'SAMPLE  INVITEE','attendance'=>'attending','guest_count'=>2,'notification_status'=>'sent']);
+        $valid=$site->rsvps()->create(['guest_name'=>'First Guest','plus_one_name'=>'Second Guest','attendance'=>'attending','guest_count'=>2,'notification_status'=>'sent']);
+        $untouched=$other->rsvps()->create(['guest_name'=>'Other Guest','plus_one_name'=>'Other Guest','attendance'=>'attending','guest_count'=>2]);
+        $args=['slug'=>$site->slug,'--owner'=>$site->user->email];
+        $this->artisan('rsvp:repair-companions',array_replace($args,['--owner'=>'wrong@example.test']))->assertFailed();
+        $this->artisan('rsvp:repair-companions',$args)->expectsOutput('Matching self-named plus-ones: 1')->assertSuccessful();
+        $this->assertSame(2,$duplicate->fresh()->guest_count);
+        $this->artisan('rsvp:repair-companions',$args+['--apply'=>true])
+            ->expectsConfirmation('Clear these duplicated companion names and adjust attendance counts? Genuine same-name companions must be verified first.','yes')->assertSuccessful();
+        $this->assertNull($duplicate->fresh()->plus_one_name);
+        $this->assertSame(1,$duplicate->fresh()->guest_count);
+        $this->assertSame('sent',$duplicate->fresh()->notification_status);
+        $this->assertSame('Second Guest',$valid->fresh()->plus_one_name);
+        $this->assertSame(2,$valid->fresh()->guest_count);
+        $this->assertSame(2,$untouched->fresh()->guest_count);
+        $this->assertDatabaseCount('invitation_rsvps',3);
+        Mail::assertNothingSent();
     }
 
     public function test_native_rsvp_retains_companion_when_validation_fails(): void

@@ -4,6 +4,7 @@
     $oldName = $website && is_string(old('guest_name')) ? old('guest_name') : '';
     $allowPlusOne = !$website || \App\Support\DebutInvitation::allowsPlusOne($answers ?? []);
     $oldPlusOne = $website && is_string(old('plus_one_name')) ? old('plus_one_name') : '';
+    $withCompanion = $website && (old('companion_choice', $oldPlusOne !== '' ? 'with_companion' : 'alone') === 'with_companion');
     $oldMessage = $website && is_string(old('message')) ? old('message') : '';
 @endphp
 <div id="mb-rsvp-status" class="mb-rsvp-status" role="status" aria-live="polite" tabindex="-1" data-kind="{{ $replySent ? 'success' : 'error' }}" @if(!$replySent && !$replyErrors?->any()) hidden @endif>
@@ -16,7 +17,7 @@
     @endif
     <span class="mb-rsvp-card-caption">RÉPONSE S'IL VOUS PLAÎT</span>
     <label for="mb-guest-name"><span>Your full name <span aria-hidden="true">*</span></span>
-        <input id="mb-guest-name" name="guest_name" value="{{ $oldName }}" required minlength="2" maxlength="120" autocomplete="name" placeholder="First and last name">
+        <input id="mb-guest-name" name="guest_name" value="{{ $oldName }}" required minlength="2" maxlength="120" autocomplete="section-invitee name" placeholder="First and last name">
     </label>
     <fieldset class="mb-rsvp-choices">
         <legend>Will you be joining us? <span aria-hidden="true">*</span></legend>
@@ -25,10 +26,18 @@
     </fieldset>
     @if($allowPlusOne)
     <div id="mb-rsvp-plus-one" class="mb-plus-one">
-        <label for="mb-plus-one-name"><span>Plus-one full name <small>(optional)</small></span>
-            <input id="mb-plus-one-name" name="plus_one_name" value="{{ $oldPlusOne }}" minlength="2" maxlength="120" autocomplete="off" placeholder="Your companion's first and last name">
-        </label>
-        <small>Leave blank if attending alone. Maximum of two guests, including you.</small>
+        <fieldset class="mb-rsvp-choices">
+            <legend>Are you bringing a companion?</legend>
+            <label><input type="radio" name="companion_choice" value="alone" @checked(!$withCompanion)><span>Just me</span></label>
+            <label><input type="radio" name="companion_choice" value="with_companion" @checked($withCompanion)><span>Me and one companion</span></label>
+        </fieldset>
+        <div id="mb-companion-details">
+            <label for="mb-plus-one-name"><span>Your companion's full name</span>
+                <input id="mb-plus-one-name" name="plus_one_name" value="{{ $oldPlusOne }}" minlength="2" maxlength="120" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Enter a different person's full name" aria-describedby="mb-companion-help">
+            </label>
+            <small id="mb-companion-help">Enter your companion's name, not your own.</small>
+        </div>
+        <small>Maximum of two guests, including you. If attending alone, select Just me.</small>
     </div>
     @endif
     <label for="mb-rsvp-message"><span>A message for the celebrant <small>(optional)</small></span>

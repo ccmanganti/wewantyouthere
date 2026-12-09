@@ -139,15 +139,40 @@
 
     const form = document.getElementById('mb-rsvp-form');
     if(form){
+        const guest=form.querySelector('#mb-guest-name');
         const companion=form.querySelector('#mb-plus-one-name');
         const group=form.querySelector('#mb-rsvp-plus-one');
-        if(companion&&group){
-            const syncCompanion=()=>{
-                const declined=form.querySelector('input[name="attendance"][value="declined"]').checked;
-                group.hidden=declined;
-                companion.disabled=declined;
+        const details=form.querySelector('#mb-companion-details');
+        if(guest&&companion&&group&&details){
+            const choices=[...group.querySelectorAll('input[name="companion_choice"]')];
+            const normalize=name=>name.normalize('NFC').trim().replace(/[\s\p{Z}]+/gu,' ').toLocaleLowerCase();
+            const checkNames=()=>{
+                companion.setCustomValidity(!companion.disabled && normalize(companion.value) && normalize(companion.value)===normalize(guest.value)
+                    ? 'Enter your companion’s own full name, or select Just me.' : '');
             };
-            form.querySelectorAll('input[name="attendance"]').forEach(radio=>radio.addEventListener('change',syncCompanion));
+            const syncCompanion=()=>{
+                const attending=form.querySelector('input[name="attendance"][value="attending"]').checked;
+                const bringing=attending && choices.some(radio=>radio.value==='with_companion'&&radio.checked);
+                group.hidden=!attending;
+                choices.forEach(radio=>radio.disabled=!attending);
+                details.hidden=!bringing;
+                companion.disabled=!bringing;
+                companion.required=bringing;
+                checkNames();
+            };
+            form.querySelectorAll('input[name="attendance"],input[name="companion_choice"]').forEach(radio=>radio.addEventListener('change',syncCompanion));
+            for(const input of [guest,companion]){
+                input.addEventListener('input',checkNames);
+                input.addEventListener('change',checkNames);
+            }
+            form.addEventListener('submit',event=>{
+                syncCompanion();
+                if(!form.reportValidity()){
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            });
+            window.addEventListener('pageshow',syncCompanion);
             syncCompanion();
         }
     }
