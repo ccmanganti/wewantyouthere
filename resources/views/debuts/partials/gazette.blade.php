@@ -1,7 +1,7 @@
 <section class="mb-gazette mb-section" id="gazette" data-mb-scene="gazette" aria-labelledby="mb-gazette-title">
     <div class="mb-gazette-paper">
         <div class="mb-gazette-masthead">
-            <div class="mb-gazette-edition"><span>MAISON BLEU PRESS</span><span>COMMEMORATIVE EDITION</span><span>VOL. XVIII &nbsp; NO. 018</span></div>
+            <div class="mb-gazette-edition"><span>{{ $editionName }} PRESS</span><span>COMMEMORATIVE EDITION</span><span>VOL. XVIII &nbsp; NO. 018</span></div>
             <div class="mb-gazette-title-row">
                 @include('debuts.partials.heritage-crest',['crestClass'=>'mb-gazette-crest'])
                 <h2 id="mb-gazette-title">The Debut Gazette</h2>
@@ -27,6 +27,6 @@
                 <a class="mb-gazette-link" href="#rsvp">Kindly reply @include('debuts.partials.heritage-icon',['icon'=>'right'])</a>
             </div>
         </div>
-        <div class="mb-gazette-footer"><span>KEEPSAKE EDITION</span><span>MAISON BLEU &nbsp; · &nbsp; XVIII</span></div>
+        <div class="mb-gazette-footer"><span>KEEPSAKE EDITION</span><span>{{ $editionName }} &nbsp; · &nbsp; XVIII</span></div>
     </div>
 </section>

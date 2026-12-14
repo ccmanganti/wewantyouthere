@@ -3,6 +3,8 @@
 return [
     'slug' => 'maison-bleu-debut',
     'fields' => [
+        'design_theme' => ['Visual design', 'text', false, 'Design'],
+        'placeholder_photos' => ['Temporary portrait placeholders', 'text', false, 'Design'],
         'debutante_name' => ['Full name', 'text', true, 'Celebrant'],
         'display_name' => ['Name on the cover (optional)', 'text', false, 'Celebrant'],
         'signature_name' => ['Nickname / signature', 'text', false, 'Celebrant'],
