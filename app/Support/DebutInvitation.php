@@ -39,7 +39,7 @@ class DebutInvitation
                 $rules['answers.'.$key][] = 'max:'.($type === 'textarea' ? 2000 : 255);
             }
         }
-        $rules['answers.design_theme'] = ['sometimes', 'nullable', 'in:maison_bleu,rose_reverie'];
+        $rules['answers.design_theme'] = ['sometimes', 'nullable', 'in:maison_bleu,rose_reverie,fleur_focus'];
         $rules['answers.placeholder_photos'] = ['sometimes', 'nullable', 'in:0,1'];
         $rules['answers.rsvp_plus_one'] = ['sometimes', 'nullable', 'in:0,1'];
         $rules['answers.monogram'] = ['nullable','string','max:6'];
