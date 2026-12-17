@@ -24,8 +24,13 @@ class DebutController extends Controller
 
     public function preview(string $slug)
     {
-        return view('debuts.show', ['template' => $this->template($slug),
-            'answers' => config('debut.sample'), 'website' => null, 'photos' => []]);
+        $template = $this->template($slug);
+        $sample = config('debut.sample');
+        if (($template->settings['theme'] ?? '') === 'fleur_focus') {
+            $sample = array_replace($sample, ['design_theme'=>'fleur_focus','placeholder_photos'=>'1','dress_code'=>'Pink and maroon','color_motif'=>'Dreamy floral pink and maroon','event_time'=>'14:00']);
+        }
+        return view('debuts.show', ['template' => $template,
+            'answers' => $sample, 'website' => null, 'photos' => []]);
     }
 
     public function editor(Request $request, string $slug)
@@ -34,7 +39,7 @@ class DebutController extends Controller
         if (! InvitationAccounts::canCreateWebsite($request->user())) {
             return redirect('/app/invitations')->with('status', 'Your free invitation slot is already in use.');
         }
-        return view('debuts.editor', ['template' => $template, 'website' => null, 'answers' => [], 'photos' => []]);
+        return view('debuts.editor', ['template' => $template, 'website' => null, 'answers' => ['design_theme'=>$template->settings['theme']??'maison_bleu'], 'photos' => []]);
     }
 
     public function publish(Request $request, string $slug)
