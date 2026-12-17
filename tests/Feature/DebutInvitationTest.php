@@ -24,6 +24,22 @@ class DebutInvitationTest extends TestCase
         $this->get('/templates/debut/maison-bleu-debut/preview')->assertOk()->assertSee('Isabel Grace')->assertSee('noindex,nofollow')->assertSee('The Debut Gazette')->assertSee('mb-gazette-text-only');
     }
 
+    public function test_fleur_focus_is_a_separate_template_with_preserved_guest_features(): void
+    {
+        $this->seed(DebutTemplateSeeder::class);
+        $this->assertSame(1, InvitationTemplate::where('slug','fleur-focus-debut')->count());
+        $this->get('/debut-invitation-templates')->assertOk()->assertSee('Fleur & Focus');
+        $this->get('/templates/debut/fleur-focus-debut/preview')->assertOk()
+            ->assertSee('data-fleur-edition="camera-bloom-v1"',false)
+            ->assertSee('ff-roll')->assertSee('ff-contact')->assertDontSee('The Debut Gazette');
+        $owner = User::factory()->create();
+        $template = InvitationTemplate::where('slug','fleur-focus-debut')->firstOrFail();
+        $site = \App\Support\DebutInvitation::create($owner,$template,array_replace(config('debut.sample'),['design_theme'=>'fleur_focus']),[],'fleur-test');
+        $this->get('/i/'.$site->slug)->assertOk()->assertSee('ff-camera')->assertSee('mb-countdown')->assertSee('mb-rsvp-form')->assertSee('Get directions')->assertDontSee('The Debut Gazette');
+        $this->actingAs($owner)->get(route('debut.edit',$site))->assertOk()->assertSee('Fleur & Focus');
+        $this->get('/templates/debut/maison-bleu-debut/preview')->assertOk()->assertSee('The Debut Gazette')->assertDontSee('data-fleur-edition',false);
+    }
+
     public function test_rose_reverie_is_per_invitation_and_placeholders_are_optional(): void
     {
         Storage::fake('local');

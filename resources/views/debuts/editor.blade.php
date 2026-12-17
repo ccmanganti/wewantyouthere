@@ -36,7 +36,7 @@
 @endphp
 <div class="debut-editor">
     <div class="editor-head">
-        <div><p class="editor-kicker">{{ ($answers['design_theme'] ?? '') === 'rose_reverie' ? 'ROSE REVERIE' : 'MAISON BLEU' }} · THE EIGHTEENTH CHAPTER</p><h1>{{ $website?'Edit your debut':'Create your debut invitation' }}</h1><p class="hint">Personalize the event details, photographs and sections. The signature design and animations remain intact.</p></div>
+        <div><p class="editor-kicker">{{ match($answers['design_theme'] ?? $template->settings['theme'] ?? 'maison_bleu') {'fleur_focus'=>'FLEUR & FOCUS','rose_reverie'=>'ROSE REVERIE',default=>'MAISON BLEU'} }} · THE EIGHTEENTH CHAPTER</p><h1>{{ $website?'Edit your debut':'Create your debut invitation' }}</h1><p class="hint">Personalize the event details, photographs and sections. The signature design and animations remain intact.</p></div>
         <div class="editor-links"><a href="{{ route('debut.preview',$template->slug) }}" target="_blank" rel="noopener">Preview sample</a>
         @if($website && $website->status==='published')<a href="{{ route('wedding.show',$website->slug) }}" target="_blank" rel="noopener">View published invitation</a>@endif
         <a href="{{ ($adminEditing ?? false) ? '/admin/invitation-websites' : '/app/invitations' }}">{{ ($adminEditing ?? false) ? 'Manage invitations' : 'My invitations' }}</a></div>
@@ -60,8 +60,9 @@
                 <span>{{ $label }}{{ $required?' *':'' }}</span>
                 @if($key==='design_theme')
                     <select name="answers[{{ $key }}]">
-                        <option value="maison_bleu" @selected($value($key,'maison_bleu')!=='rose_reverie')>Maison Bleu — classic navy and gold</option>
-                        <option value="rose_reverie" @selected($value($key)==='rose_reverie')>Rose Reverie — dreamy pink and maroon</option>
+                        <option value="maison_bleu" @selected($value($key,$template->settings['theme']??'maison_bleu')==='maison_bleu')>Maison Bleu — classic navy and gold</option>
+                        <option value="rose_reverie" @selected($value($key,$template->settings['theme']??'maison_bleu')==='rose_reverie')>Rose Reverie — dreamy pink and maroon</option>
+                        <option value="fleur_focus" @selected($value($key,$template->settings['theme']??'maison_bleu')==='fleur_focus')>Fleur &amp; Focus — floral camera experience</option>
                     </select>
                 @elseif($key==='placeholder_photos')
                     <select name="answers[{{ $key }}]">

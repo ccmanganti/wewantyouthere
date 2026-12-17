@@ -33,5 +33,11 @@ class DebutTemplateSeeder extends Seeder
                 'description' => 'An elegant old-money debut invitation in midnight navy, brushed gold and ivory, with a stationery opening and refined portrait gallery.',
             ],
         ]);
+        InvitationTemplate::firstOrCreate(['slug' => 'fleur-focus-debut'], [
+            'event_type_id' => $event->id, 'name' => 'Fleur & Focus · In Full Bloom',
+            'status' => 'published', 'is_premium' => false, 'version' => 1,
+            'settings' => ['renderer' => 'builtin_debut', 'theme' => 'fleur_focus',
+                'description' => 'A pink and maroon floral photography invitation with a camera shutter opening, film strip album and contact-sheet gallery.'],
+        ]);
     }
 }

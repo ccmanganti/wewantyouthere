@@ -1,31 +1,4 @@
 @php
-    $isRoseReverie = ($answers['design_theme'] ?? '') === 'rose_reverie';
-    $editionName = $isRoseReverie ? 'ROSE REVERIE' : 'MAISON BLEU';
-    $isAfternoon = $isRoseReverie && (int)substr($answers['event_time'] ?? '18:00',0,2) < 17;
-    $occasion = $isAfternoon ? 'celebration' : 'evening';
-@endphp
-<!doctype html>
-<html lang="en" @if($isRoseReverie) data-debut-theme="rose_reverie" @endif>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="{{ $isRoseReverie ? '#551e35' : '#101c30' }}">
-<meta name="wwyt-design" content="maison-bleu-plus-one-v13">
-<title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
-@include('debuts.partials.maison-bleu-styles')
-@include('debuts.partials.signature-styles')
-@include('debuts.partials.motion-polish-styles')
-@include('debuts.partials.heritage-styles')
-@include('debuts.partials.editorial-styles')
-@include('debuts.partials.gazette-styles')
-@include('debuts.partials.duet-styles')
-@include('debuts.partials.traditions-styles')
-@if($isRoseReverie) @include('debuts.partials.rose-reverie-styles') @endif
-<style>.mb-custom-note,.mb-letter-body,.mb-traditions-grid article p,.mb-gift p,.mb-gazette-story p{white-space:pre-line;overflow-wrap:anywhere}.mb-rsvp-deadline{font-weight:600}.mb-hero h1,.mb-letter-border strong,.mb-gazette-headline h3{overflow-wrap:anywhere}</style>
-</head>
-<body>
-@php
     $name = trim($answers['debutante_name'] ?? '');
     $displayName = filled($answers['display_name'] ?? null) ? $answers['display_name'] : $name;
     $first = filled($answers['signature_name'] ?? null) ? $answers['signature_name'] : \Illuminate\Support\Str::before($name, ' ');
@@ -111,6 +84,37 @@
     $daysInMonth = $date?->daysInMonth ?? 0;
     $ics = $start && $date ? ['title'=>$name.' — '.($answers['event_title']??'18th Birthday'),'start'=>$start->utc()->format('Ymd\THis\Z'),'venue'=>$venue.', '.$address] : null;
 @endphp
+@if(($answers['design_theme'] ?? $template->settings['theme'] ?? '') === 'fleur_focus')
+@include('debuts.fleur-focus')
+@else
+@php
+    $isRoseReverie = ($answers['design_theme'] ?? '') === 'rose_reverie';
+    $editionName = $isRoseReverie ? 'ROSE REVERIE' : 'MAISON BLEU';
+    $isAfternoon = $isRoseReverie && (int)substr($answers['event_time'] ?? '18:00',0,2) < 17;
+    $occasion = $isAfternoon ? 'celebration' : 'evening';
+@endphp
+<!doctype html>
+<html lang="en" @if($isRoseReverie) data-debut-theme="rose_reverie" @endif>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="{{ $isRoseReverie ? '#551e35' : '#101c30' }}">
+<meta name="wwyt-design" content="maison-bleu-plus-one-v13">
+<title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
+@include('debuts.partials.maison-bleu-styles')
+@include('debuts.partials.signature-styles')
+@include('debuts.partials.motion-polish-styles')
+@include('debuts.partials.heritage-styles')
+@include('debuts.partials.editorial-styles')
+@include('debuts.partials.gazette-styles')
+@include('debuts.partials.duet-styles')
+@include('debuts.partials.traditions-styles')
+@if($isRoseReverie) @include('debuts.partials.rose-reverie-styles') @endif
+<style>.mb-custom-note,.mb-letter-body,.mb-traditions-grid article p,.mb-gift p,.mb-gazette-story p{white-space:pre-line;overflow-wrap:anywhere}.mb-rsvp-deadline{font-weight:600}.mb-hero h1,.mb-letter-border strong,.mb-gazette-headline h3{overflow-wrap:anywhere}</style>
+</head>
+<body>
+
 @if(!$website)<div class="mb-preview">{{ $editionName }} · Illustrative design preview</div>@endif
 
 <main id="mb-main" data-maison-edition="plus-one-v13">
@@ -329,3 +333,5 @@
 @include('debuts.partials.gazette-motion')
 </body>
 </html>
+
+@endif
