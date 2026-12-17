@@ -36,7 +36,7 @@
 @endphp
 <div class="debut-editor">
     <div class="editor-head">
-        <div><p class="editor-kicker">MAISON BLEU · THE EIGHTEENTH CHAPTER</p><h1>{{ $website?'Edit your debut':'Create your debut invitation' }}</h1><p class="hint">Personalize the event details, photographs and sections. The signature design and animations remain intact.</p></div>
+        <div><p class="editor-kicker">{{ ($answers['design_theme'] ?? '') === 'rose_reverie' ? 'ROSE REVERIE' : 'MAISON BLEU' }} · THE EIGHTEENTH CHAPTER</p><h1>{{ $website?'Edit your debut':'Create your debut invitation' }}</h1><p class="hint">Personalize the event details, photographs and sections. The signature design and animations remain intact.</p></div>
         <div class="editor-links"><a href="{{ route('debut.preview',$template->slug) }}" target="_blank" rel="noopener">Preview sample</a>
         @if($website && $website->status==='published')<a href="{{ route('wedding.show',$website->slug) }}" target="_blank" rel="noopener">View published invitation</a>@endif
         <a href="{{ ($adminEditing ?? false) ? '/admin/invitation-websites' : '/app/invitations' }}">{{ ($adminEditing ?? false) ? 'Manage invitations' : 'My invitations' }}</a></div>
@@ -58,7 +58,18 @@
             @foreach($fields as $key=>[$label,$type,$required,$section])
             <label @class(['wide'=>$type==='textarea'])>
                 <span>{{ $label }}{{ $required?' *':'' }}</span>
-                @if($key==='rsvp_plus_one')
+                @if($key==='design_theme')
+                    <select name="answers[{{ $key }}]">
+                        <option value="maison_bleu" @selected($value($key,'maison_bleu')!=='rose_reverie')>Maison Bleu — classic navy and gold</option>
+                        <option value="rose_reverie" @selected($value($key)==='rose_reverie')>Rose Reverie — dreamy pink and maroon</option>
+                    </select>
+                @elseif($key==='placeholder_photos')
+                    <select name="answers[{{ $key }}]">
+                        <option value="0" @selected((string)$value($key,'0')!=='1')>Off</option>
+                        <option value="1" @selected((string)$value($key,'0')==='1')>Fill up to six missing photo positions</option>
+                    </select>
+                    <span class="hint">Generic artwork only. Upload real portraits to replace the placeholders progressively.</span>
+                @elseif($key==='rsvp_plus_one')
                     <select name="answers[{{ $key }}]">
                         <option value="0" @selected((string)$value($key,'0')!=='1')>Invitee only</option>
                         <option value="1" @selected((string)$value($key,'0')==='1')>Invitee + one companion</option>

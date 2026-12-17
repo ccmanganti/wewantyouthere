@@ -24,6 +24,35 @@ class DebutInvitationTest extends TestCase
         $this->get('/templates/debut/maison-bleu-debut/preview')->assertOk()->assertSee('Isabel Grace')->assertSee('noindex,nofollow')->assertSee('The Debut Gazette')->assertSee('mb-gazette-text-only');
     }
 
+    public function test_rose_reverie_is_per_invitation_and_placeholders_are_optional(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->create();
+        $template = InvitationTemplate::where('slug','maison-bleu-debut')->firstOrFail();
+        $classic = \App\Support\DebutInvitation::create($owner,$template,config('debut.sample'),[],'classic-theme');
+        $rose = \App\Support\DebutInvitation::create($owner,$template,array_replace(config('debut.sample'),[
+            'design_theme'=>'rose_reverie','placeholder_photos'=>'1','event_time'=>'14:00',
+        ]),[],'rose-theme',true,false);
+        $this->get('/i/'.$classic->slug)->assertOk()
+            ->assertDontSee('data-debut-theme="rose_reverie"',false)
+            ->assertSee('mb-hero-monogram');
+        $this->get('/i/'.$rose->slug)->assertOk()
+            ->assertSee('data-debut-theme="rose_reverie"',false)
+            ->assertSee('ROSE REVERIE')
+            ->assertSee('2:00 PM')
+            ->assertSee('A day to remember')
+            ->assertSee('data:image/svg+xml;base64,',false)
+            ->assertSee('sg-book-current')
+            ->assertSee('data-photo-index="5"',false);
+        $this->assertEmpty($rose->fresh()->media);
+        $this->actingAs($owner)->get(route('debut.edit',$rose))->assertOk()->assertSee('Rose Reverie');
+        $this->put(route('debut.update',$rose),[
+            'answers'=>array_replace($rose->answers,['placeholder_photos'=>'0']),
+        ])->assertRedirect();
+        $this->get('/i/'.$rose->slug)->assertOk()->assertSee('mb-hero-monogram')
+            ->assertDontSee('data:image/svg+xml;base64,',false);
+    }
+
     public function test_existing_invitation_photo_import_preserves_answers_and_order(): void
     {
         Storage::fake('local');

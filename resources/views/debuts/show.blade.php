@@ -1,10 +1,16 @@
+@php
+    $isRoseReverie = ($answers['design_theme'] ?? '') === 'rose_reverie';
+    $editionName = $isRoseReverie ? 'ROSE REVERIE' : 'MAISON BLEU';
+    $isAfternoon = $isRoseReverie && (int)substr($answers['event_time'] ?? '18:00',0,2) < 17;
+    $occasion = $isAfternoon ? 'celebration' : 'evening';
+@endphp
 <!doctype html>
-<html lang="en">
+<html lang="en" @if($isRoseReverie) data-debut-theme="rose_reverie" @endif>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#101c30">
+<meta name="theme-color" content="{{ $isRoseReverie ? '#551e35' : '#101c30' }}">
 <meta name="wwyt-design" content="maison-bleu-plus-one-v13">
 <title>{{ $answers['debutante_name'] ?? 'Debut' }} | The Eighteenth Chapter</title>
 @include('debuts.partials.maison-bleu-styles')
@@ -15,6 +21,7 @@
 @include('debuts.partials.gazette-styles')
 @include('debuts.partials.duet-styles')
 @include('debuts.partials.traditions-styles')
+@if($isRoseReverie) @include('debuts.partials.rose-reverie-styles') @endif
 <style>.mb-custom-note,.mb-letter-body,.mb-traditions-grid article p,.mb-gift p,.mb-gazette-story p{white-space:pre-line;overflow-wrap:anywhere}.mb-rsvp-deadline{font-weight:600}.mb-hero h1,.mb-letter-border strong,.mb-gazette-headline h3{overflow-wrap:anywhere}</style>
 </head>
 <body>
@@ -65,6 +72,16 @@
     $albumPhotoList = array_values($albumPhotos ?? $photoList);
     if (count($albumPhotoList) !== $countPhotos) $albumPhotoList = $photoList;
     $photoSizeList = array_values($photoSizes ?? []);
+    if ((string)($answers['placeholder_photos'] ?? '0') === '1') {
+        while (count($photoList) < 6) {
+            $position = count($photoList);
+            [$placeholder, $size] = \App\Support\DebutPlaceholderPortraits::at($position);
+            $photoList[] = $placeholder;
+            $albumPhotoList[] = $placeholder;
+            $photoSizeList[$position] = $size;
+        }
+        $countPhotos = count($photoList);
+    }
     $portraitRatio = function (int $index, string $fallback = '2 / 3') use ($photoSizeList) {
         $size = $photoSizeList[$index] ?? null;
         return $size && $size[0] > 0 && $size[1] > 0 ? ((int)$size[0]).' / '.((int)$size[1]) : $fallback;
@@ -94,7 +111,7 @@
     $daysInMonth = $date?->daysInMonth ?? 0;
     $ics = $start && $date ? ['title'=>$name.' — '.($answers['event_title']??'18th Birthday'),'start'=>$start->utc()->format('Ymd\THis\Z'),'venue'=>$venue.', '.$address] : null;
 @endphp
-@if(!$website)<div class="mb-preview">MAISON BLEU · Illustrative design preview</div>@endif
+@if(!$website)<div class="mb-preview">{{ $editionName }} · Illustrative design preview</div>@endif
 
 <main id="mb-main" data-maison-edition="plus-one-v13">
     <header class="mb-hero" id="top">
@@ -107,17 +124,18 @@
             <div class="mb-photo-caption"><span>THE PORTRAIT</span><span>FIG. 01 / XVIII</span></div>
         </div>
         <div class="mb-hero-copy">
+            @if($isRoseReverie) @include('debuts.partials.rose-petals') @endif
             @include('debuts.partials.heritage-corners')
             <div class="mb-overline"><span>PRIVATE INVITATION</span><span>EST. XVIII</span></div>
             <div class="mb-hero-inner">
-                <span class="mb-kicker">An evening to remember</span>
+                <span class="mb-kicker">{{ $isAfternoon ? 'A day to remember' : 'An evening to remember' }}</span>
                 @include('debuts.partials.heritage-crest',['crestClass'=>'mb-hero-crest'])
                 <div class="mb-xviii" aria-hidden="true">XVIII</div>
                 <h1>{{ $displayName }}</h1>
                 <div class="mb-rule">@include('debuts.partials.heritage-icon',['icon'=>'flourish'])</div>
                 <p class="mb-hero-sub">{{ $answers['event_title'] ?? 'A celebration of eighteen.' }}</p>
                 @if($date)<p class="mb-date">{{ $date->format('l, F j, Y') }}</p>@endif
-                <a class="mb-button mb-button-light" href="#celebration">Discover the evening @include('debuts.partials.heritage-icon',['icon'=>'down'])</a>
+                <a class="mb-button mb-button-light" href="#celebration">Discover the {{ $occasion }} @include('debuts.partials.heritage-icon',['icon'=>'down'])</a>
             </div>
             <div class="mb-overline mb-overline-bottom"><span>THE EIGHTEENTH CHAPTER</span><span>NO. 018</span></div>
         </div>
@@ -166,7 +184,7 @@
     @endif
     @if($date)
     <section class="mb-calendar-section mb-section mb-deckled-calendar" id="details" data-mb-scene="calendar">
-        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">02 / Save the date</span><h2>Circle the date.</h2><p>One evening. A lifetime of memories.</p></div>
+        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">02 / Save the date</span><h2>Circle the date.</h2><p>One {{ $isAfternoon ? 'day' : 'evening' }}. A lifetime of memories.</p></div>
         <div class="mb-calendar-layout">
             <article class="mb-calendar mb-reveal" data-mb-ornament>
                 @include('debuts.partials.heritage-corners')
@@ -203,7 +221,7 @@
     @endif
 
     <section class="mb-schedule-section mb-section" data-mb-scene="schedule" @unless($date)id="details"@endunless>
-        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">03 / The evening</span><h2>Meet me there.</h2><p>A special occasion shared with the people who matter.</p></div>
+        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">03 / The {{ $occasion }}</span><h2>Meet me there.</h2><p>A special occasion shared with the people who matter.</p></div>
         <div class="mb-schedule-layout">
             <article class="mb-schedule mb-reveal">
                 <span class="mb-kicker">The schedule</span>
@@ -230,7 +248,7 @@
     @endif
     @if(filled($attire)||filled($motif)||$dressSwatches||$motifSwatches)
     <section class="mb-attire-section mb-section" data-mb-scene="attire">
-        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">04 / The dress edit</span><h2>Elegance, <em>in good company.</em></h2><p>Dress for a memorable evening.</p></div>
+        <div class="mb-section-heading mb-reveal"><span class="mb-kicker">04 / The dress edit</span><h2>Elegance, <em>in good company.</em></h2><p>Dress for a memorable {{ $occasion }}.</p></div>
         <div class="mb-attire-layout">
             @if(filled($attire)||$dressSwatches)<article class="mb-swatch-card mb-reveal"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'attire']) Guest dress code</span><h3>{{ \Illuminate\Support\Str::before($attire,' (') }}</h3>
                 @if(str_contains($attire,' ('))<p>{{ trim(\Illuminate\Support\Str::after($attire,' ('),')') }}</p>@endif
@@ -258,7 +276,7 @@
             @include('debuts.partials.heritage-crest',['crestClass'=>'mb-rsvp-heritage'])
             <span class="mb-kicker">06 / Kindly reply</span>
             <h2>Will I <em>see you there?</em></h2>
-            <p class="mb-custom-note">{{ filled($answers['rsvp_note'] ?? null) ? $answers['rsvp_note'] : 'It would mean so much to share this evening with you.' }}</p>
+            <p class="mb-custom-note">{{ filled($answers['rsvp_note'] ?? null) ? $answers['rsvp_note'] : 'It would mean so much to share this '. $occasion .' with you.' }}</p>
             @if($deadline)<p class="mb-rsvp-deadline">Kindly reply by {{ $deadline->format('F j, Y') }}.</p>@endif
             @include('debuts.partials.rsvp-form')
             @if(filled($answers['gift_message']??null))<div class="mb-gift"><span class="mb-kicker mb-icon-label">@include('debuts.partials.heritage-icon',['icon'=>'gift']) A note on gifts</span><p>{{ $answers['gift_message'] }}</p></div>@endif
@@ -270,8 +288,9 @@
 </main>
 
 <div class="mb-intro" id="mb-intro" hidden data-intro-click-only="true" data-rsvp-return="{{ $website && session('debut_rsvp_return') ? '1' : '0' }}" role="dialog" aria-modal="true" aria-label="Sealed debut invitation">
+    @if($isRoseReverie) @include('debuts.partials.rose-petals') @endif
     <div class="mb-intro-art" aria-hidden="true">@include('debuts.partials.heritage-corners')</div>
-    <div class="mb-intro-top"><span>MAISON BLEU</span><span>PRIVATE CORRESPONDENCE</span></div>
+    <div class="mb-intro-top"><span>{{ $editionName }}</span><span>PRIVATE CORRESPONDENCE</span></div>
     <div class="mb-intro-stage">
         <p class="mb-intro-heading">An invitation <em>to celebrate.</em></p>
         <button class="mb-envelope" id="mb-open" type="button" aria-label="Open the sealed invitation">

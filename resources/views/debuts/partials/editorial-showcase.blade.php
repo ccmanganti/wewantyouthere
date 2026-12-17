@@ -38,7 +38,7 @@
             </svg>
         </div>
     </div>
-    <p class="mb-editorial-note">MAISON BLEU &nbsp; — &nbsp; THE DEBUT EDITION</p>
+    <p class="mb-editorial-note">{{ $editionName }} &nbsp; — &nbsp; THE DEBUT EDITION</p>
     <div class="mb-paper-edge mb-paper-edge-bottom" aria-hidden="true">@include('debuts.partials.paper-edge')</div>
 </section>
 @endif

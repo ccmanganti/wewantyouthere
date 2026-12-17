@@ -110,3 +110,7 @@ The shared owner-only guest list uses a dedicated, responsive pagination view in
 ### Owner-only RSVP deletion
 
 Each saved RSVP has a Delete link below the invitee name, accessible on narrow screens without scrolling to the far-right table columns. It opens an owner-only confirmation page showing the primary name, companion and count. A CSRF-protected DELETE request removes the selected response scoped to the invitation, then redirects to a valid guest-list page and recalculates all totals. Cancel is read-only. Both debut and paid wedding management use the same ownership and entitlement checks. No guest emails are sent by deletion; previously delivered messages cannot be recalled. Deletion is permanent and requires no schema change.
+
+## Rose Reverie design and placeholders
+
+A customer may opt into the dreamy pink-and-maroon visual edition using the private import JSON fields `"design_theme": "rose_reverie"` and `"placeholder_photos": "1"`. Both are editable in the dedicated debut editor. Existing invitations keep their classic theme and normal photo behavior when these keys are absent. The shared interactive renderer, envelope, RSVP, calendar, album and gallery remain the same. Placeholder artwork is generated locally in the view, contains no real portraits, and fills remaining positions up to six; actual uploads take priority. Turn placeholders off to display only real photos. A new customer's actual names and event details must stay in a private import outside the repository.
