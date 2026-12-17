@@ -31,7 +31,8 @@ class DebutInvitationTest extends TestCase
         $this->get('/debut-invitation-templates')->assertOk()->assertSee('Fleur & Focus');
         $this->get('/templates/debut/fleur-focus-debut/preview')->assertOk()
             ->assertSee('data-fleur-edition="camera-bloom-v1"',false)
-            ->assertSee('ff-roll')->assertSee('ff-contact')->assertDontSee('The Debut Gazette');
+            ->assertSee('ff-roll')->assertSee('ff-contact')->assertSee('data-fleur-motion="continuous-film-v2"',false)
+            ->assertSee('id="ff-toggle"',false)->assertDontSee('The Debut Gazette');
         $owner = User::factory()->create();
         $template = InvitationTemplate::where('slug','fleur-focus-debut')->firstOrFail();
         $site = \App\Support\DebutInvitation::create($owner,$template,array_replace(config('debut.sample'),['design_theme'=>'fleur_focus']),[],'fleur-test');
