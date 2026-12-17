@@ -398,4 +398,31 @@ html[data-debut-theme="rose_reverie"] .rr-petals{position:absolute;inset:0;overf
 html[data-debut-theme="rose_reverie"] .rr-petals i{position:absolute;width:clamp(9px,2vw,22px);aspect-ratio:1.65;border-radius:90% 14% 90% 14%;background:linear-gradient(120deg,#ffe1ebaa,#cf7fa877);transform:rotate(var(--tilt));opacity:.65;animation:rr-float 6s ease-in-out infinite alternate;animation-delay:var(--delay)}
 @keyframes rr-float{from{translate:0 -5px;rotate:-7deg}to{translate:10px 16px;rotate:14deg}}
 @media(prefers-reduced-motion:reduce){html[data-debut-theme="rose_reverie"] .rr-petals i{animation:none}}
+/* Garden portrait palette: wine velvet, petal blush and warm ivory. */
+html[data-debut-theme="rose_reverie"]{
+ --wwyt-color-101c30:#592134;
+ --wwyt-color-0a1220:#35131e;
+ --wwyt-color-172337:#542334;
+ --wwyt-color-f6f1e7:#fff3ee;
+ --wwyt-color-fbf8f1:#fffaf6;
+ --wwyt-color-a48956:#9d4662;
+}
+html[data-debut-theme="rose_reverie"] .mb-hero-copy{
+ background:radial-gradient(ellipse at 35% 15%,#a95770 0%,#792a43 40%,#461222 90%);
+}
+html[data-debut-theme="rose_reverie"] .mb-intro{
+ background:radial-gradient(ellipse at 50% 36%,#bd7890 0%,#803b52 46%,#421321 94%);
+}
+html[data-debut-theme="rose_reverie"] .mb-editorial{
+ background:radial-gradient(ellipse at 18% 15%,#a86178,#70283e 60%,#461722);
+}
+html[data-debut-theme="rose_reverie"] .mb-letter-section,
+html[data-debut-theme="rose_reverie"] .mb-calendar-section,
+html[data-debut-theme="rose_reverie"] .mb-attire-section{
+ background-image:radial-gradient(ellipse at 4% 10%,#edaabd53,transparent 35%),radial-gradient(ellipse at 95% 95%,#e6adbc55,transparent 40%);
+}
+html[data-debut-theme="rose_reverie"] .mb-gallery-print{
+ border-radius:10px 10px 3px 3px;
+ box-shadow:0 12px 26px #54233426;
+}
 </style>
