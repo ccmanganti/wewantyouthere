@@ -42,7 +42,7 @@
 </head>
 <body>
 @if(!$website)<div class="ff-preview">Fleur &amp; Focus · Illustrative design preview</div>@endif
-<main id="mb-main" data-fleur-edition="camera-bloom-v1" data-fleur-motion="continuous-film-v2">
+<main id="mb-main" data-fleur-edition="camera-bloom-v1" data-fleur-motion="continuous-film-v3">
 <nav class="ff-top"><div class="ff-wrap ff-nav"><a href="#top" class="ff-brand">{{ $initials ?: 'XVIII' }} · 18</a><div class="ff-links"><a href="#details">Details</a>@if($countPhotos && $section('gallery'))<a href="#portraits">Photos</a>@endif<a href="#venue">Venue</a><a href="#rsvp">RSVP</a></div></div><div class="ff-progress"></div></nav>
 <header id="top" class="ff-hero mb-hero">
 @if($countPhotos)<img class="ff-hero-bg" src="{{ $albumPhotoList[$wideIndex] }}" alt="" fetchpriority="high" aria-hidden="true">@endif
@@ -54,7 +54,7 @@
 <div class="ff-letter-copy ff-reveal"><h2>Blooming into <em>eighteen.</em></h2><p>{{ $answers['host_message'] ?? 'You are cordially invited to celebrate my eighteenth birthday.' }}</p>@if($family)<div class="ff-family"><span class="ff-meta">Together with my family</span>@foreach($family as $person)<strong>{{ $person }}</strong>@endforeach</div>@endif<p class="ff-signature">{{ $first ?: $name }}</p></div>
 </div></section>
 @if($countPhotos && $section('album'))
-<section class="ff-film" aria-label="Film strip album"><div class="ff-wrap"><div class="ff-section-head ff-reveal"><h2>Life in <em>frames.</em></h2><p>The film rolls continuously. Pause, swipe or use the arrows to explore.</p></div></div><div class="ff-roll" id="ff-roll" tabindex="0" aria-label="Scrollable portrait album">@foreach($albumPhotoList as $index=>$photo)<figure class="ff-frame"><img src="{{ $photo }}" alt="Portrait {{ $index+1 }}" loading="lazy" decoding="async"><figcaption><span>{{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span><span>XVIII</span></figcaption></figure>@endforeach</div><div class="ff-film-controls"><button type="button" id="ff-prev" aria-label="Previous frame">‹</button><button type="button" id="ff-toggle" aria-label="Pause automatic film movement" hidden>Pause film</button><span id="ff-frame-count">01 / {{ str_pad($countPhotos,2,'0',STR_PAD_LEFT) }}</span><button type="button" id="ff-next" aria-label="Next frame">›</button></div></section>
+<section class="ff-film" aria-label="Film strip album"><div class="ff-wrap"><div class="ff-section-head ff-reveal"><h2>Life in <em>frames.</em></h2></div></div><div class="ff-roll" id="ff-roll" tabindex="0" aria-label="Scrollable portrait album">@foreach($albumPhotoList as $index=>$photo)<figure class="ff-frame"><img src="{{ $photo }}" alt="Portrait {{ $index+1 }}" loading="lazy" decoding="async"><figcaption><span>{{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span><span>XVIII</span></figcaption></figure>@endforeach</div><div class="ff-film-controls"><button type="button" id="ff-prev" aria-label="Previous frame">‹</button><button type="button" id="ff-toggle" aria-label="Pause automatic film movement" hidden>Pause film</button><span id="ff-frame-count">01 / {{ str_pad($countPhotos,2,'0',STR_PAD_LEFT) }}</span><button type="button" id="ff-next" aria-label="Next frame">›</button></div></section>
 @endif
 <section class="ff-section ff-details" id="details"><div class="ff-wrap"><div class="ff-section-head ff-reveal"><h2>Save the <em>date.</em></h2></div><div class="ff-details-grid">
 <article class="ff-detail-card ff-reveal">@if($date)<div class="ff-meta">{{ $date->format('F · Y') }}</div><div class="ff-date-large">{{ $date->format('d') }}</div><h3>{{ $date->format('l') }}</h3>@endif
@@ -88,7 +88,7 @@ const reduced=motion.matches;
 const roll=document.getElementById('ff-roll');
 if(roll){
 const frames=[...roll.children],prev=document.getElementById('ff-prev'),next=document.getElementById('ff-next'),toggle=document.getElementById('ff-toggle'),count=document.getElementById('ff-frame-count');
-let current=0,cycle=0,origin=0,offsets=[],before=[],after=[],active=false,paused=reduced,hover=false,touching=false,focused=false,holdUntil=0,lastTime=0,raf=0,position=0,playing=false;
+let current=0,cycle=0,origin=0,offsets=[],before=[],after=[],active=true,paused=reduced,holdUntil=0,lastTime=0,raf=0,position=0,playing=false;
 const copy=frame=>{const clone=frame.cloneNode(true);clone.dataset.ffClone='1';clone.setAttribute('aria-hidden','true');clone.querySelectorAll('img').forEach(img=>{img.alt='';img.loading='lazy'});return clone};
 const setText=()=>{const value=String(current+1).padStart(2,'0')+' / '+String(frames.length).padStart(2,'0');if(count.textContent!==value)count.textContent=value};
 const mod=(x,n)=>((x%n)+n)%n;
@@ -97,27 +97,27 @@ current=offsets.reduce((best,x,i)=>{const dist=y=>cycle?Math.min(Math.abs(y-left
 prev.disabled=!cycle&&roll.scrollLeft<3;next.disabled=!cycle&&roll.scrollLeft+roll.clientWidth>=roll.scrollWidth-3;setText()};
 const rebuild=()=>{const selected=current;before.forEach(el=>el.remove());after.forEach(el=>el.remove());before=[];after=[];roll.classList.remove('ff-loop');cycle=0;
 offsets=frames.map(f=>f.offsetLeft-frames[0].offsetLeft);origin=0;
-if(!motion.matches&&frames.length>1&&roll.scrollWidth>roll.clientWidth+8){before=frames.map(copy);after=frames.map(copy);roll.prepend(...before);roll.append(...after);roll.classList.add('ff-loop');origin=frames[0].offsetLeft-before[0].offsetLeft;cycle=after[0].offsetLeft-frames[0].offsetLeft;offsets=frames.map(f=>f.offsetLeft-frames[0].offsetLeft)}
+if(frames.length>1&&roll.scrollWidth>roll.clientWidth+8){before=frames.map(copy);after=frames.map(copy);roll.prepend(...before);roll.append(...after);roll.classList.add('ff-loop');origin=frames[0].offsetLeft-before[0].offsetLeft;cycle=after[0].offsetLeft-frames[0].offsetLeft;offsets=frames.map(f=>f.offsetLeft-frames[0].offsetLeft)}
 roll.scrollLeft=origin+(offsets[selected]||0);position=roll.scrollLeft;playing=false;toggle.hidden=!cycle;toggle.textContent=paused?'Play film':'Pause film';toggle.setAttribute('aria-label',paused?'Resume automatic film movement':'Pause automatic film movement');read();launch()};
 const stop=()=>{if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;playing=false};
-function launch(){if(!raf&&active&&cycle&&!document.hidden&&!motion.matches)raf=requestAnimationFrame(tick)}
-function tick(time){raf=0;if(!active||!cycle||document.hidden||motion.matches){stop();return}
-const canPlay=!paused&&!hover&&!touching&&!focused&&time>=holdUntil;
+function launch(){if(!raf&&active&&cycle&&!document.hidden)raf=requestAnimationFrame(tick)}
+function tick(time){raf=0;if(!active||!cycle||document.hidden){stop();return}
+const canPlay=!paused&&time>=holdUntil;
 if(canPlay){if(!playing){position=roll.scrollLeft;lastTime=time;playing=true}
-position-=Math.min(50,time-lastTime)*.034;
+position-=Math.min(80,time-lastTime)*.045;
 position=origin+mod(position-origin,cycle);
-roll.scrollLeft=position;
+roll.scrollTo({left:position,behavior:"instant"});
 }else{playing=false;position=roll.scrollLeft}
 lastTime=time;launch()}
-const hold=()=>{holdUntil=performance.now()+4500;playing=false};
+const hold=()=>{holdUntil=performance.now()+1800;playing=false};
 const go=delta=>{hold();const step=offsets.length>1?offsets[1]-offsets[0]:roll.clientWidth*.75;
 let left=roll.scrollLeft;
 if(cycle){left=origin+mod(left-origin,cycle);roll.scrollLeft=left}
 roll.scrollTo({left:left+delta*step,behavior:motion.matches?'instant':'smooth'})};
 prev.addEventListener('click',()=>go(-1));next.addEventListener('click',()=>go(1));toggle.addEventListener('click',()=>{paused=!paused;holdUntil=0;playing=false;toggle.textContent=paused?'Play film':'Pause film';toggle.setAttribute('aria-label',paused?'Resume automatic film movement':'Pause automatic film movement');launch()});
-roll.addEventListener('scroll',read,{passive:true});roll.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});roll.addEventListener('pointerleave',()=>{hover=false;hold()});roll.addEventListener('pointerdown',()=>{touching=true;hold()},{passive:true});window.addEventListener('pointerup',()=>{if(touching){touching=false;hold()}},{passive:true});window.addEventListener('pointercancel',()=>{touching=false;hold()},{passive:true});roll.addEventListener('wheel',hold,{passive:true});roll.addEventListener('focusin',()=>{focused=true;hold()});roll.addEventListener('focusout',()=>{focused=false;hold()});
-let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(rebuild,180)});motion.addEventListener('change',()=>{paused=motion.matches;stop();rebuild()});document.addEventListener('visibilitychange',()=>{document.hidden?stop():launch()});
-if('IntersectionObserver'in window){const visibility=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;active?launch():stop()},{threshold:0});visibility.observe(roll)}else active=true;
+roll.addEventListener('scroll',read,{passive:true});roll.addEventListener('pointerdown',hold,{passive:true});roll.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')hold()},{passive:true});roll.addEventListener('pointerup',hold,{passive:true});roll.addEventListener('pointercancel',hold,{passive:true});roll.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))hold()},{passive:true});roll.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))hold()});
+let resizeTimer,rollWidth=roll.clientWidth;window.addEventListener('resize',()=>{if(roll.clientWidth===rollWidth)return;rollWidth=roll.clientWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(rebuild,180)});motion.addEventListener('change',()=>{paused=motion.matches;stop();rebuild()});document.addEventListener('visibilitychange',()=>{document.hidden?stop():launch()});
+if('IntersectionObserver'in window){const visibility=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;active?launch():stop()},{threshold:0,rootMargin:'100px'});visibility.observe(roll)}else active=true;
 rebuild()
 }
 if(!reduced&&'IntersectionObserver'in window){
