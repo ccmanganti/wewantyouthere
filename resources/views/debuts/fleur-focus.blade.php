@@ -20,11 +20,29 @@
 .ff-reveal{opacity:1;transform:none}.ff-motion .ff-reveal:not(.in-view){opacity:.2;transform:translateY(30px)}.ff-motion .ff-reveal{transition:opacity .85s ease,transform .85s cubic-bezier(.22,.7,.2,1)}
 @media(max-width:680px){.ff-wrap{width:calc(100% - 34px)}.ff-nav{min-height:54px;gap:10px}.ff-brand{font-size:18px}.ff-links{gap:13px}.ff-links a{font-size:10px}.ff-hero{min-height:0;padding:48px 0 60px}.ff-hero-inner,.ff-letter-grid,.ff-details-grid,.ff-finale{grid-template-columns:1fr}.ff-hero-copy{text-align:center}.ff-hero h1{font-size:clamp(54px,14vw,85px)}.ff-hero-print{width:75%;max-width:290px;margin:12px auto 0}.ff-hero-bg{object-position:45% center}.ff-hero:after{background:linear-gradient(#38131dcc,#65233888)}.ff-letter-grid{gap:45px}.ff-letter-photo{width:75%;max-width:350px;justify-self:center}.ff-letter-copy{text-align:center}.ff-section-head{margin-bottom:28px}.ff-film{padding:55px 0}.ff-detail-card{border-radius:95px 95px 15px 15px;padding:42px 17px 26px}.ff-attire-grid,.ff-traditions{grid-template-columns:1fr;gap:18px}.ff-contact{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ff-contact a{padding:6px 6px 20px}.ff-contact a.ff-wide{grid-column:span 2}.ff-contact small{font-size:9px;left:7px}.ff-finale img{min-height:0;max-height:520px;object-fit:contain;background:#4e1b2b}.ff-finale-copy{text-align:center;padding:48px 25px}.ff-flower{width:100px;height:100px}.ff-flower.one{top:-35px;right:-30px}.ff-flower.two{bottom:-35px;left:-30px}.ff-camera .ff-flower{width:75px;height:75px}.ff-intro h1{margin-bottom:17px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.ff-motion .ff-reveal:not(.in-view){opacity:1;transform:none}}
+
+/* Fleur & Focus: continuous film transport and atmospheric, section-scoped garden motion. */
+.ff-roll.ff-loop{scroll-snap-type:none;scroll-behavior:auto;overflow-anchor:none;scrollbar-width:none}.ff-roll.ff-loop::-webkit-scrollbar{display:none}
+.ff-film-controls #ff-toggle{width:auto;min-width:112px;border-radius:100px;font-size:12px;padding:0 15px}.ff-film-controls #ff-toggle:hover{background:#71394c}.ff-film-controls #ff-frame-count{min-width:60px;text-align:center}
+.ff-section,.ff-film,.ff-finale{isolation:isolate}.ff-film,.ff-finale{position:relative;overflow:hidden}
+.ff-ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;contain:strict}
+.ff-ambient:before,.ff-ambient:after{content:"";position:absolute;width:clamp(240px,50vw,700px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e6a0b333,transparent 69%);filter:blur(15px);animation:ff-bokeh-drift 22s ease-in-out infinite alternate;animation-play-state:paused}
+.ff-ambient:before{top:-20%;left:-14%}.ff-ambient:after{bottom:-25%;right:-10%;background:radial-gradient(circle,#ac496d24,transparent 70%);animation-delay:-12s;animation-direction:alternate-reverse}
+.ff-ambient i{position:absolute;left:var(--x);top:var(--y);width:var(--size);aspect-ratio:1.45;border-radius:85% 8% 85% 12%;background:linear-gradient(150deg,#f7c6ce,#d288a1 65%,#b35e7c);box-shadow:inset 0 1px 1px #fff8;opacity:.23;animation:ff-petal-drift var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay);animation-play-state:paused}
+.ff-ambient-active .ff-ambient:before,.ff-ambient-active .ff-ambient:after,.ff-ambient-active .ff-ambient i{animation-play-state:running}
+.ff-film .ff-ambient i,.ff-finale .ff-ambient i{opacity:.34}.ff-details .ff-ambient i{opacity:.36}
+.ff-hero-bg{animation:ff-floral-breathe 25s ease-in-out infinite alternate;transform-origin:55% 45%;animation-play-state:paused}.ff-ambient-active .ff-hero-bg{animation-play-state:running}
+.ff-hero-print .ff-flower,.ff-form-box .ff-flower{animation:ff-bloom-sway 8s ease-in-out infinite alternate;animation-play-state:paused}.ff-ambient-active .ff-flower{animation-play-state:running}
+@keyframes ff-petal-drift{0%{transform:translate3d(-18px,-22px,0) rotate(-25deg)}50%{transform:translate3d(25px,12px,0) rotate(65deg)}100%{transform:translate3d(-10px,55px,0) rotate(140deg)}}
+@keyframes ff-bokeh-drift{from{transform:translate3d(-8%,-6%,0) scale(.9)}to{transform:translate3d(22%,12%,0) scale(1.2)}}
+@keyframes ff-floral-breathe{from{transform:scale(1)}to{transform:scale(1.07) translate3d(-.8%,.6%,0)}}
+@keyframes ff-bloom-sway{from{rotate:-4deg;translate:0 -3px}to{rotate:5deg;translate:0 5px}}
+@media(prefers-reduced-motion:reduce){.ff-ambient{display:none}.ff-hero-bg,.ff-flower{animation:none!important}}
 </style>
 </head>
 <body>
 @if(!$website)<div class="ff-preview">Fleur &amp; Focus · Illustrative design preview</div>@endif
-<main id="mb-main" data-fleur-edition="camera-bloom-v1">
+<main id="mb-main" data-fleur-edition="camera-bloom-v1" data-fleur-motion="continuous-film-v2">
 <nav class="ff-top"><div class="ff-wrap ff-nav"><a href="#top" class="ff-brand">{{ $initials ?: 'XVIII' }} · 18</a><div class="ff-links"><a href="#details">Details</a>@if($countPhotos && $section('gallery'))<a href="#portraits">Photos</a>@endif<a href="#venue">Venue</a><a href="#rsvp">RSVP</a></div></div><div class="ff-progress"></div></nav>
 <header id="top" class="ff-hero mb-hero">
 @if($countPhotos)<img class="ff-hero-bg" src="{{ $albumPhotoList[$wideIndex] }}" alt="" fetchpriority="high" aria-hidden="true">@endif
@@ -36,7 +54,7 @@
 <div class="ff-letter-copy ff-reveal"><h2>Blooming into <em>eighteen.</em></h2><p>{{ $answers['host_message'] ?? 'You are cordially invited to celebrate my eighteenth birthday.' }}</p>@if($family)<div class="ff-family"><span class="ff-meta">Together with my family</span>@foreach($family as $person)<strong>{{ $person }}</strong>@endforeach</div>@endif<p class="ff-signature">{{ $first ?: $name }}</p></div>
 </div></section>
 @if($countPhotos && $section('album'))
-<section class="ff-film" aria-label="Film strip album"><div class="ff-wrap"><div class="ff-section-head ff-reveal"><h2>Life in <em>frames.</em></h2><p>Swipe or use the arrows to explore the photographs.</p></div></div><div class="ff-roll" id="ff-roll" tabindex="0" aria-label="Scrollable portrait album">@foreach($albumPhotoList as $index=>$photo)<figure class="ff-frame"><img src="{{ $photo }}" alt="Portrait {{ $index+1 }}" loading="lazy" decoding="async"><figcaption><span>{{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span><span>XVIII</span></figcaption></figure>@endforeach</div><div class="ff-film-controls"><button type="button" id="ff-prev" aria-label="Previous frame">‹</button><span id="ff-frame-count" aria-live="polite">01 / {{ str_pad($countPhotos,2,'0',STR_PAD_LEFT) }}</span><button type="button" id="ff-next" aria-label="Next frame">›</button></div></section>
+<section class="ff-film" aria-label="Film strip album"><div class="ff-wrap"><div class="ff-section-head ff-reveal"><h2>Life in <em>frames.</em></h2><p>The film rolls continuously. Pause, swipe or use the arrows to explore.</p></div></div><div class="ff-roll" id="ff-roll" tabindex="0" aria-label="Scrollable portrait album">@foreach($albumPhotoList as $index=>$photo)<figure class="ff-frame"><img src="{{ $photo }}" alt="Portrait {{ $index+1 }}" loading="lazy" decoding="async"><figcaption><span>{{ str_pad($index+1,2,'0',STR_PAD_LEFT) }}</span><span>XVIII</span></figcaption></figure>@endforeach</div><div class="ff-film-controls"><button type="button" id="ff-prev" aria-label="Previous frame">‹</button><button type="button" id="ff-toggle" aria-label="Pause automatic film movement" hidden>Pause film</button><span id="ff-frame-count">01 / {{ str_pad($countPhotos,2,'0',STR_PAD_LEFT) }}</span><button type="button" id="ff-next" aria-label="Next frame">›</button></div></section>
 @endif
 <section class="ff-section ff-details" id="details"><div class="ff-wrap"><div class="ff-section-head ff-reveal"><h2>Save the <em>date.</em></h2></div><div class="ff-details-grid">
 <article class="ff-detail-card ff-reveal">@if($date)<div class="ff-meta">{{ $date->format('F · Y') }}</div><div class="ff-date-large">{{ $date->format('d') }}</div><h3>{{ $date->format('l') }}</h3>@endif
@@ -64,7 +82,54 @@
 <dialog id="mb-lightbox" class="mb-lightbox" aria-label="Portrait viewer"><button class="mb-lb-close" type="button" aria-label="Close portrait">×</button><button class="mb-lb-prev" type="button" aria-label="Previous portrait">‹</button><img alt="Enlarged portrait"><button class="mb-lb-next" type="button" aria-label="Next portrait">›</button><span class="mb-lb-count" aria-live="polite"></span></dialog>
 @include('debuts.partials.maison-bleu-script')
 <script>
-(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const roll=document.getElementById('ff-roll');if(roll){const frames=[...roll.children],prev=document.getElementById('ff-prev'),next=document.getElementById('ff-next'),count=document.getElementById('ff-frame-count');let current=0;const sync=()=>{const origin=frames[0].offsetLeft;current=frames.reduce((nearest,frame,i)=>Math.abs(frame.offsetLeft-origin-roll.scrollLeft)<Math.abs(frames[nearest].offsetLeft-origin-roll.scrollLeft)?i:nearest,0);prev.disabled=roll.scrollLeft<3;next.disabled=roll.scrollLeft+roll.clientWidth>=roll.scrollWidth-3;count.textContent=String(current+1).padStart(2,'0')+' / '+String(frames.length).padStart(2,'0')};const go=delta=>{const target=frames[Math.max(0,Math.min(frames.length-1,current+delta))];roll.scrollTo({left:target.offsetLeft-frames[0].offsetLeft,behavior:reduced?'instant':'smooth'})};prev.addEventListener('click',()=>go(-1));next.addEventListener('click',()=>go(1));roll.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync);sync()}
+(()=>{
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced=motion.matches;
+const roll=document.getElementById('ff-roll');
+if(roll){
+const frames=[...roll.children],prev=document.getElementById('ff-prev'),next=document.getElementById('ff-next'),toggle=document.getElementById('ff-toggle'),count=document.getElementById('ff-frame-count');
+let current=0,cycle=0,origin=0,offsets=[],before=[],after=[],active=false,paused=reduced,hover=false,touching=false,focused=false,holdUntil=0,lastTime=0,raf=0,position=0,playing=false;
+const copy=frame=>{const clone=frame.cloneNode(true);clone.dataset.ffClone='1';clone.setAttribute('aria-hidden','true');clone.querySelectorAll('img').forEach(img=>{img.alt='';img.loading='lazy'});return clone};
+const setText=()=>{const value=String(current+1).padStart(2,'0')+' / '+String(frames.length).padStart(2,'0');if(count.textContent!==value)count.textContent=value};
+const mod=(x,n)=>((x%n)+n)%n;
+const read=()=>{const left=cycle?mod(roll.scrollLeft-origin,cycle):roll.scrollLeft;
+current=offsets.reduce((best,x,i)=>{const dist=y=>cycle?Math.min(Math.abs(y-left),cycle-Math.abs(y-left)):Math.abs(y-left);return dist(x)<dist(offsets[best])?i:best},0);
+prev.disabled=!cycle&&roll.scrollLeft<3;next.disabled=!cycle&&roll.scrollLeft+roll.clientWidth>=roll.scrollWidth-3;setText()};
+const rebuild=()=>{const selected=current;before.forEach(el=>el.remove());after.forEach(el=>el.remove());before=[];after=[];roll.classList.remove('ff-loop');cycle=0;
+offsets=frames.map(f=>f.offsetLeft-frames[0].offsetLeft);origin=0;
+if(!motion.matches&&frames.length>1&&roll.scrollWidth>roll.clientWidth+8){before=frames.map(copy);after=frames.map(copy);roll.prepend(...before);roll.append(...after);roll.classList.add('ff-loop');origin=frames[0].offsetLeft-before[0].offsetLeft;cycle=after[0].offsetLeft-frames[0].offsetLeft;offsets=frames.map(f=>f.offsetLeft-frames[0].offsetLeft)}
+roll.scrollLeft=origin+(offsets[selected]||0);position=roll.scrollLeft;playing=false;toggle.hidden=!cycle;toggle.textContent=paused?'Play film':'Pause film';toggle.setAttribute('aria-label',paused?'Resume automatic film movement':'Pause automatic film movement');read();launch()};
+const stop=()=>{if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;playing=false};
+function launch(){if(!raf&&active&&cycle&&!document.hidden&&!motion.matches)raf=requestAnimationFrame(tick)}
+function tick(time){raf=0;if(!active||!cycle||document.hidden||motion.matches){stop();return}
+const canPlay=!paused&&!hover&&!touching&&!focused&&time>=holdUntil;
+if(canPlay){if(!playing){position=roll.scrollLeft;lastTime=time;playing=true}
+position-=Math.min(50,time-lastTime)*.034;
+position=origin+mod(position-origin,cycle);
+roll.scrollLeft=position;
+}else{playing=false;position=roll.scrollLeft}
+lastTime=time;launch()}
+const hold=()=>{holdUntil=performance.now()+4500;playing=false};
+const go=delta=>{hold();const step=offsets.length>1?offsets[1]-offsets[0]:roll.clientWidth*.75;
+let left=roll.scrollLeft;
+if(cycle){left=origin+mod(left-origin,cycle);roll.scrollLeft=left}
+roll.scrollTo({left:left+delta*step,behavior:motion.matches?'instant':'smooth'})};
+prev.addEventListener('click',()=>go(-1));next.addEventListener('click',()=>go(1));toggle.addEventListener('click',()=>{paused=!paused;holdUntil=0;playing=false;toggle.textContent=paused?'Play film':'Pause film';toggle.setAttribute('aria-label',paused?'Resume automatic film movement':'Pause automatic film movement');launch()});
+roll.addEventListener('scroll',read,{passive:true});roll.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});roll.addEventListener('pointerleave',()=>{hover=false;hold()});roll.addEventListener('pointerdown',()=>{touching=true;hold()},{passive:true});window.addEventListener('pointerup',()=>{if(touching){touching=false;hold()}},{passive:true});window.addEventListener('pointercancel',()=>{touching=false;hold()},{passive:true});roll.addEventListener('wheel',hold,{passive:true});roll.addEventListener('focusin',()=>{focused=true;hold()});roll.addEventListener('focusout',()=>{focused=false;hold()});
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(rebuild,180)});motion.addEventListener('change',()=>{paused=motion.matches;stop();rebuild()});document.addEventListener('visibilitychange',()=>{document.hidden?stop():launch()});
+if('IntersectionObserver'in window){const visibility=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;active?launch():stop()},{threshold:0});visibility.observe(roll)}else active=true;
+rebuild()
+}
+if(!reduced&&'IntersectionObserver'in window){
+const ambientObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('ff-ambient-active',entry.isIntersecting)),{rootMargin:'70px'});
+document.querySelectorAll('.ff-hero,.ff-section,.ff-film,.ff-finale').forEach((section,index)=>{
+if(!section.classList.contains('ff-hero')){
+const layer=document.createElement('div');layer.className='ff-ambient';layer.setAttribute('aria-hidden','true');
+for(let i=0;i<10;i++){const petal=document.createElement('i');const left=i%2===0;petal.style.setProperty('--x',(left?((i*7+index*3)%17):83+(i*11+index*5)%17)+'%');petal.style.setProperty('--y',((i*23+index*9)%96)+'%');petal.style.setProperty('--size',(12+(i*13+index*5)%22)+'px');petal.style.setProperty('--duration',(9+(i*3+index)%11)+'s');petal.style.setProperty('--delay',-((i*7+index*2)%12)+'s');layer.append(petal)}
+section.prepend(layer)}
+ambientObserver.observe(section)
+})
+}
 const progress=document.querySelector('.ff-progress');let scheduled=false;const update=()=>{scheduled=false;const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?Math.min(100,Math.max(0,scrollY/max*100)):0)+'%'};window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(update)}},{passive:true});update();
 if(!reduced&&'IntersectionObserver'in window){document.body.classList.add('ff-motion');const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.ff-reveal').forEach(el=>observer.observe(el))}
 })();
