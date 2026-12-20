@@ -23,7 +23,9 @@
         return $value;
     };
 @endphp
-@if(\App\Support\CuratedWeddingDesign::isCurated($template))
+@if(($template->settings['theme'] ?? '') === 'tropical_resort')
+    @include('weddings.themes.tropical-resort')
+@elseif(\App\Support\CuratedWeddingDesign::isCurated($template))
     @include('weddings.themes.curated-editorial')
 @elseif(($template->settings['theme'] ?? '') === 'royal_burgundy')
     @include('weddings.themes.royal-burgundy')

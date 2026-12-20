@@ -44,6 +44,9 @@ final class CuratedWeddingDesign
     public static function photoSlots(?InvitationTemplate $template): array
     {
         $slots = config('wedding_photos', []);
+        if (($template?->settings['theme'] ?? '') === 'tropical_resort') {
+            return array_intersect_key($slots, array_fill_keys(['hero','portrait_one','portrait_two','gallery_one','gallery_two','gallery_three','closing_portrait'], true));
+        }
         $key = self::forTemplate($template);
         if ($key === null) {
             return $slots;

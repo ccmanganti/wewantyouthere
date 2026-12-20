@@ -47,10 +47,10 @@ class WeddingAudioTest extends TestCase
         return ['bride_name' => 'Mira', 'groom_name' => 'Theo', 'event_date' => '2027-12-12', 'event_title' => 'Our Wedding Celebration', 'venue_name' => 'The Wedding Garden'];
     }
 
-    public function test_all_six_designs_have_distinct_paired_library_tracks(): void
+    public function test_all_seven_designs_have_distinct_paired_library_tracks(): void
     {
         $defaults = config('wedding_audio.defaults');
-        $this->assertCount(6, $defaults);
+        $this->assertCount(7, $defaults);
         $unique = [];
         foreach (config('wedding_curated_themes') as $key => $data) {
             $pair = $defaults[$key];
@@ -62,13 +62,17 @@ class WeddingAudioTest extends TestCase
             $unique[] = $pair['main'];
         }
         $this->assertCount(10, $unique);
+        foreach ($defaults['tropical_resort'] as $role => $track) {
+            $this->assertSame($role, config('wedding_audio.tracks.'.$track.'.role'));
+            $this->assertNotContains($track, $unique);
+        }
     }
 
-    public function test_twelve_wedding_scores_have_harmony_and_appropriate_instruments(): void
+    public function test_fourteen_wedding_scores_have_harmony_and_appropriate_instruments(): void
     {
         $all = config('wedding_audio.tracks', []);
-        $this->assertCount(12, $all);
-        $this->assertCount(6, config('wedding_audio.defaults', []));
+        $this->assertCount(14, $all);
+        $this->assertCount(7, config('wedding_audio.defaults', []));
         $this->assertArrayNotHasKey('preview_sets', config('wedding_audio', []));
         foreach ($all as $id => $score) {
             $this->assertContains($score['meter'], [3,4], $id.' needs a real time signature');

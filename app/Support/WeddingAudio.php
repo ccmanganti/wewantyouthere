@@ -15,12 +15,12 @@ final class WeddingAudio
     public static function supported(InvitationTemplate $template): bool
     {
         return CuratedWeddingDesign::isCurated($template)
-            || ($template->settings['theme'] ?? '') === 'royal_burgundy';
+            || in_array(($template->settings['theme'] ?? ''), ['royal_burgundy', 'tropical_resort'], true);
     }
 
     public static function defaults(InvitationTemplate $template): array
     {
-        $key = CuratedWeddingDesign::forTemplate($template) ?? 'royal_burgundy';
+        $key = CuratedWeddingDesign::forTemplate($template) ?? (($template->settings['theme'] ?? '') === 'tropical_resort' ? 'tropical_resort' : 'royal_burgundy');
         $tracks = config('wedding_audio.defaults.'.$key, []);
         return [
             'intro' => ['source' => 'library', 'track' => $tracks['intro'] ?? ''],
