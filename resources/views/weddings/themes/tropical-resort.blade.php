@@ -7,7 +7,8 @@ $groom = $val('groom_name', 'Gabriel');
 $photo = fn($key) => $photos[$key] ?? null;
 $hasRsvp = ($premiumAccess ?? $hasPremium ?? false) && ($sections['guests'] ?? true);
 $deadline = $answers['rsvp_deadline'] ?? '';
-$closed = $deadline && \Carbon\CarbonImmutable::parse($deadline)->endOfDay()->isPast();
+$closed = false;
+if ($deadline) { try { $closed = \Carbon\CarbonImmutable::parse($deadline, 'Asia/Manila')->endOfDay()->isPast(); } catch (\Throwable $e) {} }
 @endphp
 <style>
 .tr-invite{--cream:#faf6ed;--sand:#dfc8a7;--olive:#657057;--ink:#423a2c;--gold:#b38b53;--soft:#f4ecdf;color:var(--ink);background:var(--cream);font:16px/1.7 Georgia,serif;overflow:hidden;isolation:isolate}
@@ -28,7 +29,7 @@ $closed = $deadline && \Carbon\CarbonImmutable::parse($deadline)->endOfDay()->is
 <div class="tr-invite wedding-invite" id="wedding-invite">
 @if(!$preview)
 <div class="tr-intro" id="tr-intro" role="dialog" aria-label="Open wedding invitation">
-  <div class="tr-intro-card"><div class="tr-rings" aria-hidden="true"><i></i><i></i></div><span class="tr-eyebrow">Together with our families</span><h2>{{ $bride }} <em>&amp;</em> {{ $groom }}</h2><p>{{ $val('event_date') }}</p><button class="tr-button" id="tr-open" type="button" data-audio-open>Open our invitation</button></div>
+  <div class="tr-intro-card"><div class="tr-rings" aria-hidden="true"><i></i><i></i></div><span class="tr-eyebrow">Together with our families</span><h2>{{ $bride }} <em>&amp;</em> {{ $groom }}</h2><p>{{ $val('event_date') }}</p><button class="tr-button" id="tr-open" type="button" data-editorial-reveal>Open our invitation</button></div>
 </div>
 @endif
 <section class="tr-hero" id="wedding-home" data-preview-section="couple">
