@@ -21,13 +21,27 @@ return [
         'painted-orchard' => ['intro' => 'woodland-gates', 'main' => 'orchard-bloom'],
         'pearl-editorial' => ['intro' => 'pearl-reveal', 'main' => 'afterglow-nocturne'],
         'destination-ticket' => ['intro' => 'boarding-call', 'main' => 'coastal-horizon'],
-        'tropical_resort' => ['intro' => 'pearl-reveal', 'main' => 'afterglow-nocturne'],
+        'tropical_resort' => ['intro' => 'champagne-veil', 'main' => 'island-forever'],
         'royal_burgundy' => ['intro' => 'royal-fanfare', 'main' => 'royal-ballroom'],
     ],
     // Original, fully scored wedding instrumentals. Each melody is organized
     // into measures, with a matching chord progression and 3/4 or 4/4 meter.
     // Existing track IDs stay stable for previously published invitations.
     'tracks' => [
+        'champagne-veil' => [
+            'title' => 'Champagne Veil', 'role' => 'intro',
+            'description' => 'A gentle bridal prelude with harp and warm strings',
+            'bpm' => 70, 'meter' => 4, 'voice' => 'harp', 'accompaniment' => 'strings',
+            'melody' => [69,72,76,79,76,72,71,null,67,71,74,77,76,74,72,null],
+            'chords' => [[57,60,64],[60,64,67],[55,59,62],[53,57,60]],
+        ],
+        'island-forever' => [
+            'title' => 'Island Forever', 'role' => 'main',
+            'description' => 'A romantic relaxed wedding ballad with piano and cello',
+            'bpm' => 76, 'meter' => 4, 'voice' => 'piano', 'accompaniment' => 'cello',
+            'melody' => [72,76,79,81,79,76,74,72,71,74,77,79,77,74,72,null,69,72,76,79,81,79,76,74,72,76,79,76,74,72,69,null],
+            'chords' => [[60,64,67],[57,60,64],[55,59,62],[53,57,60],[57,60,64],[53,57,60],[60,64,67],[55,59,62]],
+        ],
         'seal-whisper' => [
             'title' => 'Candlelit Vows', 'role' => 'intro',
             'description' => 'A gentle wedding prelude for piano and strings',
