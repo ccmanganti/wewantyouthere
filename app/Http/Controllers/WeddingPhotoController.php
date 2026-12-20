@@ -23,7 +23,7 @@ class WeddingPhotoController extends Controller
             ->where('status', 'published')
             ->where('settings->renderer', 'builtin_wedding')
             ->where(function ($query) {
-                $query->where('settings->theme', 'royal_burgundy')
+                $query->whereIn('settings->theme', ['royal_burgundy','tropical_resort'])
                     ->orWhereIn('slug', array_values(array_column(config('wedding_curated_themes', []), 'slug')));
             })
             ->firstOrFail();
