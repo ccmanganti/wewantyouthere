@@ -21,6 +21,7 @@ return [
         'painted-orchard' => ['intro' => 'woodland-gates', 'main' => 'orchard-bloom'],
         'pearl-editorial' => ['intro' => 'pearl-reveal', 'main' => 'afterglow-nocturne'],
         'destination-ticket' => ['intro' => 'boarding-call', 'main' => 'coastal-horizon'],
+        'tropical_resort' => ['intro' => 'pearl-reveal', 'main' => 'afterglow-nocturne'],
         'royal_burgundy' => ['intro' => 'royal-fanfare', 'main' => 'royal-ballroom'],
     ],
     // Original, fully scored wedding instrumentals. Each melody is organized
