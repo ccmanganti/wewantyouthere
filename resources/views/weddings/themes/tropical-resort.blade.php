@@ -116,22 +116,71 @@ body:has(.tr-intro:not(.open)) :is(.invite-share,.wwyt-audio-toolbar){visibility
 }
 @media(max-height:530px){.tr-intro-card .tr-crest{display:none}.tr-intro-card{padding:18px 6px;border-radius:6px}.tr-intro-card h2{margin:8px 0}.tr-intro-card p{margin-bottom:14px}}
 </style>
+<style>
+.tr-tulle{position:absolute;inset:-10% 41% -10% -9%;pointer-events:none;transform-origin:top left;animation:billow 6s ease-in-out infinite alternate;background:radial-gradient(circle,#fff9 1px,transparent 1.4px) 0 0/19px 19px,repeating-linear-gradient(103deg,#fff0 0%,#fff7 5%,#fff1 9%,#ae8c6322 12%,#ffffffe0 15%,#fff0 22%);border-right:3px double #fff;box-shadow:8px 0 26px #fff9;border-radius:0 0 87% 0;transition:translate 1.85s ease,opacity 1.65s;mask-image:linear-gradient(115deg,#000 15%,#0005 55%,transparent 80%)}
+.tr-tulle.mirror{scale:-1 1;transform-origin:center;inset:-10% -9% -10% 41%;animation-delay:-3s}
+@keyframes billow{to{transform:skewX(-5deg) scaleX(1.09);background-position:18px 24px,50px 0}}
+.tr-intro.open .tr-tulle{translate:-110% 0;opacity:0}.tr-intro.open .mirror{translate:110% 0}
+.tr-hero .tr-rings{scale:1.25;margin:28px auto;perspective:300px}
+.tr-hero .tr-rings i{background:linear-gradient(125deg,#8b531c,#ffde88 20%,#fffce0 31%,#ad6d1e 38%,#ffedaa 63%,#8e4914 78%,#ffdc86) border-box;border:6px solid transparent;mask:linear-gradient(white 0 0) padding-box,linear-gradient(white 0 0);mask-composite:exclude;animation:joinBands 8s ease-in-out infinite;--side:-1}
+.tr-hero .tr-rings i+i{--side:1}
+.tr-hero .tr-rings:after{content:'✦';color:white;text-shadow:0 0 6px #9f6313,0 0 10px gold;position:absolute;top:-7px;left:70%;animation:diamond 4s infinite}
+@keyframes joinBands{0%,100%{transform:translateX(calc(var(--side)*26px)) rotateY(62deg) rotateZ(30deg)}32%,75%{transform:translateX(0) rotateY(20deg) rotateZ(-30deg)}55%{transform:rotateY(5deg) rotateZ(10deg)}}
+@keyframes diamond{0%,55%,100%{transform:scale(0)}66%{transform:scale(1.35) rotate(90deg)}}
+.tr-invite .tr-reply{margin-left:19px}
+.tr-day{background:radial-gradient(ellipse,#fff9eb,#ead4b2);padding:70px 6vw;text-align:center}
+.tr-clock{display:flex;justify-content:center;gap:clamp(13px,4vw,52px);margin:26px auto 38px}
+.tr-clock span{display:grid;font:10px Arial;letter-spacing:.14em;text-transform:uppercase}
+.tr-clock b{font:italic 500 clamp(36px,7vw,78px) var(--book);font-variant-numeric:tabular-nums;color:#795323;border-bottom:1px solid #bd975e;margin-bottom:10px}
+.tr-day h2{font-style:italic;font-size:clamp(38px,5vw,70px);margin:15px 0}
+.tr-day a{font:600 12px Arial;letter-spacing:.08em;text-underline-offset:6px}
+.tr-note{background:#fff9edd9;outline:1px solid #b1925c;outline-offset:-9px;padding:32px;margin-top:24px;box-shadow:0 14px 38px #43281820;transform:rotate(-1deg)}
+.tr-note summary{cursor:pointer;list-style:none;text-align:center;font:36px var(--script)}
+.tr-note summary:before{content:'❦';display:block;margin:auto auto 15px;border-radius:50%;width:56px;line-height:56px;font-family:Georgia;background:radial-gradient(circle,#b69156,#926326 58%,#efd99c 61%,#a97835 68%,#d2a45c);color:#fff0be;box-shadow:2px 4px 10px #33250e44;transition:transform .7s}
+.tr-note[open] summary:before{transform:rotate(30deg) scale(.85)}
+.tr-note[open] p{animation:unfold .8s both;transform-origin:top}
+@keyframes unfold{from{opacity:0;transform:perspective(700px) rotateX(-70deg)}}
+.tr-close form{padding:26px;background:#fffbf1ed;border:1px solid #b89d67;box-shadow:0 12px 35px #583b191f}
+.tr-close label{display:grid;gap:7px;font-size:14px}.tr-close [role=status],.tr-close [role=alert]{padding:18px;background:#fffaed;color:#344530}
+.tr-close form .tr-button{margin:10px auto}
+.tr-invite .tr-close h2{margin-bottom:12px}
+@media(max-width:540px){.tr-invite .tr-reply{display:flex;width:max-content;margin:22px auto 0}.tr-close{padding-inline:6vw}.tr-close form{padding:20px}.tr-clock span{font-size:9px}.tr-close .tr-photo{margin:0 6vw}}
+@media(prefers-reduced-motion:reduce){.tr-invite *{animation:none!important}}
+</style>
 <div class="tr-invite wedding-invite" id="wedding-invite">
-@if(!$preview)
+@if(!$preview && !session('rsvp_success') && !$errors->any())
 <div class="tr-intro" id="tr-intro" role="dialog" aria-label="Open wedding invitation">
-  <div class="tr-intro-card"><div class="tr-crest" aria-hidden="true"><span>{{ mb_substr($bride,0,1) }}</span><em>{{ mb_substr($groom,0,1) }}</em></div><span class="tr-eyebrow">Together with our families</span><h2>{{ $bride }} <em>&amp;</em> {{ $groom }}</h2><p>{{ $val('event_date') }}</p><button class="tr-button" id="tr-open" type="button" data-editorial-reveal>Open our invitation</button></div>
+  <div class="tr-tulle" aria-hidden="true"></div><div class="tr-tulle mirror" aria-hidden="true"></div><div class="tr-intro-card"><div class="tr-crest" aria-hidden="true"><span>{{ mb_substr($bride,0,1) }}</span><em>{{ mb_substr($groom,0,1) }}</em></div><span class="tr-eyebrow">Together with our families</span><h2>{{ $bride }} <em>&amp;</em> {{ $groom }}</h2><p>{{ $val('event_date') }}</p><button class="tr-button" id="tr-open" type="button" data-editorial-reveal>Open our invitation</button></div>
 </div>
 @endif
 <section class="tr-hero" id="wedding-home" data-preview-section="couple">
  <div class="tr-petals" aria-hidden="true">@for($i=0;$i<13;$i++)<i style="--i:{{ $i }}"></i>@endfor</div>
  <div class="tr-botanical" aria-hidden="true">@for($i=1;$i<=8;$i++)<i style="--i:{{ $i }}"></i>@endfor</div><div class="tr-botanical right" aria-hidden="true">@for($i=1;$i<=8;$i++)<i style="--i:{{ $i }}"></i>@endfor</div>
- <div class="tr-hero-copy"><span class="tr-eyebrow">You are invited to the wedding of</span><h1><span data-field="bride_name">{{ $bride }}</span><em>and</em><span data-field="groom_name">{{ $groom }}</span></h1><div class="tr-rings" aria-hidden="true"><i></i><i></i></div><p class="tr-date" data-field="event_date">{{ $val('event_date','December 23, 2027') }}</p><a class="tr-button" href="#wedding-ceremony">Wedding details</a></div>
+ <div class="tr-hero-copy"><span class="tr-eyebrow">You are invited to the wedding of</span><h1><span data-field="bride_name">{{ $bride }}</span><em>and</em><span data-field="groom_name">{{ $groom }}</span></h1><div class="tr-rings" aria-hidden="true"><i></i><i></i></div><p class="tr-date" data-field="event_date">{{ $val('event_date','December 23, 2027') }}</p><a class="tr-button" href="#wedding-ceremony">Wedding details</a>@if($hasRsvp && !$closed)<a href="#wedding-guests" class="tr-button tr-reply">RSVP</a>@endif</div>
  @if($photo('hero'))<div class="tr-hero-frame"><img src="{{ $photo('hero') }}" alt="Wedding couple portrait" fetchpriority="high"></div>@endif
 </section>
 <section class="tr-section tr-story" data-preview-section="couple" id="wedding-story">
  <div class="tr-photo-stack tr-reveal">@if($photo('portrait_one'))<div class="tr-photo"><img src="{{ $photo('portrait_one') }}" alt="The couple together" loading="lazy"></div>@endif @if($photo('portrait_two'))<div class="tr-photo"><img src="{{ $photo('portrait_two') }}" alt="The couple with flowers" loading="lazy"></div>@endif</div>
- <div class="tr-story-copy tr-reveal"><span class="tr-eyebrow">Our new chapter</span><h2>Forever<br>begins here.</h2><p><em data-field="bride_full_name">{{ $val('bride_full_name',$bride) }}</em> &amp; <em data-field="groom_full_name">{{ $val('groom_full_name',$groom) }}</em></p><p data-field="couple_story">{{ $val('couple_story','We would love to celebrate our wedding with you.') }}</p></div>
+ <div class="tr-story-copy tr-reveal"><span class="tr-eyebrow">Our new chapter</span><h2>Forever<br>begins here.</h2><p><em data-field="bride_full_name">{{ $val('bride_full_name',$bride) }}</em> &amp; <em data-field="groom_full_name">{{ $val('groom_full_name',$groom) }}</em></p><details class="tr-note" open><summary>A letter from us</summary><p data-field="couple_story">{{ $val('couple_story','We would love to celebrate our wedding with you.') }}</p></details></div>
 </section>
+@php
+$when = null;
+try {
+ if ($val('event_date') && $val('event_time')) {
+   $when = \Carbon\CarbonImmutable::parse($answers['event_date'].' '.$answers['event_time'], 'Asia/Manila');
+ }
+} catch (\Throwable $e) {}
+@endphp
+@if($when)
+<section class="tr-day" data-ceremony="{{ $when->toIso8601String() }}">
+ <div class="tr-reveal">
+ <span class="tr-eyebrow">{{ $when->format('l · F j, Y') }}</span>
+ <h2>The countdown to “I do”</h2>
+ <div class="tr-clock" role="timer">@foreach(['Days','Hours','Minutes','Seconds'] as $unit)<span><b>00</b>{{ $unit }}</span>@endforeach</div>
+ <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text={{ rawurlencode($bride.' and '.$groom.' — Wedding ceremony') }}&amp;dates={{ $when->utc()->format('Ymd\THis\Z') }}/{{ $when->addHour()->utc()->format('Ymd\THis\Z') }}&amp;location={{ rawurlencode($val('ceremony_venue')) }}" target="_blank" rel="noopener">Save the ceremony to Google Calendar</a>
+ </div>
+</section>
+@endif
 <section class="tr-section tr-milestones" id="wedding-ceremony" data-preview-section="ceremony">
  <div class="tr-candles" aria-hidden="true"><i></i><i></i><i></i></div><div class="tr-reveal"><span class="tr-eyebrow" data-field="event_date">{{ $val('event_date') }}</span><h2>Our wedding day</h2><div class="tr-schedule"><article class="tr-event"><span class="tr-eyebrow">The ceremony</span><p class="tr-time" data-field="event_time">{{ $val('event_time','09:00') }}</p><h3 data-field="ceremony_venue">{{ $val('ceremony_venue','Wedding venue') ?: $val('venue_name') }}</h3>@if($val('ceremony_address'))<p>{{ $val('ceremony_address') }}</p>@endif @if($val('ceremony_map_url'))<a href="{{ $val('ceremony_map_url') }}" target="_blank" rel="noopener">Directions</a>@endif</article>
  @if($sections['reception'] ?? true)<article class="tr-event" id="wedding-reception" data-preview-section="reception"><span class="tr-eyebrow">Reception · Approximately</span><p class="tr-time" data-field="reception_time">{{ $val('reception_time','14:00') }}</p><h3 data-field="reception_venue">{{ $val('reception_venue','Reception venue') }}</h3>@if($val('reception_address'))<p>{{ $val('reception_address') }}</p>@endif @if($val('reception_map_url'))<a href="{{ $val('reception_map_url') }}" target="_blank" rel="noopener">Directions</a>@endif</article>@endif</div></div>
@@ -145,7 +194,7 @@ body:has(.tr-intro:not(.open)) :is(.invite-share,.wwyt-audio-toolbar){visibility
 @if($val('gift_message'))<section class="tr-section tr-gift"><div class="tr-flower" aria-hidden="true">@for($i=0;$i<8;$i++)<i style="--i:{{ $i }}"></i>@endfor</div><div class="tr-reveal"><h2>With gratitude</h2><p data-field="gift_message">{{ $val('gift_message') }}</p></div></section>@endif
 <section class="tr-section tr-close" id="wedding-guests" data-preview-section="guests">
  @if($photo('closing_portrait'))<div class="tr-photo tr-reveal"><img src="{{ $photo('closing_portrait') }}" alt="The wedding couple embracing" loading="lazy"></div>@endif
- <div class="tr-reveal"><span class="tr-eyebrow">With all our love</span><h2>See you there.</h2>
+ <div class="tr-reveal"><span class="tr-eyebrow">With all our love</span><h2>{{ $hasRsvp && !$closed ? 'Kindly RSVP' : 'See you there.' }}</h2>
  @if($hasRsvp)
  @if($deadline)<p>RSVP by {{ $val('rsvp_deadline') }}</p>@endif
  @if($closed)<p>The RSVP deadline has passed. Please contact the couple directly for any changes.</p>
@@ -153,10 +202,14 @@ body:has(.tr-intro:not(.open)) :is(.invite-share,.wwyt-audio-toolbar){visibility
  @if(session('rsvp_success'))<p role="status">{{ session('rsvp_success') }}</p>@endif
  @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
  <form method="POST" action="{{ route('wedding.rsvp.store', $website->slug) }}">@csrf
- <label>Your full name<input name="guest_name" autocomplete="name" required maxlength="120"></label>
+ <label>Your full name<input name="guest_name" value="{{ old('guest_name') }}" minlength="2" autocomplete="name" required maxlength="120"></label>
  <label>Will you attend?<select name="attendance" required><option value="attending">Joyfully accepts</option><option value="declined">Regretfully declines</option></select></label>
+ @if(($answers['guest_limit'] ?? 1) > 1)
  <label>Number attending, including you<select name="party_size">@for($n=1;$n<=max(1,min(12,(int)($answers['guest_limit'] ?? 1)));$n++)<option value="{{ $n }}">{{ $n }}</option>@endfor</select></label>
- <label>Message for the couple<textarea name="message" maxlength="500" rows="3"></textarea></label><input type="text" name="website" value="" hidden tabindex="-1" autocomplete="off"><button class="tr-button" type="submit">Send RSVP</button></form>
+ @else
+ <input type="hidden" name="party_size" value="1"><small>Please reply separately for each invited guest.</small>
+ @endif
+ <label>Message for the couple<textarea name="message" maxlength="500" rows="3">{{ old('message') }}</textarea></label><input type="text" name="website" value="" hidden tabindex="-1" autocomplete="off"><button class="tr-button" type="submit">Send RSVP</button></form>
  @endif
  @endif
  </div>
@@ -164,7 +217,29 @@ body:has(.tr-intro:not(.open)) :is(.invite-share,.wwyt-audio-toolbar){visibility
 <dialog aria-label="Wedding photographs"><img alt="Wedding portrait"><div><button type="button" aria-label="Previous photograph">‹</button><span aria-live="polite"></span><button type="button" aria-label="Next photograph">›</button><button type="button">Close</button></div></dialog>
 </div>
 <script>
-(function(){const root=document.querySelector('.tr-invite');if(!root)return;const album=root.querySelector('dialog');
+(function(){const root=document.querySelector('.tr-invite');if(!root)return;const day=root.querySelector('.tr-day');
+if(day){
+ const target=Date.parse(day.dataset.ceremony);
+ function tick(){
+ const left=Math.floor((target-Date.now())/1000);
+ if(left<=0){day.querySelector('h2').textContent='Our wedding day';day.querySelector('.tr-clock').style.display='none';return}
+ const values=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60];
+ day.querySelectorAll('b').forEach((el,i)=>el.textContent=String(values[i]).padStart(2,'0'));
+ setTimeout(tick,1000);
+ }
+ tick();
+}
+const reply=root.querySelector('.tr-close form');
+if(reply){
+ const attendance=reply.elements.attendance;
+ attendance.value=@json(old('attendance','attending'));
+ const update=()=>{const party=reply.elements.party_size;party.disabled=attendance.value==='declined';if(party.closest('label'))party.closest('label').style.display=party.disabled?'none':''};
+ attendance.onchange=update;update();
+ reply.onsubmit=()=>{reply.querySelector('button').disabled=true};
+}
+const feedback=root.querySelector('.tr-close [role=status],.tr-close [role=alert]');
+if(feedback)requestAnimationFrame(()=>feedback.scrollIntoView({block:'center'}));
+const album=root.querySelector('dialog');
 const photos=[...root.querySelectorAll('section img')];
 let position=0;
 function showPhoto(index){
