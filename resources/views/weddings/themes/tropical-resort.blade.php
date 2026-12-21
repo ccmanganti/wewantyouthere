@@ -26,10 +26,100 @@ if ($deadline) { try { $closed = \Carbon\CarbonImmutable::parse($deadline, 'Asia
 @media(max-width:700px){.tr-hero{grid-template-columns:1fr;min-height:auto;padding:65px 8vw 42px;gap:34px}.tr-hero h1{font-size:clamp(4rem,18vw,7rem)}.tr-hero-frame{max-width:430px;width:100%;margin:auto}.tr-story,.tr-close{grid-template-columns:1fr;gap:50px}.tr-story-copy{text-align:center}.tr-photo-stack{margin:0 12% 0 0}.tr-schedule,.tr-family{grid-template-columns:1fr}.tr-gallery{gap:7px}.tr-gallery figure{border-width:3px}.tr-botanical{width:80px;height:210px;opacity:.45}.tr-botanical i{width:44px;height:14px;bottom:calc(var(--i)*22px)}.tr-swatches i{width:49px;height:49px}}
 @media(prefers-reduced-motion:reduce){.tr-invite *, .tr-invite *:before,.tr-invite *:after{animation:none!important;transition:none!important}.tr-reveal.waiting{opacity:1;transform:none}.tr-intro.open{display:none}}@media print{.tr-intro,.tr-petals,.tr-button{display:none!important}.tr-reveal.waiting{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap">
+<style>
+.tr-invite{--bloom:url('/wwyt-assets/island-bloom.webp');--script:'Great Vibes','Apple Chancery',cursive;--book:'Cormorant Garamond',Georgia,serif;font:500 clamp(19px,1.55vw,24px)/1.55 var(--book);background:#fcf5e8}
+.tr-invite :is(h1,h2,h3){font-family:var(--book);letter-spacing:-.035em;text-wrap:balance}
+.tr-invite .tr-eyebrow{font-size:11px;letter-spacing:.24em}
+.tr-intro{background:#f8e7cf;isolation:isolate;overflow:auto;padding:18px;transition:background 1.35s,visibility 1.6s}
+.tr-intro.open{background:transparent;transition-delay:0s;opacity:1}
+.tr-intro:before,.tr-intro:after{animation:none;background:linear-gradient(100deg,#fff4,transparent 40%,#fff2),var(--bloom) left top/200% 100% no-repeat;box-shadow:none;pointer-events:none}
+.tr-intro:after{background-position:right bottom}
+.tr-intro-card{background:none;border:0;box-shadow:none;width:min(60vw,690px);padding:0;animation:tr-arrive 1.1s both}
+.tr-intro.open .tr-intro-card{animation:none}
+.tr-intro-card .tr-rings,.tr-botanical,.tr-flower{display:none}
+.tr-intro-card h2,.tr-hero h1,.tr-close h2{font:400 clamp(70px,8.5vw,145px)/1.1 var(--script);letter-spacing:0}
+.tr-intro-card h2{margin:20px 0 10px;white-space:nowrap}
+.tr-intro-card h2 em{font:italic 500 .62em var(--book);color:#956427}
+.tr-intro-card p,.tr-date{font:600 clamp(15px,1.6vw,22px) var(--book);letter-spacing:.13em;text-transform:uppercase}
+.tr-intro-card p:before,.tr-intro-card p:after{content:"";display:inline-block;vertical-align:middle;width:8%;border-top:1px solid #a78042;margin:0 12px}
+.tr-invite .tr-button{background:linear-gradient(108deg,#364432,#576348,#354032);border:1px solid #fadc9d;outline:1px solid #8c6b35;outline-offset:3px;padding:16px 29px;letter-spacing:.19em;font-size:10px;box-shadow:0 9px 22px #57390f36;transition:transform .35s}
+.tr-button:hover{transform:translateY(-3px)}
+.tr-crest{display:grid;place-items:center;margin:0 auto 20px;width:76px;height:88px;border:1px solid #947134;border-radius:50%;outline:1px solid #b99859;outline-offset:4px;color:#76511e;font:37px var(--script);position:relative;background:#fff4df55;box-shadow:0 0 35px #fff4dd}
+.tr-crest:after,.tr-crest:before{position:absolute;content:'✦';font:18px Georgia;top:-13px;color:#93651f;animation:glint 2.2s infinite alternate}
+.tr-crest:after{top:auto;bottom:-13px}
+.tr-crest span{transform:translate(-9px,-6px)}.tr-crest em{position:absolute;transform:translate(9px,9px);font-style:normal}
+@keyframes glint{to{filter:brightness(1.7);scale:1.18}}
+.tr-hero,.tr-section{isolation:isolate;overflow:hidden}
+.tr-hero{max-width:none;padding:9vw 12vw;background:linear-gradient(125deg,#fffaf0,#f4e3c8);gap:7vw}
+.tr-hero:before,.tr-hero:after,#wedding-entourage:before,#wedding-entourage:after,.tr-gift:before,.tr-gift:after,.tr-close:after,.tr-story:after{content:'';position:absolute;pointer-events:none;width:min(50vw,820px);aspect-ratio:1.45;background:var(--bloom) left top/100% auto no-repeat;mask-image:linear-gradient(to bottom,#000 52%,transparent),linear-gradient(to right,#000 56%,transparent);mask-composite:intersect;left:0;top:0;mix-blend-mode:multiply;animation:orchids 10s ease-in-out infinite alternate;transform-origin:top left;z-index:-1}
+.tr-hero:after,#wedding-entourage:after,.tr-gift:after,.tr-close:after,.tr-story:after{left:auto;top:auto;bottom:0;right:0;background-position:right bottom;mask-image:linear-gradient(to top,#000 55%,transparent),linear-gradient(to left,#000 60%,transparent);transform-origin:bottom right}
+@keyframes orchids{to{transform:scale(1.05) rotate(1.5deg)}}
+.tr-hero:before{width:36vw}.tr-hero:after{z-index:1;width:32vw}
+.tr-hero-frame,.tr-photo{outline:1px solid #b8904e;outline-offset:7px;box-shadow:0 0 0 12px #fffbef,0 0 0 13px #c5a265,0 26px 68px #573a1e42}
+.tr-hero h1{margin:35px auto 12px}.tr-hero h1 em{font:italic 500 .35em/1 var(--book);margin:0 0 8px}
+.tr-hero-copy{padding-top:4vw;text-shadow:0 0 18px #fff8ec}
+.tr-story,.tr-close{background:linear-gradient(125deg,#dfc5a0,#fff5e1 55%,#e8d1ab);padding:10vw 13vw;gap:10vw}
+.tr-story:after,.tr-close:after{width:28vw}
+.tr-story-copy p:first-of-type{color:#75502a;font-size:1.17em}
+.tr-story-copy h2,.tr-gift h2,#wedding-gallery h2{font-style:italic}
+.tr-story-copy:after,.tr-gift .tr-reveal:after{content:"❧";display:block;color:#926327;font-size:45px}
+.tr-milestones,.tr-footer{background:radial-gradient(ellipse at top,#596044,#233226 78%)!important}
+.tr-milestones:before,.tr-attire:before,#wedding-gallery:before{content:"";position:absolute;inset:20px;outline:1px solid #ba995d;outline-offset:5px;border:1px solid #bba36b88;pointer-events:none}
+.tr-event{background:linear-gradient(135deg,#fff1,#0001);border:1px solid #d3b579;outline:1px solid #b59b6477;outline-offset:6px;padding:55px 22px 35px}
+.tr-event:before{content:'✧';font:34px Georgia;color:#ebcb8e;display:block;margin-bottom:15px}
+.tr-event .tr-time{font:italic 500 clamp(42px,5vw,70px) var(--book)}
+.tr-schedule{gap:42px}.tr-event h3{font-size:clamp(26px,2.6vw,41px)}
+.tr-candles{filter:drop-shadow(0 -16px 20px #fec46577)}
+#wedding-entourage,.tr-gift{background:#fff6e6;padding:10vw 15vw}
+#wedding-entourage:before,#wedding-entourage:after{width:32vw}
+.tr-family{gap:0}.tr-family>div{border:0;padding:28px 12px}.tr-family>div:nth-child(odd){border-right:1px solid #bd9865}.tr-family>div:nth-child(n+3){border-top:1px solid #bd9865}
+.tr-family h3{font:600 11px/1.5 Arial;letter-spacing:.17em;text-transform:uppercase;color:#805724}
+.tr-family p{font-size:clamp(22px,2vw,32px);line-height:1.35}
+.tr-attire{background:linear-gradient(115deg,#bea381,#f9ebd3 35%,#e5d0b0 70%,#c4a17d)}
+.tr-swatches{gap:0;margin:42px 0}.tr-swatches i{width:clamp(47px,7vw,98px);height:clamp(82px,11vw,146px);border-radius:50px 50px 5px 5px;box-shadow:0 7px 15px #53381f33;transform:rotate(-12deg);position:relative}
+.tr-swatches i:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent,#fff5 35%,#0001 55%,#fff3 76%,transparent)}
+.tr-swatches i:nth-child(2){transform:rotate(-6deg) translateY(-8px)}.tr-swatches i:nth-child(3){transform:translateY(-12px)}.tr-swatches i:nth-child(4){transform:rotate(6deg) translateY(-8px)}.tr-swatches i:last-child{transform:rotate(12deg)}
+#wedding-gallery{background:#faf0dd}.tr-gallery{grid-template-columns:repeat(3,1fr);gap:3vw}
+.tr-gallery figure{outline:1px solid #ad874a;outline-offset:5px;box-shadow:0 18px 35px #50331f33}
+.tr-invite img{cursor:zoom-in}.tr-invite img:focus-visible{outline:4px solid #ab7936;outline-offset:-7px}
+.tr-gift .tr-reveal{max-width:580px;margin:auto;padding:clamp(26px,4vw,68px);background:#fffaf0ed;box-shadow:0 14px 60px #4e351927;outline:1px solid #c4a465;outline-offset:-10px}
+.tr-gift h2{font-size:clamp(40px,5vw,66px)}.tr-close h2{font-size:clamp(62px,7vw,112px)}
+.tr-invite dialog{background:#151813f5;border:0;color:white;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;margin:0}
+.tr-invite dialog[open]{display:grid;place-items:center;align-content:center;gap:14px}
+.tr-invite dialog img{height:79dvh;width:96vw;object-fit:contain;cursor:auto}
+.tr-invite dialog button{color:#fff8e7;border:1px solid #c4a36d;background:transparent;border-radius:40px;min-width:46px;height:46px;cursor:pointer;font-size:22px;margin:0 15px}
+.tr-invite dialog button:last-child{font-size:14px;padding:0 18px}
+body:has(.tr-intro:not(.open)),body:has(.tr-invite dialog[open]){overflow:hidden}
+body:has(.tr-intro:not(.open)) :is(.invite-share,.wwyt-audio-toolbar){visibility:hidden}
+@media(min-aspect-ratio:1/1){
+.tr-intro:before,.tr-intro:after{background-size:200% 100%,155% auto;background-position:left top;mask-image:linear-gradient(to right,black 55%,transparent),linear-gradient(to bottom,black 58%,transparent);mask-composite:intersect}
+.tr-intro:after{background-position:right bottom;mask-image:linear-gradient(to left,black 55%,transparent),linear-gradient(to top,black 58%,transparent)}
+.tr-intro-card{padding:6vh 2vw;width:min(50vw,720px);background:#fffcf1a6;border:1px solid #b08a4c;border-radius:50% 50% 4px 4px;outline:1px solid #b08a4c;outline-offset:8px;box-shadow:0 20px 65px #5f361522}
+.tr-intro-card h2{font-size:min(8vw,13vh)}
+}
+@media(max-aspect-ratio:1/1){
+.tr-intro-card{width:95%;padding:22px 8px;background:radial-gradient(ellipse,#fff5e6 15%,#fff4e2a3 48%,transparent 72%);margin-top:-4vh}
+.tr-intro-card h2{font-size:min(16vw,10vh);margin:14px 0}.tr-intro-card p{font-size:14px;margin-bottom:20px}
+.tr-intro-card .tr-eyebrow{font-size:9px}.tr-crest{width:54px;height:62px;font-size:29px;margin-bottom:17px}
+}
+@media(max-width:700px){
+.tr-hero{padding:110px 10vw 78px}.tr-hero:before{width:68vw}.tr-hero:after{width:58vw}
+.tr-hero h1{font-size:24vw}.tr-hero-frame{margin-top:20px}
+.tr-story,.tr-close{padding:90px 11vw;gap:75px}.tr-story:after,.tr-close:after{width:59vw}
+#wedding-entourage,.tr-gift{padding:110px 8vw}
+#wedding-entourage:before,#wedding-entourage:after,.tr-gift:before,.tr-gift:after{width:65vw}
+.tr-family>div:nth-child(odd){border-right:0}.tr-family>div+div{border-top:1px solid #bd9865}
+.tr-milestones,.tr-attire,#wedding-gallery{padding:85px 10vw}
+.tr-gallery{grid-template-columns:1fr 1fr;gap:20px}.tr-gallery figure:first-child{grid-column:1/-1}.tr-gallery figure:nth-child(2){transform:none}
+.tr-footer{padding-bottom:110px!important}.tr-invite .tr-button{font-size:10px;padding:14px 18px}
+}
+@media(max-height:530px){.tr-intro-card .tr-crest{display:none}.tr-intro-card{padding:18px 6px;border-radius:6px}.tr-intro-card h2{margin:8px 0}.tr-intro-card p{margin-bottom:14px}}
+</style>
 <div class="tr-invite wedding-invite" id="wedding-invite">
 @if(!$preview)
 <div class="tr-intro" id="tr-intro" role="dialog" aria-label="Open wedding invitation">
-  <div class="tr-intro-card"><div class="tr-rings" aria-hidden="true"><i></i><i></i></div><span class="tr-eyebrow">Together with our families</span><h2>{{ $bride }} <em>&amp;</em> {{ $groom }}</h2><p>{{ $val('event_date') }}</p><button class="tr-button" id="tr-open" type="button" data-editorial-reveal>Open our invitation</button></div>
+  <div class="tr-intro-card"><div class="tr-crest" aria-hidden="true"><span>{{ mb_substr($bride,0,1) }}</span><em>{{ mb_substr($groom,0,1) }}</em></div><span class="tr-eyebrow">Together with our families</span><h2>{{ $bride }} <em>&amp;</em> {{ $groom }}</h2><p>{{ $val('event_date') }}</p><button class="tr-button" id="tr-open" type="button" data-editorial-reveal>Open our invitation</button></div>
 </div>
 @endif
 <section class="tr-hero" id="wedding-home" data-preview-section="couple">
@@ -44,14 +134,14 @@ if ($deadline) { try { $closed = \Carbon\CarbonImmutable::parse($deadline, 'Asia
 </section>
 <section class="tr-section tr-milestones" id="wedding-ceremony" data-preview-section="ceremony">
  <div class="tr-candles" aria-hidden="true"><i></i><i></i><i></i></div><div class="tr-reveal"><span class="tr-eyebrow" data-field="event_date">{{ $val('event_date') }}</span><h2>Our wedding day</h2><div class="tr-schedule"><article class="tr-event"><span class="tr-eyebrow">The ceremony</span><p class="tr-time" data-field="event_time">{{ $val('event_time','09:00') }}</p><h3 data-field="ceremony_venue">{{ $val('ceremony_venue','Wedding venue') ?: $val('venue_name') }}</h3>@if($val('ceremony_address'))<p>{{ $val('ceremony_address') }}</p>@endif @if($val('ceremony_map_url'))<a href="{{ $val('ceremony_map_url') }}" target="_blank" rel="noopener">Directions</a>@endif</article>
- @if($sections['reception'] ?? true)<article class="tr-event" id="wedding-reception" data-preview-section="reception"><span class="tr-eyebrow">The reception</span><p class="tr-time" data-field="reception_time">{{ $val('reception_time','14:00') }}</p><h3 data-field="reception_venue">{{ $val('reception_venue','Reception venue') }}</h3>@if($val('reception_address'))<p>{{ $val('reception_address') }}</p>@endif @if($val('reception_map_url'))<a href="{{ $val('reception_map_url') }}" target="_blank" rel="noopener">Directions</a>@endif</article>@endif</div></div>
+ @if($sections['reception'] ?? true)<article class="tr-event" id="wedding-reception" data-preview-section="reception"><span class="tr-eyebrow">Reception · Approximately</span><p class="tr-time" data-field="reception_time">{{ $val('reception_time','14:00') }}</p><h3 data-field="reception_venue">{{ $val('reception_venue','Reception venue') }}</h3>@if($val('reception_address'))<p>{{ $val('reception_address') }}</p>@endif @if($val('reception_map_url'))<a href="{{ $val('reception_map_url') }}" target="_blank" rel="noopener">Directions</a>@endif</article>@endif</div></div>
 </section>
 @if($val('bride_parents') || $val('groom_parents') || $val('flower_girls') || $val('ring_bearer'))
 <section class="tr-section" id="wedding-entourage" data-preview-section="entourage"><div class="tr-reveal"><span class="tr-eyebrow">With love and blessings</span><h2>Our beloved family</h2><div class="tr-family">
  @foreach(['bride_parents'=>'Parents of the bride','groom_parents'=>'Parents of the groom','flower_girls'=>'Flower girl','ring_bearer'=>'Ring bearer'] as $key=>$label) @if($val($key))<div><h3>{{ $label }}</h3><p data-field="{{ $key }}">{{ $val($key) }}</p></div>@endif @endforeach
  </div></div></section>@endif
 @if($sections['details'] ?? true)<section class="tr-section tr-attire" id="wedding-details" data-preview-section="details"><div class="tr-reveal"><span class="tr-eyebrow">What to wear</span><h2 data-field="dress_code">{{ $val('dress_code','Smart casual') }}</h2><div class="tr-swatches" aria-hidden="true">@foreach(['#f1e4cc','#e0c5a0','#c4a889','#98856d','#7d7760'] as $tone)<i style="background:{{ $tone }}"></i>@endforeach</div><p data-field="color_motif">{{ $val('color_motif','Beige, Champagne & Earth Tones') }}</p></div></section>@endif
-@if($photo('gallery_one') || $photo('gallery_two') || $photo('gallery_three'))<section class="tr-section" id="wedding-gallery" data-preview-section="couple"><div class="tr-reveal"><span class="tr-eyebrow">A little glimpse of us</span><h2>Love in every frame.</h2><div class="tr-gallery">@foreach(['gallery_one','gallery_two','gallery_three'] as $key)@if($photo($key))<figure><img src="{{ $photo($key) }}" alt="Wedding portrait" loading="lazy"></figure>@endif @endforeach</div></div></section>@endif
+@if($photo('gallery_one') || $photo('gallery_two') || $photo('gallery_three'))<section class="tr-section" id="wedding-gallery" data-preview-section="couple"><div class="tr-reveal"><span class="tr-eyebrow">A little glimpse of us</span><h2>Love in every frame.</h2><p>Tap a portrait to see it in full.</p><div class="tr-gallery">@foreach(['gallery_one','gallery_two','gallery_three'] as $key)@if($photo($key))<figure><img src="{{ $photo($key) }}" alt="Wedding portrait" loading="lazy"></figure>@endif @endforeach</div></div></section>@endif
 @if($val('gift_message'))<section class="tr-section tr-gift"><div class="tr-flower" aria-hidden="true">@for($i=0;$i<8;$i++)<i style="--i:{{ $i }}"></i>@endfor</div><div class="tr-reveal"><h2>With gratitude</h2><p data-field="gift_message">{{ $val('gift_message') }}</p></div></section>@endif
 <section class="tr-section tr-close" id="wedding-guests" data-preview-section="guests">
  @if($photo('closing_portrait'))<div class="tr-photo tr-reveal"><img src="{{ $photo('closing_portrait') }}" alt="The wedding couple embracing" loading="lazy"></div>@endif
@@ -71,7 +161,34 @@ if ($deadline) { try { $closed = \Carbon\CarbonImmutable::parse($deadline, 'Asia
  @endif
  </div>
 </section><footer class="tr-footer">{{ $bride }} &amp; {{ $groom }} · {{ $val('event_date') }}</footer>
+<dialog aria-label="Wedding photographs"><img alt="Wedding portrait"><div><button type="button" aria-label="Previous photograph">‹</button><span aria-live="polite"></span><button type="button" aria-label="Next photograph">›</button><button type="button">Close</button></div></dialog>
 </div>
 <script>
-(function(){const root=document.querySelector('.tr-invite');if(!root)return;const intro=root.querySelector('#tr-intro');const open=root.querySelector('#tr-open');if(intro&&open){open.addEventListener('click',()=>{intro.classList.add('open');document.dispatchEvent(new CustomEvent('wwyt:invitation-open'));setTimeout(()=>intro.remove(),2500);});}if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');observer.unobserve(e.target)}}),{threshold:.12});root.querySelectorAll('.tr-reveal').forEach(el=>{el.classList.add('waiting');observer.observe(el)});}})();
+(function(){const root=document.querySelector('.tr-invite');if(!root)return;const album=root.querySelector('dialog');
+const photos=[...root.querySelectorAll('section img')];
+let position=0;
+function showPhoto(index){
+ position=(index+photos.length)%photos.length;
+ const image=album.querySelector('img');
+ image.src=photos[position].src;
+ image.alt=photos[position].alt;
+ album.querySelector('span').textContent=(position+1)+' / '+photos.length;
+ if(!album.open)album.showModal();
+}
+photos.forEach((img,i)=>{
+ img.tabIndex=0;
+ img.setAttribute('role','button');
+ img.setAttribute('aria-label','Enlarge '+img.alt);
+ img.onclick=()=>showPhoto(i);
+ img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();showPhoto(i)}};
+});
+const [prev,next,close]=album.querySelectorAll('button');
+prev.onclick=()=>showPhoto(position-1);
+next.onclick=()=>showPhoto(position+1);
+close.onclick=()=>album.close();
+album.onkeydown=e=>{if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()};
+let startX;
+album.ontouchstart=e=>startX=e.touches[0].clientX;
+album.ontouchend=e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>60)showPhoto(position-Math.sign(dx))};
+const intro=root.querySelector('#tr-intro');const open=root.querySelector('#tr-open');if(intro&&open){window.scrollTo(0,0);open.focus({preventScroll:true});open.addEventListener('click',()=>{intro.classList.add('open');intro.inert=true;root.querySelector('.tr-hero a').focus({preventScroll:true});document.dispatchEvent(new CustomEvent('wwyt:invitation-open'));setTimeout(()=>intro.remove(),2500);});}if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');observer.unobserve(e.target)}}),{threshold:.12});root.querySelectorAll('.tr-reveal').forEach(el=>{el.classList.add('waiting');observer.observe(el)});}})();
 </script>
