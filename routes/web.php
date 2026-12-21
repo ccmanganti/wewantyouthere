@@ -22,6 +22,12 @@ Route::middleware('auth')->group(function () {
         ->name('premium.success');
 });
 Route::get('/', [WeddingBuilderController::class, 'home'])->name('home');
+Route::get('/wwyt-assets/island-bloom.webp', static function () {
+    return response()->file(resource_path('images/island-bloom.webp'), [
+        'Content-Type' => 'image/webp',
+        'Cache-Control' => 'public, max-age=604800',
+    ]);
+});
 // Serve the first-party audio engine through Laravel. On Hostinger, the
 // Laravel project and the public_html web root can be separate directories;
 // asset('js/...') may otherwise 404 even when the preview Blade is current.
