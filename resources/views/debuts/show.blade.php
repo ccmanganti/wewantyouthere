@@ -84,7 +84,9 @@
     $daysInMonth = $date?->daysInMonth ?? 0;
     $ics = $start && $date ? ['title'=>$name.' — '.($answers['event_title']??'18th Birthday'),'start'=>$start->utc()->format('Ymd\THis\Z'),'venue'=>$venue.', '.$address] : null;
 @endphp
-@if(($answers['design_theme'] ?? $template->settings['theme'] ?? '') === 'fleur_focus')
+@if(($answers['design_theme'] ?? '') === 'velvet_nocturne')
+@include('debuts.velvet-nocturne')
+@elseif(($answers['design_theme'] ?? $template->settings['theme'] ?? '') === 'fleur_focus')
 @include('debuts.fleur-focus')
 @else
 @php
