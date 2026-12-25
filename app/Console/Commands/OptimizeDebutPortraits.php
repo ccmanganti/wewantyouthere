@@ -26,7 +26,7 @@ class OptimizeDebutPortraits extends Command
             if (!preg_match('/^debut_[a-z0-9]{16}$/D',$slot)
                 || !str_starts_with($entry['path'] ?? '', 'wedding-sites/'.$website->id.'/debut/')) continue;
             $total++;
-            if (DebutPortraits::optimize($entry['path'])) $ready++;
+            if (DebutPortraits::optimize($entry['path'], ($website->answers['design_theme'] ?? '') === 'velvet_nocturne')) $ready++;
         }
         $this->info("Album variants ready: {$ready}/{$total}. Remaining photos use their existing originals.");
         if (!$total) $this->warn('No portraits have been imported into this invitation.');
