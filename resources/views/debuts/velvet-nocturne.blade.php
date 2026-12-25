@@ -2,6 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#120609">
+<link rel="preload" as="image" href="/images/velvet/gate.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/images/velvet/rose.webp" fetchpriority="high">
+@if($countPhotos)
+<link rel="preload" as="image" href="{{ $albumPhotoList[$openerIndex] }}" fetchpriority="high">
+<link rel="preload" as="image" href="{{ $albumPhotoList[$coverIndex] }}" fetchpriority="high">
+@endif
 <title>{{ $name }} | XVIII</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,72,400;1,72,400&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap">
 <style>
@@ -35,9 +41,6 @@ header:after,.inset:after{inset:14px}
 .bloom{width:150px;aspect-ratio:1;filter:drop-shadow(0 9px 8px #100108aa);pointer-events:none}
 .frame .bloom{position:absolute;bottom:-7%;left:-16%;width:48%}
 .frame .bloom:last-child{left:auto;right:-11%;width:32%;bottom:-4%}
-.bloom svg{width:100%;overflow:visible}
-.bloom path{transform-origin:0 0;animation:unfurl 2.6s cubic-bezier(.22,.7,.17,1) both;animation-delay:var(--delay)}
-@keyframes unfurl{from{transform:scale(.12) rotate(-64deg)}to{transform:scale(1) rotate(0)}}
 .folds{position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(96deg,#120007 0%,#59091d 4%,#930f2c 6%,#2a000f 9%,#0d0005 11%);mask-image:linear-gradient(90deg,black,transparent 26%,transparent 78%,black);opacity:.68;animation:billow 9s ease-in-out infinite alternate}
 @keyframes billow{to{transform:scaleX(1.13) skewX(-3deg)}}
 .jewel{margin:15px auto 25px;display:flex;align-items:center;justify-content:center;gap:20px}
@@ -111,7 +114,7 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 html:has(#jacket:not([hidden])){overflow:hidden}
 #jacket.opening{opacity:0;pointer-events:none}
 .folio{width:min(90vw,55svh,600px);aspect-ratio:2/3;position:relative;container-type:inline-size;perspective:1600px;filter:drop-shadow(0 24px 28px #080001ba)}
-.leaf{position:absolute;inset:0 50% 0 0;background:#420717 url('/images/velvet/jacket.webp') left center/200% 100%;transform-origin:left;transition:transform 1.42s 1.03s cubic-bezier(.6,.02,.17,1);backface-visibility:hidden;box-shadow:inset 0 0 1px #f7ce93}
+.leaf{position:absolute;inset:0 50% 0 0;background:#420717 url('/images/velvet/gate.webp') left center/200% 100%;transform-origin:left;transition:transform 1.42s 1.03s cubic-bezier(.6,.02,.17,1);backface-visibility:hidden;box-shadow:inset 0 0 1px #f7ce93}
 .leaf.right{inset:0 0 0 50%;transform-origin:right;background-position:right}
 .opening .leaf{transform:rotateY(-122deg)}
 .opening .right{transform:rotateY(122deg)}
@@ -154,7 +157,6 @@ html:has(#jacket:not([hidden])){overflow:hidden}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);max-width:350px;margin:20px auto;gap:5px;font:16px/2 Georgia}
 .calendar b{border-radius:50%;background:#700d24;color:ivory;box-shadow:0 1px 3px #42101188}
 .calendar small{color:#762235}
-.atelier{width:100%;aspect-ratio:3/2;object-fit:cover;box-shadow:0 15px 40px #100009;outline:1px solid var(--gold);outline-offset:6px}
 .triptych{display:flex;justify-content:center;align-items:center;margin:60px auto 25px;max-width:1020px}
 .triptych img{width:32%;aspect-ratio:2/3;object-fit:cover;border:6px solid #f9e3c5;box-shadow:0 12px 30px #0008;outline:1px solid #bc944b;transition:transform 1.35s cubic-bezier(.15,.85,.28,1)}
 .triptych img:nth-child(2){z-index:1;width:36%}
@@ -162,6 +164,49 @@ html:has(#jacket:not([hidden])){overflow:hidden}
 .triptych.seen img:last-child{transform:rotate(8deg) translateX(-6%)}
 @media(max-width:760px){.folio{width:min(94vw,55svh)}.triptych img{border-width:3px}.cardstock{padding:34px 19px}.cardstock p{font-size:16px}}
 
+/* Keep the portrait and its frame stable during decoding. */
+.frame,.plate,.album button{background:#350a15}
+.frame>img{object-position:50% 45%}
+.album img{aspect-ratio:2/3}
+dialog img{width:min(88vw,52svh);aspect-ratio:2/3;object-fit:contain}
+dialog a{display:block;padding:8px 0 12px;font:italic 16px Georgia;color:var(--gold);text-decoration:underline}
+#seal:after,.bloom:after{content:"";position:absolute;inset:1%;background:linear-gradient(115deg,transparent 32%,#ffc9997a 48%,transparent 56%) 100% 0/320% 100%;mask:url('/images/velvet/rose.webp') center/contain no-repeat;pointer-events:none;z-index:3;animation:gleam 5s infinite}
+#seal:after{inset:8%}
+.opening #seal:after{opacity:0}
+@keyframes gleam{0%,12%{background-position:100% 0}65%,100%{background-position:0 0}}
+#seal span{opacity:1;transform:rotate(var(--angle)) translateY(-2%) rotateX(54deg);animation:breath 3.6s calc(var(--wait)*-8) ease-in-out infinite alternate}
+@keyframes breath{to{transform:rotate(calc(var(--angle) + 6deg)) translateY(-18%) rotateX(36deg)}}
+#jacket:not(.opening) #seal img{animation:heart 3.6s ease-in-out alternate infinite}
+@keyframes heart{from{transform:scale(.87) rotate(-6deg)}to{transform:scale(1.06) rotate(6deg);filter:brightness(1.18)}}
+.leaf:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 38%,#fff0aa36 49%,transparent 62%) 100% 0/300% 100%;mix-blend-mode:screen;animation:gleam 9s infinite}
+.right:after{transform:scaleX(-1)}
+.bloom{position:relative;isolation:isolate;pointer-events:auto;cursor:pointer;border-radius:50%}
+.bloom:before{content:"";position:absolute;inset:0;background:inherit;z-index:-1;animation:outerRose 4.5s ease-in-out infinite alternate}
+@keyframes outerRose{from{transform:rotate(-20deg) scale(.82)}to{transform:rotate(38deg) scale(1.15);filter:brightness(.8)}}
+.bloom.seen{animation:blossom 1.6s cubic-bezier(.16,.76,.29,1) both}
+@keyframes blossom{from{transform:rotate(-90deg) scale(.2)}to{transform:none}}
+.bloom i{position:absolute;left:38%;bottom:46%;height:38%;width:24%;border-radius:78% 18% 78% 32%;background:radial-gradient(at 45% 110%,#300008,#9d0328 64%,#e75156);transform-origin:50% 100%;animation:shower 1.45s ease-out both;pointer-events:none}
+@keyframes shower{0%{opacity:0;transform:rotate(var(--r)) scale(.2)}28%{opacity:1}100%{transform:rotate(calc(var(--r) + 42deg)) translateY(-245%) rotateX(240deg);opacity:0}}
+#gifts{background:#130408;padding:0;isolation:isolate}
+.desk{display:grid;align-items:center;grid-template-columns:65% 35%;max-width:1680px;margin:auto}
+.scene{position:relative;width:110%;aspect-ratio:3/2;mask-image:linear-gradient(90deg,#000 63%,transparent)}
+.scene img{display:block;width:100%;height:100%;object-fit:cover}
+.scene:before,.scene:after{content:"";position:absolute;pointer-events:none;mix-blend-mode:screen}
+.scene:before{inset:0;background:radial-gradient(ellipse at 12% 4%,#ffdc90bf,transparent 36%);animation:candlelight 2.4s ease-in-out infinite alternate}
+@keyframes candlelight{0%,38%,64%{opacity:.38}35%,72%{opacity:.68}100%{opacity:.5}}
+.scene:after{width:9%;aspect-ratio:1;top:38%;left:55%;background:radial-gradient(closest-side,#ffecd2,transparent 62%),linear-gradient(90deg,transparent 48%,#ffeab7 50%,transparent 52%),linear-gradient(transparent 48%,#ffeab7 50%,transparent 52%);animation:flash 4s ease-in-out infinite}
+@keyframes flash{0%,50%,100%{opacity:0;transform:scale(.15) rotate(0)}68%{opacity:.95;transform:scale(1) rotate(52deg)}90%{opacity:0;transform:scale(.4) rotate(92deg)}}
+.desk .cardstock{width:110%;margin:70px 0 70px -25%;transform:rotate(3deg);padding:clamp(35px,4vw,78px) 8%;box-shadow:0 3px #ba9266,0 6px #fae2c2,0 26px 52px #000c}
+.desk .cardstock.seen{animation:slideNote 1.4s ease-out both}
+@keyframes slideNote{from{opacity:0;transform:translate(28%,20%) rotate(13deg)}to{opacity:1;transform:rotate(3deg)}}
+.desk .bloom{position:absolute;top:-43px;left:calc(50% - 45px)}
+.desk h3{margin-top:20px}
+@media(max-width:850px){
+ .desk{display:block}
+ .scene{width:100%;mask-image:linear-gradient(#000 75%,transparent)}
+ .desk .cardstock{width:84%;margin:-4% auto 64px;padding:48px 8% 32px}
+ .desk .cardstock .pen{font-size:43px}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.dust{display:none}}
 </style></head>
 <body>
@@ -174,7 +219,7 @@ html:has(#jacket:not([hidden])){overflow:hidden}
 <div id="jacket" hidden role="dialog" aria-modal="true" aria-label="Open the invitation">
  <div class="folio">
   <div class="inner">
-   @if($countPhotos)<img src="{{ $albumPhotoList[$coverIndex] }}" alt="">@endif
+   @if($countPhotos)<img src="{{ $albumPhotoList[$openerIndex] }}" alt="" fetchpriority="high">@endif
    <span class="pen">{{ $first }}</span>
   </div>
   <div class="leaf"></div><div class="leaf right"></div>
@@ -210,7 +255,7 @@ html:has(#jacket:not([hidden])){overflow:hidden}
 <section class="light inset" id="invitation">
 <div class="pair">
 @if($countPhotos)
-<div class="plate"><img src="{{ $albumPhotoList[$letterIndex] }}" alt="{{ $first }} in velvet"><div class="bloom"></div></div>
+<div class="plate"><img fetchpriority="low" src="{{ $albumPhotoList[$letterIndex] }}" alt="{{ $first }} in velvet"><div class="bloom"></div></div>
 @endif
 <div data-rise>
 <p class="tag">Together with her parents</p>
@@ -306,18 +351,18 @@ html:has(#jacket:not([hidden])){overflow:hidden}
 <p class="tag">XVIII</p><h2>In <em>velvet</em></h2>
 <div class="album">
 @foreach($photoList as $idx=>$url)
-<button type="button" data-rise data-full="{{ $url }}" aria-label="Enlarge portrait {{ $idx+1 }}"><img loading="lazy" src="{{ $albumPhotoList[$idx] }}" alt="{{ $first }}, portrait {{ $idx+1 }}"></button>
+<button type="button" data-full="{{ $url }}" aria-label="Enlarge portrait {{ $idx+1 }}"><img fetchpriority="low" decoding="async" width="600" height="900" src="{{ $albumPhotoList[$idx] }}" alt="{{ $first }}, portrait {{ $idx+1 }}"></button>
 @endforeach
 </div>
-<dialog aria-label="Portrait viewer"><img alt=""><button aria-label="Previous portrait">‹</button><span></span><button aria-label="Next portrait">›</button><button aria-label="Close viewer">×</button></dialog>
+<dialog aria-label="Portrait viewer"><img alt=""><button aria-label="Previous portrait">‹</button><span></span><button aria-label="Next portrait">›</button><button aria-label="Close viewer">×</button><a target="_blank" rel="noopener">View original</a></dialog>
 </section>
 @endif
 @if(filled($answers['gift_message'] ?? null))
 <section class="stage inset" id="gifts">
- <div class="pair">
- <img class="atelier" loading="lazy" src="/images/velvet/jewel.webp" alt="Ruby pendant on a black ribbon beside candlelight and velvet">
+ <div class="desk">
+ <div class="scene"><img loading="lazy" src="/images/velvet/jewel.webp" alt="Ruby pendant on a black ribbon beside candlelight and velvet"></div>
  <div class="cardstock" data-rise>
-  <div class="bloom" style="margin:auto;width:90px"></div>
+  <div class="bloom" style="width:90px"></div>
   <h3>A note on <em>gifts</em></h3>
   <p>{{ $answers['gift_message'] }}</p>
   <div class="pen">{{ $first }}</div>
@@ -377,6 +422,22 @@ const observe=new IntersectionObserver(entries=>entries.forEach(({target,isInter
  observe.unobserve(target);
 }),{threshold:.04});
 all('[data-rise],.bloom').forEach(el=>observe.observe(el));
+const quiet=matchMedia('(prefers-reduced-motion:reduce)');
+all('.bloom').forEach(rose=>{
+ rose.setAttribute('role','button');rose.tabIndex=0;
+ rose.setAttribute('aria-label','Scatter rose petals');
+ rose.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rose.click()}};
+ rose.onclick=()=>{
+  if(quiet.matches||rose.childElementCount)return;
+  for(let i=0;i<14;i++){
+   const petal=document.createElement('i');
+   petal.style.setProperty('--r',i*360/14+'deg');
+   petal.style.animationDelay=(i%4)*.055+'s';
+   rose.append(petal);
+  }
+  setTimeout(()=>rose.replaceChildren(),1800);
+ };
+});
 all('.dust').forEach(layer=>{
  for(let j=0;j<28;j++){
  const dot=document.createElement('i');
@@ -398,7 +459,11 @@ if(dialog){
  function show(i){
  index=(i+items.length)%items.length;
  const item=items[index],img=dialog.querySelector('img');
- img.src=item.dataset.full;img.alt=item.querySelector('img').alt;
+ const preview=item.querySelector('img');
+ img.src=preview.currentSrc || preview.src;
+ img.alt=preview.alt;
+ dialog.querySelector('a').href=item.dataset.full;
+ for(const offset of [-1,1])items[(index+offset+items.length)%items.length].querySelector('img').decode().catch(()=>{});
  dialog.querySelector('span').textContent=(index+1)+' / '+items.length;
  if(!dialog.open)dialog.showModal();
  }
