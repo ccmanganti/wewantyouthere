@@ -105,6 +105,63 @@ h1{font-size:clamp(46px,13vw,80px);margin:6px auto}h1 em{display:inline;margin:0
 .album{grid-template-columns:repeat(2,1fr);gap:7px}
 section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 }
+/* The jacket sits above the invitation only while the seal is closed. */
+#jacket{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 36%,#64142666,#0e0308d9 76%),repeating-linear-gradient(107deg,#160409,#5a091c 6%,#20000a 10%,#750d26 15%,#160409 18%);transition:opacity .72s 1.95s;overflow:hidden}
+#jacket[hidden]{display:none}
+html:has(#jacket:not([hidden])){overflow:hidden}
+#jacket.opening{opacity:0;pointer-events:none}
+.folio{width:min(90vw,55svh,600px);aspect-ratio:2/3;position:relative;container-type:inline-size;perspective:1600px;filter:drop-shadow(0 24px 28px #080001ba)}
+.leaf{position:absolute;inset:0 50% 0 0;background:#420717 url('/images/velvet/jacket.webp') left center/200% 100%;transform-origin:left;transition:transform 1.42s 1.03s cubic-bezier(.6,.02,.17,1);backface-visibility:hidden;box-shadow:inset 0 0 1px #f7ce93}
+.leaf.right{inset:0 0 0 50%;transform-origin:right;background-position:right}
+.opening .leaf{transform:rotateY(-122deg)}
+.opening .right{transform:rotateY(122deg)}
+.inner{position:absolute;inset:1%;display:grid;place-items:center;background:#2c040d;border:5px double #be8b4e;overflow:hidden}
+.inner img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.inner .pen{position:absolute;bottom:8%;font-size:13cqw;color:#fff1d8;text-shadow:0 2px 5px black}
+.lettering,.prompt{position:absolute;inset:21% 8% auto;pointer-events:none;color:#f5d197;text-shadow:0 -1px 0 #fff4cc,0 2px 1px #2b0806,0 4px 7px #100004;transition:opacity .45s .55s}
+.lettering .pen{display:block;color:inherit;font-size:11cqw;line-height:1.1}
+.folio .tag{font-size:2.4cqw;letter-spacing:.24em;text-shadow:0 1px 2px black;color:#ffdfad}
+.prompt{inset:68% 10% auto}
+.prompt b{display:block;font:italic 5.4cqw Georgia;margin-bottom:2.5cqw}
+.opening :is(.prompt,.lettering){opacity:0}
+#seal{position:absolute;inset:35% 27% auto;width:46%;aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;perspective:640px;isolation:isolate;filter:drop-shadow(2px 12px 9px #130006ce)}
+#seal:before{content:"";position:absolute;inset:9%;border-radius:50%;background:repeating-conic-gradient(#fce1a1 0deg,#58320c 3deg,#ffdb8b 6deg);border:.9cqw double #d4ac70;box-shadow:0 0 0 .8cqw #4b180b,0 0 0 1cqw #efc38b;transition:.65s .65s}
+#seal img{width:85%;position:relative;animation:pulseRose 3s infinite alternate ease-in-out;z-index:2;pointer-events:none;transition:width .5s}
+#seal:hover img{width:92%}
+@keyframes pulseRose{to{transform:scale(1.055) rotate(3deg);filter:brightness(1.18)}}
+#seal span{position:absolute;width:41%;height:53%;bottom:50%;left:29.5%;transform-origin:50% 100%;transform:rotate(var(--angle)) translateY(-4%) rotateX(68deg);border-radius:70% 34% 60% 55%;background:radial-gradient(ellipse at 48% 105%,#210009 24%,#760017 68%,#e32642 90%,#f8b98a);box-shadow:inset 1px 2px 2px #ffc685ad,0 3px 6px #1d000d;opacity:0}
+.opening #seal span{animation:flower 1.65s var(--wait) cubic-bezier(.3,0,.18,1) both}
+@keyframes flower{
+0%{opacity:0}
+18%{opacity:1}
+48%{opacity:1;transform:rotate(var(--angle)) translateY(-42%) rotateX(8deg)}
+100%{opacity:0;transform:rotate(calc(var(--angle) + 43deg)) translateY(-330%) rotateX(178deg) rotateY(55deg)}
+}
+.opening #seal img{animation:release 1.42s both}
+@keyframes release{0%{transform:scale(1)}55%{transform:scale(1.43) rotate(32deg);opacity:1}100%{opacity:0;transform:scale(.4) rotate(98deg)}}
+.opening #seal:before{opacity:0;transform:scale(.6)}
+.skip{position:absolute;bottom:1svh;font-size:10px;letter-spacing:.18em;padding:8px 16px;text-transform:uppercase;color:#e5c690}
+#repeat{display:block;margin:18px auto 0;padding:8px;text-decoration:underline;text-underline-offset:5px;font:italic 16px Georgia}
+.bloom{background:url('/images/velvet/rose.webp') center/contain no-repeat}
+.bloom.seen{animation:pulseRose 4s infinite alternate}
+.light{box-shadow:inset 0 0 80px #80422f40}
+.light h2,.cardstock h3{text-shadow:0 1px #fff8e9,0 -1px 1px #a87560}
+.light:before,.cardstock:before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23grain)' opacity='.27' d='M0 0H150V150H0Z'/%3E%3C/svg%3E") 0 0/150px;mix-blend-mode:multiply;pointer-events:none}
+.cardstock{margin:32px auto;position:relative;background:linear-gradient(110deg,#ecd0ac,#fff2d9 52%,#f2dbbb);color:#360516;--gold:#7d1531;max-width:720px;padding:45px 24px;outline:4px double #946338;outline-offset:-12px;box-shadow:0 3px #91694a,0 8px #dcba91,0 30px 54px #0009}
+.cardstock .pen{font-size:clamp(44px,7vw,80px)}
+.cardstock .tag{letter-spacing:.15em}
+.cardstock p{font-size:18px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);max-width:350px;margin:20px auto;gap:5px;font:16px/2 Georgia}
+.calendar b{border-radius:50%;background:#700d24;color:ivory;box-shadow:0 1px 3px #42101188}
+.calendar small{color:#762235}
+.atelier{width:100%;aspect-ratio:3/2;object-fit:cover;box-shadow:0 15px 40px #100009;outline:1px solid var(--gold);outline-offset:6px}
+.triptych{display:flex;justify-content:center;align-items:center;margin:60px auto 25px;max-width:1020px}
+.triptych img{width:32%;aspect-ratio:2/3;object-fit:cover;border:6px solid #f9e3c5;box-shadow:0 12px 30px #0008;outline:1px solid #bc944b;transition:transform 1.35s cubic-bezier(.15,.85,.28,1)}
+.triptych img:nth-child(2){z-index:1;width:36%}
+.triptych.seen img:first-child{transform:rotate(-8deg) translateX(6%)}
+.triptych.seen img:last-child{transform:rotate(8deg) translateX(-6%)}
+@media(max-width:760px){.folio{width:min(94vw,55svh)}.triptych img{border-width:3px}.cardstock{padding:34px 19px}.cardstock p{font-size:16px}}
+
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.dust{display:none}}
 </style></head>
 <body>
@@ -114,7 +171,26 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
         ? $mapQuery : 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($mapQuery);
     $groups = ['eighteen_roses'=>'Roses','eighteen_candles'=>'Candles','eighteen_treasures'=>'Treasures','eighteen_bills'=>'Blue Bills','other_participants'=>'Shots','eighteen_gifts'=>'Gifts','godparents'=>'Godparents'];
 @endphp
-<header id="top">
+<div id="jacket" hidden role="dialog" aria-modal="true" aria-label="Open the invitation">
+ <div class="folio">
+  <div class="inner">
+   @if($countPhotos)<img src="{{ $albumPhotoList[$coverIndex] }}" alt="">@endif
+   <span class="pen">{{ $first }}</span>
+  </div>
+  <div class="leaf"></div><div class="leaf right"></div>
+  <div class="lettering"><span class="pen">{{ $displayName }}</span><span class="tag">XVIII</span></div>
+  <button id="seal" type="button" aria-label="Tap the rose to open the invitation">
+   @for($petal=0;$petal<18;$petal++)
+   <span style="--angle:{{ $petal*20 }}deg;--wait:{{ ($petal%4)*65 }}ms"></span>
+   @endfor
+   <img src="/images/velvet/rose.webp" alt="" fetchpriority="high">
+  </button>
+  <div class="prompt"><b>Tap the rose to open</b><span class="tag">{{ $date?->format('d · m · Y') }}</span></div>
+ </div>
+ <button type="button" class="skip">Skip to RSVP</button>
+</div>
+<div id="pages">
+<header id="top" tabindex="-1">
 <div class="folds"></div><div class="dust" aria-hidden="true"></div>
 <nav><a class="pen" href="#top">{{ $initials }}</a><a href="#evening">Details</a><a href="#traditions">Traditions</a><a href="#rsvp">RSVP</a></nav>
 <div class="cover">
@@ -123,7 +199,8 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 <h1>{{ $parts[0] }} <em>{{ $parts[1] ?? '' }}</em></h1>
 <div class="jewel"><i></i></div>
 <p class="tag">{{ $date?->format('F j, Y') }} &nbsp; ✦ &nbsp; {{ $time('event_time') }}</p>
-<a href="#invitation" class="action">Open invitation ↓</a>
+<a href="#invitation" class="action">Read the invitation ↓</a>
+<button type="button" id="repeat">Replay the rose opening</button>
 </div>
 @if($countPhotos)
 <div class="frame"><img src="{{ $albumPhotoList[$coverIndex] }}" alt="{{ $name }}" fetchpriority="high"><div class="bloom"></div><div class="bloom"></div></div>
@@ -146,6 +223,24 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 <p><i>{{ $answers['host_message'] ?? '' }}</i></p>
 <div class="pen">{{ $first }}</div>
 </div></div></section>
+@if($start && $date)
+<section class="stage" id="keepsake">
+<div class="folds"></div>
+<div class="cardstock" data-rise>
+<div class="tag">Save the date</div>
+<p class="pen" style="font-size:clamp(38px,6vw,66px);margin:18px auto">{{ $date->format('F Y') }}</p>
+<div class="calendar" aria-hidden="true">
+@foreach(['S','M','T','W','T','F','S'] as $dayName)<small>{{ $dayName }}</small>@endforeach
+@for($space=0;$space<$firstWeekday;$space++)<span></span>@endfor
+@for($day=1;$day<=$daysInMonth;$day++)
+@if($day===$date->day)<b>{{ $day }}</b>@else<span>{{ $day }}</span>@endif
+@endfor
+</div>
+<p>{{ $date->format('l, F j') }} · {{ $time('event_time') }}</p>
+<button class="action" type="button" id="saveDate" data-start="{{ $ics['start'] }}" data-title="{{ $ics['title'] }}" data-place="{{ $ics['venue'] }}">Add to calendar</button>
+</div>
+</section>
+@endif
 <section id="evening" class="stage inset">
 <div class="folds"></div><div class="dust" aria-hidden="true"></div>
 <div data-rise>
@@ -168,7 +263,7 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 <p class="tag">Dress code</p><h2>{{ $attire }}</h2>
 <p>{{ $motif }}</p>
 <div class="jewel"><i></i></div>
-<p class="tag">A note on gifts</p><p>{{ $answers['gift_message'] ?? '' }}</p>
+<p class="tag">Black &amp; ruby red</p>
 </div>
 @if($countPhotos)
 <div class="plate" style="transform:rotate(4deg)"><img loading="lazy" src="{{ $albumPhotoList[$showcasePrimary] }}" alt="{{ $first }} in her debut gown" style="aspect-ratio:2/3"></div>
@@ -196,6 +291,17 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 @endforeach
 </div></section>
 @if($countPhotos && $section('gallery'))
+@if($countPhotos>=6)
+<section class="light inset">
+ <p class="tag">Portraits of the debutante</p>
+ <h2>{{ $first }} at <em>eighteen</em></h2>
+ <div class="triptych" data-rise>
+ @foreach([4,5,3] as $position)
+ <img loading="lazy" src="{{ $albumPhotoList[$position] }}" alt="{{ $first }}, portrait {{ $position+1 }}">
+ @endforeach
+ </div>
+</section>
+@endif
 <section id="gallery">
 <p class="tag">XVIII</p><h2>In <em>velvet</em></h2>
 <div class="album">
@@ -206,7 +312,19 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 <dialog aria-label="Portrait viewer"><img alt=""><button aria-label="Previous portrait">‹</button><span></span><button aria-label="Next portrait">›</button><button aria-label="Close viewer">×</button></dialog>
 </section>
 @endif
-<section id="rsvp" class="stage inset"><div class="folds"></div>
+@if(filled($answers['gift_message'] ?? null))
+<section class="stage inset" id="gifts">
+ <div class="pair">
+ <img class="atelier" loading="lazy" src="/images/velvet/jewel.webp" alt="Ruby pendant on a black ribbon beside candlelight and velvet">
+ <div class="cardstock" data-rise>
+  <div class="bloom" style="margin:auto;width:90px"></div>
+  <h3>A note on <em>gifts</em></h3>
+  <p>{{ $answers['gift_message'] }}</p>
+  <div class="pen">{{ $first }}</div>
+ </div></div>
+</section>
+@endif
+<section id="rsvp" tabindex="-1" class="stage inset"><div class="folds"></div>
 <div class="pair"><div>
 <div class="bloom" style="margin:auto"></div>
 <p class="tag">A seat for you</p>
@@ -214,21 +332,48 @@ section{padding-inline:8vw}.when{gap:13px}.number{font-size:60px}
 <p>{{ $answers['rsvp_note'] ?? '' }}</p>
 @if($deadline)<p>Please reply by {{ $deadline->format('F j, Y') }}.</p>@endif
 </div><div>@include('debuts.partials.rsvp-form')</div></div></section>
-<footer><a href="#top" class="pen">{{ $displayName }}</a><p class="tag">{{ $date?->format('d · m · Y') }}</p></footer>
+<footer><a href="#top" class="pen">{{ $displayName }}</a><p class="tag">{{ $date?->format('d · m · Y') }}</p></footer></div>
 <script>
 (()=>{
 const all=s=>Array.from(document.querySelectorAll(s)),one=s=>document.querySelector(s);
+const gate=one('#jacket'),pages=one('#pages'),seal=one('#seal'),repeat=one('#repeat');
+let timer;
+function closeGate(){
+ clearTimeout(timer);
+ gate.classList.remove('opening');gate.hidden=false;pages.inert=true;
+ seal.focus({preventScroll:true});
+}
+function reveal(target){
+ clearTimeout(timer);
+ gate.hidden=true;pages.inert=false;gate.classList.remove('opening');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({behavior:'instant',block:'start'});
+}
+seal.onclick=()=>{
+ if(gate.classList.contains('opening'))return;
+ gate.classList.add('opening');
+ timer=setTimeout(()=>reveal(one('#top')),matchMedia('(prefers-reduced-motion:reduce)').matches?0:2700);
+};
+one('.skip').onclick=()=>reveal(one('#rsvp'));
+repeat.onclick=closeGate;
+gate.onkeydown=e=>{
+ if(e.key==='Escape')reveal(one('#top'));
+ if(e.key==='Tab'){e.preventDefault();(document.activeElement===seal?one('.skip'):seal).focus()}
+};
+if(!location.hash && one('#mb-rsvp-status')?.hidden)closeGate();
+window.addEventListener('hashchange',()=>{if(!gate.hidden && location.hash)reveal(document.getElementById(location.hash.slice(1))||one('#top'))});
+const save=one('#saveDate');
+if(save)save.onclick=()=>{
+ const {title,start,place}=save.dataset;
+ const clean=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//We Want You There//Debut//EN','BEGIN:VEVENT','UID:'+location.pathname.slice(1).replace(/\//g,'-')+'@wewantyouthere.com','DTSTAMP:'+stamp,'DTSTART:'+start,'SUMMARY:'+clean(title),'LOCATION:'+clean(place),'END:VEVENT','END:VCALENDAR',''];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));a.download='debut.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+};
 const observe=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
  if(!isIntersecting)return;
- if(target.matches('.bloom')){
- const id='ruby'+all('.bloom').indexOf(target);
- let art='<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="'+id+'" x2="25%" y2="100%"><stop stop-color="#ff6c72"/><stop offset=".11" stop-color="#bb1033"/><stop offset=".6" stop-color="#560016"/><stop offset="1" stop-color="#20000a"/></linearGradient></defs>';
- for(let n=0;n<26;n++){
- const scale=Math.pow(.914,n);
- art+='<g transform="rotate('+n*137.5+') scale('+scale+')"><path style="--delay:'+((25-n)*.042)+'s" fill="url(#'+id+')" stroke="#ff878140" d="M-4 13C-47 4 -90 -61 -52 -80C-30 -95 -16 -77 9 -90C55 -109 84 -37 -4 13Z"/></g>';
- }
- target.innerHTML=art+'</svg>';
- }else target.classList.add('seen');
+ target.classList.add('seen');
  observe.unobserve(target);
 }),{threshold:.04});
 all('[data-rise],.bloom').forEach(el=>observe.observe(el));
