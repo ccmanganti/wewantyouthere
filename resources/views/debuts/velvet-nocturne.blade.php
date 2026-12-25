@@ -59,6 +59,8 @@ header:after,.inset:after{inset:14px}
 .when{display:flex;align-items:center;justify-content:center;gap:22px;margin:26px auto}
 .when span{border-block:1px solid var(--line);padding:10px 0}
 .number{font-size:80px}
+.venue-map{position:relative;margin:26px auto;width:min(100%,800px);padding:5px;border:1px solid var(--gold);background:#2a0812;box-shadow:0 14px 36px #0b000968}
+.venue-map iframe{display:block;border:0;width:100%;height:clamp(310px,45svh,440px);background:#f3e2c9}
 .clock{display:flex;justify-content:center;gap:clamp(14px,4vw,55px);margin:36px auto 0}
 .clock strong{display:block;font:36px Georgia;letter-spacing:0;color:#fff2df}
 .art{display:block;width:125px;margin:0 auto 20px;overflow:visible;stroke:var(--gold);stroke-width:1.25;fill:none}
@@ -295,6 +297,15 @@ dialog a{display:block;padding:8px 0 12px;font:italic 16px Georgia;color:var(--g
 <p class="tag">{{ $date?->format('F Y') }} · Philippine time</p>
 <h3>{{ $venue }}</h3>
 <p>{{ $address }}</p>
+@if($website && $section('map') && filled($venue))
+@php
+    // Maps short links are for navigation. The embed expects a place query.
+    $embedQuery = filter_var($mapQuery, FILTER_VALIDATE_URL) ? trim($venue.', '.$address, ', ') : $mapQuery;
+@endphp
+<div class="venue-map">
+ <iframe title="Map of {{ $venue }}" src="https://www.google.com/maps?q={{ rawurlencode($embedQuery) }}&amp;z=16&amp;output=embed" width="800" height="400" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+@endif
 <a class="action" href="{{ $pin }}" target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a>
 <div class="clock tag" data-start="{{ $start?->toIso8601String() }}"></div>
 </div></section>
