@@ -89,8 +89,10 @@ html:has(#letter[open]){overflow:hidden}
 #letter{padding:0;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;color:#3d5039;background:radial-gradient(ellipse at 40% 42%,#fffcf3,#eeeae0 68%,#dad5ca)}
 #letter::backdrop{background:transparent}
 #letter[open]{display:grid;place-items:center}
-#letter:before,#letter:after{content:'';position:absolute;inset:0;pointer-events:none;background:url(/images/sage/bouquet.webp) left top/min(78vw,72vh) auto no-repeat;animation:wind 9s infinite alternate ease-in-out;transform-origin:top left}
-#letter:after{scale:-1;transform-origin:center;background-size:min(63vw,65vh)}
+#letter:before,#letter:after{content:'';position:absolute;top:-1%;left:-1%;width:min(71vw,68svh);aspect-ratio:1.4;clip-path:polygon(0 0,75% 0,74% 32%,32% 43%,20% 77%,0 78%);pointer-events:none;background:url(/images/sage/bouquet.webp) left top/100% auto no-repeat;animation:wind 9s infinite alternate ease-in-out;transform-origin:top left}
+#letter:after{scale:-1;transform-origin:center;top:auto;left:auto;bottom:-1%;right:-1%;width:min(64vw,60svh)}
+h1[tabindex="-1"]:focus,#unseal:focus{outline:none}
+#unseal:focus-visible .wax{outline:2px solid #ffefc6;outline-offset:4px}
 #unseal{position:relative;width:min(85vw,62svh,590px);padding:0;container-type:inline-size;z-index:1;outline-offset:10px}
 .mail{display:block;position:relative;aspect-ratio:1.58;background:#58674e;box-shadow:0 5px 6px #2a261f38,0 24px 42px #342d2040;border-radius:5px;perspective:1500px;animation:hoverMail 5s ease-in-out infinite}
 .mail i,.note,.lid:before,.lid:after{position:absolute;inset:0;display:block;border-radius:4px}
@@ -116,7 +118,7 @@ html:has(#letter[open]){overflow:hidden}
 #listen{bottom:max(16px,env(safe-area-inset-bottom));right:16px}
 #letter.breaking{animation:unveil .65s 3.25s both}
 .breaking .mailTitle,.breaking .hint,.breaking .grain{opacity:0;transition:opacity .35s}
-.breaking .wax{animation:liftWax .8s both}
+.breaking #unseal:focus-visible .wax{outline:none}.breaking .wax{animation:liftWax .8s both}
 .breaking .mail{animation:lowerPocket 3.6s both}
 .breaking .lid{animation:liftLid 1.15s .48s ease-in-out both}
 .breaking .lid:before{animation:lining 1.15s .48s both}
