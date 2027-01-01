@@ -84,9 +84,70 @@ footer .bloom{width:min(65%,520px)}footer .title{width:min(68%,340px)}
 @keyframes flicker{to{transform:skewX(7deg) scaleY(.83)}}
 @keyframes veil{to{transform:skewX(-8deg)}}
 @media(max-width:730px){.pair,.party,.wide div{grid-template-columns:1fr}.pair,.party{gap:16px}.names{columns:1;text-align:center}.wide p:nth-child(3){padding-top:12px}.parents{gap:26px}.paper{padding-block:19% 15%}.cover{min-height:0}.card{width:min(100%,570px)}.party article{padding:15px 0}}
+
+html:has(#letter[open]){overflow:hidden}
+#letter{padding:0;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;color:#3d5039;background:radial-gradient(ellipse at 40% 42%,#fffcf3,#eeeae0 68%,#dad5ca)}
+#letter::backdrop{background:transparent}
+#letter[open]{display:grid;place-items:center}
+#letter:before,#letter:after{content:'';position:absolute;inset:0;pointer-events:none;background:url(/images/sage/bouquet.webp) left top/min(78vw,72vh) auto no-repeat;animation:wind 9s infinite alternate ease-in-out;transform-origin:top left}
+#letter:after{scale:-1;transform-origin:center;background-size:min(63vw,65vh)}
+#unseal{position:relative;width:min(85vw,62svh,590px);padding:0;container-type:inline-size;z-index:1;outline-offset:10px}
+.mail{display:block;position:relative;aspect-ratio:1.58;background:#58674e;box-shadow:0 5px 6px #2a261f38,0 24px 42px #342d2040;border-radius:5px;perspective:1500px;animation:hoverMail 5s ease-in-out infinite}
+.mail i,.note,.lid:before,.lid:after{position:absolute;inset:0;display:block;border-radius:4px}
+.mail .note{inset:4% 4% 6%;background:linear-gradient(130deg,#76856c,#57694e);color:#fff;border:5px solid #faf6ec;outline:1px solid #e5cd9d;outline-offset:-12px;display:grid;place-content:center;justify-items:center;gap:3cqw;box-shadow:0 3px 10px #38312645}
+.note img{width:58cqw}.note small{font-size:2.25cqw}
+.mail .left{background:linear-gradient(135deg,#9da98a,#52654b);clip-path:polygon(0 0,58% 59%,0 100%)}
+.mail .right{background:linear-gradient(225deg,#909f80,#465a3e);clip-path:polygon(100% 0,42% 59%,100% 100%)}
+.mail .pocket{background:linear-gradient(170deg,#c1c9ac,#879976 60%,#718562);clip-path:polygon(0 100%,48% 42%,52% 42%,100% 100%)}
+.pocket:after,.lid:after{content:'';position:absolute;inset:0;background:url(/images/sage/sprig.webp) bottom left/28% auto no-repeat;opacity:.39;filter:brightness(2.5)}
+.mail .lid{transform-origin:top;filter:drop-shadow(0 5px 4px #2933205c);z-index:2}
+.lid:before,.lid:after{content:'';clip-path:polygon(0 0,100% 0,53% 58%,50% 59%,47% 58%);background:linear-gradient(146deg,#acb89a,#829473 53%,#677658)}
+.lid:after{background:linear-gradient(38deg,transparent 49.5%,#efdcb1 50%,transparent 50.5%) left top/50% 61% no-repeat,linear-gradient(-38deg,transparent 49.5%,#efdcb1 50%,transparent 50.5%) right top/50% 61% no-repeat;opacity:.8;filter:none}
+.mail .grain{pointer-events:none;z-index:3;opacity:.18;mix-blend-mode:soft-light;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.73' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23f)' d='M0 0h150v150H0z'/%3E%3C/svg%3E")}
+.mail .wax{position:absolute;left:40%;top:37%;z-index:5;width:20%;aspect-ratio:1;display:grid;place-items:center;color:#704622;text-shadow:0 1px #fff0c1;font:italic 6.5cqw Georgia,serif;border-radius:48% 53% 45% 56%/54% 47% 52% 48%;background:linear-gradient(125deg,#916131,#ffebba 30%,#ba864a 55%,#ffdfa1 81%,#7b512d);box-shadow:inset 2px 2px 3px #ffedbe,inset -2px -3px 4px #724525,0 5px 7px #31211766;transition:transform .3s}
+.wax:before{content:'';position:absolute;inset:8%;border:1px solid #805029;border-radius:50%;box-shadow:inset 1px 2px 4px #64401f99,0 1px #fff3cb}
+.wax:after{content:'✦';position:absolute;top:0;right:12%;font-size:5cqw;color:white;animation:gleam 3s infinite}
+#unseal:hover .wax{transform:scale(1.07)}
+.mailTitle,.hint{position:absolute;left:0;width:100%;display:block}
+.mailTitle{bottom:115%;font:italic 8cqw Georgia;letter-spacing:.02em}
+.hint{top:115%;font-size:clamp(10px,2.6cqw,14px);letter-spacing:.17em}
+#skip,#listen{position:fixed;border:1px solid #67785855;background:#fffdf5f5;color:#394a34;box-shadow:0 3px 14px #34281719;border-radius:25px;font-size:12px;font-weight:bold;padding:12px 16px;z-index:15}
+#skip{top:max(16px,env(safe-area-inset-top));right:16px}
+#listen{bottom:max(16px,env(safe-area-inset-bottom));right:16px}
+#letter.breaking{animation:unveil .65s 3.25s both}
+.breaking .mailTitle,.breaking .hint,.breaking .grain{opacity:0;transition:opacity .35s}
+.breaking .wax{animation:liftWax .8s both}
+.breaking .mail{animation:lowerPocket 3.6s both}
+.breaking .lid{animation:liftLid 1.15s .48s ease-in-out both}
+.breaking .lid:before{animation:lining 1.15s .48s both}
+.breaking .note{animation:takeOut 2s 1.52s both}
+@keyframes hoverMail{50%{transform:translateY(-6px) rotate(-.6deg)}}
+@keyframes gleam{0%,60%,100%{transform:scale(0)}80%{transform:scale(1.25) rotate(90deg)}}
+@keyframes liftWax{35%{transform:scale(1.2) rotate(-15deg)}100%{transform:translate(60%,-100%) rotate(35deg) scale(1.45);opacity:0}}
+@keyframes liftLid{0%{transform:rotateX(0);z-index:2}49%{z-index:2}50%,100%{z-index:-1}100%{transform:rotateX(180deg)}}
+@keyframes lining{0%,49%{background-color:transparent}50%,100%{background:#f7ecd3 url(/images/sage/sprig.webp) center/32% repeat-x}}
+@keyframes lowerPocket{0%{transform:none}44%,60%{transform:translateY(18%)}100%{transform:translateY(120%)}}
+@keyframes takeOut{0%{transform:none}62%{transform:translateY(-108%) rotate(-3deg)}100%{transform:translateY(-133%) scale(1.19)}}
+@keyframes unveil{to{opacity:0}}
+@media(max-height:490px){.mailTitle{bottom:107%}.hint{top:107%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>
+<dialog id="letter" aria-label="Wedding invitation">
+<button id="unseal" type="button" aria-label="Open {{ $a['couple'] }}’s wedding invitation with music">
+<span class="mailTitle">{{ $a['couple'] }}</span>
+<span class="mail" aria-hidden="true">
+<span class="note"><img alt="" src="/images/sage/names.webp"><small>January 10, 2027</small></span>
+<i class="left"></i><i class="right"></i><i class="pocket"></i><i class="lid"></i><i class="grain"></i>
+<span class="wax"><span>K<sub style="font-size:3cqw">&amp;</sub>J</span></span>
+</span>
+<span class="hint caps">Tap the seal to open ♫</span>
+</button>
+<button type="button" id="skip">Open without music</button>
+</dialog>
+<audio preload="metadata" loop id="song" src="/images/sage/vows.mp3"></audio>
+<button type="button" id="listen" aria-pressed="false">♫ Play music</button>
+
 <header class="cover" id="invitation">
 <div class="card">
 <div class="paper">
@@ -98,7 +159,7 @@ footer .bloom{width:min(65%,520px)}footer .title{width:min(68%,340px)}
 <p class="follow">Reception will follow at</p>
 <a class="caps reception" href="#venues">Casa Richi, Purok Balete Brgy.<br>Lubigan, San Jose Tarlac</a>
 <a href="#day" class="seal" aria-label="Open wedding details"><svg viewBox="0 0 80 65" fill="none" stroke="currentColor" stroke-width="2"><circle cx="29" cy="37" r="19"/><circle cx="51" cy="37" r="19"/><path d="M44 10l4-5h7l4 5-8 8zM44 10h15M51 5v-4M39 8l-4-3M63 8l4-3"/></svg></a>
-<a class="open caps" href="#day">Open invitation ↓</a>
+<a class="open caps" href="#day">Wedding details ↓</a>
 </div>
 <img class="bloom top" alt="" src="/images/sage/bouquet.webp" fetchpriority="high"><img class="bloom bottom" alt="" src="/images/sage/bouquet.webp">
 </div></header>
@@ -132,6 +193,38 @@ footer .bloom{width:min(65%,520px)}footer .title{width:min(68%,340px)}
 <footer><img class="bloom bottom" src="/images/sage/bouquet.webp" alt=""><img class="bloom top" src="/images/sage/bouquet.webp" alt=""><img class="title" alt="{{ $a['couple'] }}" src="/images/sage/names.webp"><small>January 10, 2027</small><div class="actions"><a class="btn" style="color:#294740" href="#invitation">Back to invitation ↑</a></div></footer>
 <script>
 const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const letter=one('#letter'),song=one('#song'),listen=one('#listen'),skip=one('#skip');
+song.volume=.55;
+function musicState(){
+ listen.textContent=song.paused?'♫ Play music':'Ⅱ Pause music';
+ listen.setAttribute('aria-pressed',String(!song.paused));
+}
+song.onplaying=song.onpause=musicState;
+function playSong(){
+ song.play().catch(err=>{if(err.name!=='AbortError')listen.textContent='♫ Retry music'});
+}
+listen.onclick=()=>{if(song.paused)playSong();else song.pause()};
+let closing;
+function reveal(){
+ clearTimeout(closing);
+ if(!letter.open)return;
+ letter.close();
+ window.scrollTo({top:0,behavior:'instant'});
+ const title=one('h1');title.tabIndex=-1;title.focus({preventScroll:true});
+ if(motion&&title.animate)one('.card').animate([{opacity:.25,transform:'translateY(36px)'},{opacity:1,transform:'none'}],{duration:850,easing:'ease-out'});
+}
+skip.onclick=reveal;
+letter.oncancel=e=>{e.preventDefault();reveal()};
+one('#unseal').onclick=e=>{
+ if(letter.classList.contains('breaking'))return;
+ playSong();
+ if(!motion){reveal();return}
+ letter.classList.add('breaking');
+ skip.textContent='Skip animation';
+ closing=setTimeout(reveal,3900);
+};
+if(!location.hash&&letter.showModal)letter.showModal();
 const add=(parent,tag,text)=>{let n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
 const names=one('.names'),list=names.dataset.names.split('|'),more=one('#more'),find=one('#find');
 let expanded=false;
