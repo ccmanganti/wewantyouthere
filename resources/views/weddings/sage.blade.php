@@ -19,7 +19,7 @@ small,nav,.caps,.btn,summary{font:700 11px/1.6 Quicksand,sans-serif;text-transfo
 .paper:after{inset:1.65cqw;background:none;box-shadow:none;border:1px solid #fff7}
 .bloom{position:absolute;width:103%;height:auto;pointer-events:none;z-index:2;transform-origin:50% 0;animation:grow 1.8s both,wind 8s 1.8s infinite alternate ease-in-out;filter:drop-shadow(0 6px 6px #2335201c)}
 .top{top:0;right:-2%;scale:-1 1;clip-path:polygon(0 0,75% 0,74% 32%,32% 43%,20% 77%,0 78%)}
-.bottom{bottom:0;left:-2%;scale:1 -1;clip-path:polygon(0 0,72% 0,72% 32%,32% 43%,20% 77%,0 78%)}
+.bottom{transform-origin:center;width:81%;bottom:0;left:-2%;scale:1 -1;clip-path:polygon(0 0,72% 0,72% 32%,32% 43%,20% 77%,0 78%)}
 .paper .caps{font-size:clamp(10px,2.25cqw,16px);letter-spacing:.155em;font-weight:600}
 h1 img{display:block;width:74%;margin:5.8% auto;animation:ink 1.6s .25s both}
 .paper .request{font-size:clamp(9px,2cqw,14px)}
@@ -113,7 +113,7 @@ footer .bloom{width:min(65%,520px)}footer .title{width:min(68%,340px)}
 <article><small>Ceremony · 2:00 PM</small><h3>Black Nazarene Church</h3><p>Purok Balete, Brgy. Lubigan, San Jose, Tarlac</p><button class="btn" aria-pressed="true" data-venue="Black Nazarene Church">Ceremony map</button></article>
 <article><small>Reception to follow</small><h3>Casa Richi</h3><p>Purok Balete, Brgy. Lubigan, San Jose, Tarlac</p><button class="btn" aria-pressed="false" data-venue="Casa Richi">Reception map</button></article>
 </div>
-<div class="map"><small id="which"></small><iframe title="Wedding venue map" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a target="_blank" rel="noopener" class="btn" id="maps">Search Google Maps ↗</a> <button class="btn" id="copy">Copy address</button><output id="copied"></output></div>
+<div class="map"><small id="which"></small><iframe title="Wedding venue map" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a target="_blank" rel="noopener" class="btn" id="maps">View Lubigan on Google Maps ↗</a> <button class="btn" id="copy">Copy address</button><output id="copied"></output></div>
 </section>
 <section id="family">
 <small>The families</small>
@@ -169,9 +169,10 @@ const buttons=all('[data-venue]'),frame=one('iframe');let address;
 function map(btn){
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
  const venue=btn.dataset.venue;address=venue+', Purok Balete, Brgy. Lubigan, San Jose, Tarlac, Philippines';
- one('#which').textContent=frame.title='Map search · '+venue;one('#copied').textContent='';
- frame.src='https://www.google.com/maps?output=embed&q='+encodeURIComponent(address);
- one('#maps').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address);
+ one('#which').textContent=frame.title=venue+' · Lubigan area only · Exact pin unconfirmed';one('#copied').textContent='';
+ const area='Lubigan, San Jose, Tarlac, Philippines';
+ frame.src='https://www.google.com/maps?output=embed&q='+encodeURIComponent(area);
+ one('#maps').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(area);
 }
 buttons.forEach(b=>b.onclick=()=>{map(b);one('.map').scrollIntoView({block:'center'})});map(buttons[0]);
 async function copy(text,label,el){try{await navigator.clipboard.writeText(text);el.textContent=label}catch{el.textContent=text}}
