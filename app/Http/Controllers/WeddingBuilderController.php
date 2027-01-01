@@ -458,6 +458,11 @@ class WeddingBuilderController extends Controller
             404,
         );
 
+        if (($website->template->settings['theme'] ?? '') === 'sage_botanical'
+            && isset($website->answers['_sage'])) {
+            return view('weddings.sage', ['a' => $website->answers['_sage']]);
+        }
+
         $photoUrls = [];
         foreach ($website->media ?? [] as $slot => $photo) {
             if (array_key_exists($slot, config('wedding_photos', []))) {
