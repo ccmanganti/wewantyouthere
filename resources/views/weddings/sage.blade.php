@@ -181,6 +181,10 @@ section{padding-block:clamp(84px,13svh,162px)}
 footer .actions,footer .title,footer small{position:relative;z-index:3}
 footer .bloom{width:min(47%,360px)}
 #replay{color:#294740}
+#allLights:hover,footer .btn:hover{background:#fff1cb;color:#263825;box-shadow:0 0 20px #f4db9160}
+#lights .tapers button:hover .wick{box-shadow:0 0 21px #ffe9ac55}
+#month,#wishCard{scroll-margin-top:min(18vh,140px)}
+#lights .tapers button:focus-visible{outline-color:#f9de9e}
 @media(max-width:500px){nav{gap:clamp(5px,2.4vw,11px);font-size:clamp(8px,2.34vw,10px);letter-spacing:.02em}.tapers .caps{letter-spacing:.08em}#venues .pair{gap:42px}#listen{padding:10px 13px}}
 
 [hidden]{display:none!important}
@@ -433,6 +437,7 @@ function readPosition(){
  bar.style.setProperty('--read',String(Math.min(1,scrollY/Math.max(1,page.scrollHeight-innerHeight))));
  let current=0;
  stops.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.42)current=i});
+ if(one('#lights').getBoundingClientRect().top<innerHeight*.42&&one('#family').getBoundingClientRect().top>=innerHeight*.42)current=-1;
  links.forEach((a,i)=>a.classList.toggle('active',i===current));
 }
 function queueRead(){if(!pending){pending=true;requestAnimationFrame(readPosition)}}
