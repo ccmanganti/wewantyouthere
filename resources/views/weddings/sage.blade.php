@@ -132,6 +132,58 @@ h1[tabindex="-1"]:focus,#unseal:focus{outline:none}
 @keyframes takeOut{0%{transform:none}62%{transform:translateY(-108%) rotate(-3deg)}100%{transform:translateY(-133%) scale(1.19)}}
 @keyframes unveil{to{opacity:0}}
 @media(max-height:490px){.mailTitle{bottom:107%}.hint{top:107%}}
+
+nav:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;background:linear-gradient(90deg,#536b50,#cfab63);transform-origin:left;transform:scaleX(var(--read,0))}
+section{padding-block:clamp(84px,13svh,162px)}
+#day,#kin,#lights,#wish{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90svh}
+#bands,#rose{width:min(100%,340px);display:block;color:#465c41}
+#bands svg,#rose svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 5px #50371221);margin:0 auto 12px}
+#bands .bandA,#bands .bandB,.overlap{transition:transform 1s ease,opacity .45s}
+#bands:not(.joined) .bandA{transform:translateX(-46px) rotate(-8deg)}
+#bands:not(.joined) .bandB{transform:translateX(46px)}
+#bands:not(.joined) .overlap{opacity:0}
+#bands.joined .overlap{transition-delay:.9s}
+.glint{transform-origin:98px 65px;animation:gleam 3s infinite}
+#month,#wishCard{width:min(100%,440px);padding:35px 16px;margin:30px auto 0;background:#fffdf8;border:1px solid #d5c79e;box-shadow:0 13px 38px #38442516;animation:rise .65s both}
+#dates{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;margin:22px auto;align-items:center}
+#dates>*{line-height:32px}#dates strong{background:#60765b;border-radius:50%;color:white;width:32px;justify-self:center;box-shadow:0 0 0 3px #e9d7a6}
+#venues,#kin,#wish{background:#efece3}
+#venues h2,#kin h2,#lights h2,#wish h2{font-style:italic;margin:15px auto 35px;font-size:clamp(39px,6vw,70px)}
+#venues article{padding:50px 16px;background:#fffcf5;box-shadow:0 12px 36px #66573714;border:1px solid #aba98977;border-radius:46% 46% 5px 5px/30% 30% 5px 5px}
+.etch{display:block;width:150px;margin:0 auto 26px;stroke:#91733c;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.traced .etch path{stroke-dasharray:1;animation:traceScene 2.6s ease-out both}
+@keyframes traceScene{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#lights{color:#fff9e7;background:radial-gradient(ellipse at 50% 55%,#53624b,#233d34 78%)}
+#lights p{max-width:440px;font-family:Georgia;font-style:italic;font-size:18px}
+.tapers{display:flex;margin:90px auto 20px;width:min(100%,510px);align-items:end}
+.tapers button{flex:1;display:grid;justify-items:center;gap:26px;padding:12px 0;color:#fff6dc;background:transparent}
+.wick{position:relative;display:block;width:clamp(34px,8vw,58px);height:125px;border-radius:50% 50% 6px 6px/5% 5% 3px 3px;background:linear-gradient(90deg,#ac9e85,#fff4d8 35%,#eaddbf 72%,#978f7c);border-bottom:9px double #bb9953;box-shadow:0 13px 10px -8px #152820}
+.tapers button:nth-child(2) .wick{height:178px}
+.wick:before,.wick:after,.wick i{content:'';position:absolute;left:50%;top:-9px;width:2px;height:15px;background:#493629}
+.wick i{width:21px;height:40px;margin-left:-10px;top:-39px;transform-origin:bottom;border-radius:80% 20% 60% 40%;background:radial-gradient(ellipse at 50% 73%,white,#fff8bd 38%,#ffad3c 77%);opacity:0;transition:opacity .6s;animation:flicker .8s infinite alternate}
+.wick:after{width:220px;height:220px;top:-130px;margin-left:-110px;background:radial-gradient(#ffc34d88,transparent 68%);pointer-events:none;opacity:0;transition:opacity .8s}
+.tapers [aria-pressed=true] .wick i,.tapers [aria-pressed=true] .wick:after{opacity:1}
+#blessing{min-height:70px;color:#ffe5af}#allLights{color:#374c34}
+#kin{min-height:75svh}
+.parents{width:min(100%,860px);margin:10px auto}
+.parents div{padding:35px 0;border-block:1px solid #bba36e88}
+.parents p{font-size:clamp(21px,3vw,30px);max-width:310px;margin:18px auto}
+#family{background:#f8f5ed}
+.party article{padding:48px 0}
+.party button{margin-top:18px}
+.party .meaning{font:italic 17px/1.6 Georgia;color:#526649;max-width:370px;margin:20px auto 0;animation:rise .6s both}
+#rose svg{max-width:244px;transition:transform 1.4s}
+#rose g path{transform-origin:120px 110px;transform:scale(calc(var(--size)*.72),calc(var(--size)*.58));transition:transform 1.1s var(--delay)}
+#rose[aria-expanded=true] g path{transform:scale(var(--size))}
+#rose[aria-expanded=true] svg{transform:rotate(28deg)}
+#wishCard textarea{display:block;width:100%;font:italic 19px/1.65 Georgia;color:inherit;background:transparent;border:1px solid var(--rule);padding:16px;margin-top:16px;resize:vertical}
+#bands[aria-expanded=true],#rose[aria-expanded=true]{color:var(--dark);background:transparent}
+footer .actions,footer .title,footer small{position:relative;z-index:3}
+footer .bloom{width:min(47%,360px)}
+#replay{color:#294740}
+@media(max-width:500px){nav{gap:clamp(5px,2.4vw,11px);font-size:clamp(8px,2.34vw,10px);letter-spacing:.02em}.tapers .caps{letter-spacing:.08em}#venues .pair{gap:42px}#listen{padding:10px 13px}}
+
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>
@@ -165,23 +217,45 @@ h1[tabindex="-1"]:focus,#unseal:focus{outline:none}
 </div>
 <img class="bloom top" alt="" src="/images/sage/bouquet.webp" fetchpriority="high"><img class="bloom bottom" alt="" src="/images/sage/bouquet.webp">
 </div></header>
-<nav aria-label="Wedding invitation"><a href="#invitation">Invitation</a><a href="#day">The day</a><a href="#family">Sponsors</a><a href="#wedding-party">Entourage</a></nav>
+<nav aria-label="Wedding invitation"><a href="#invitation">Invitation</a><a href="#day">The day</a><a href="#venues">Venues</a><a href="#family">Sponsors</a><a href="#wedding-party">Entourage</a><a href="#wish">Wishes</a></nav>
 <section id="day">
 <h2><img class="title" src="/images/sage/family.webp" alt="{{ $a['family'] }}"></h2>
 <small class="sub">Nuptials · January 10, 2027</small>
+<button id="bands" aria-expanded="false" aria-controls="month">
+<svg viewBox="0 0 360 175" aria-hidden="true">
+<defs><linearGradient id="metal" x2="1" y2=".7"><stop stop-color="#a77835"/><stop offset=".25" stop-color="#ffedb4"/><stop offset=".47" stop-color="#bb873c"/><stop offset=".7" stop-color="#fff3bf"/><stop offset="1" stop-color="#926328"/></linearGradient></defs>
+<g fill="none" stroke="url(#metal)" stroke-width="8">
+<g class="bandA"><circle cx="145" cy="98" r="59"/><circle cx="145" cy="98" r="53" stroke-width="1"/></g>
+<g class="bandB"><circle cx="215" cy="98" r="59"/><circle cx="215" cy="98" r="53" stroke-width="1"/>
+<path d="M195 19L204 9H226L235 19L215 39Z M195 19H235 M204 9L215 39L226 9" fill="#fffcf0" stroke-width="2"/></g>
+<path class="overlap" d="M188 58A59 59 0 0 0 168 44"/></g>
+<path class="glint" fill="#fff" stroke="#be984f" d="M98 45Q100 64 118 65Q100 67 98 85Q96 67 78 65Q96 64 98 45"/>
+</svg><span class="caps">Tap the rings for the calendar</span></button>
+<div id="month" hidden><h3>January 2027</h3><div id="dates"></div><a href="#venues" class="btn primary">Sunday the 10th · View venues ↓</a></div>
 <div class="clock" role="timer"></div>
 <div class="actions"><button class="btn primary" id="calendar">Add to calendar</button><button class="btn" id="share">Share invitation</button></div>
 <div id="notice" role="status"></div>
-<div class="pair" id="venues">
-<article><small>Ceremony · 2:00 PM</small><h3>Black Nazarene Church</h3><p>Purok Balete, Brgy. Lubigan, San Jose, Tarlac</p><button class="btn" aria-pressed="true" data-venue="Black Nazarene Church">Ceremony map</button></article>
-<article><small>Reception to follow</small><h3>Casa Richi</h3><p>Purok Balete, Brgy. Lubigan, San Jose, Tarlac</p><button class="btn" aria-pressed="false" data-venue="Casa Richi">Reception map</button></article>
+</section>
+<section id="venues"><small>Sunday · January 10</small><h2>Where we gather</h2>
+<div class="pair">
+<article><svg class="etch" aria-hidden="true" viewBox="0 0 160 120"><path pathLength="1" d="M12 104H148M29 104V59L61 35V104M99 104V35L131 59V104M20 60L61 28M140 60L99 28M61 35L80 16L99 35M80 16V2M74 8H86M70 104V81Q70 72 80 67Q90 72 90 81V104M38 84V70Q44 58 50 70V84ZM110 84V70Q116 58 122 70V84ZM80 37a9 9 0 1 1-.1 0M61 59H99M54 109H106M49 114H111"/></svg><small>Ceremony · 2:00 PM</small><h3>Black Nazarene Church</h3><p>Purok Balete, Brgy. Lubigan, San Jose, Tarlac</p><button class="btn" aria-pressed="true" data-venue="Black Nazarene Church">Ceremony map</button></article>
+<article><svg class="etch" aria-hidden="true" viewBox="0 0 160 120"><path pathLength="1" d="M10 107H150M33 107V41M127 107V41M20 40Q65 35 80 9Q95 35 140 40ZM30 45Q80 90 130 45M44 55v8a3 3 0 1 0 .1 0M80 67v7a3 3 0 1 0 .1 0M116 55v8a3 3 0 1 0 .1 0M48 106L55 86H105L112 106M54 86H106M76 86L70 73Q80 78 90 73L84 86M16 107Q8 94 11 80Q24 88 24 107M136 107Q136 88 149 80Q152 94 144 107"/></svg><small>Reception to follow</small><h3>Casa Richi</h3><p>Purok Balete, Brgy. Lubigan, San Jose, Tarlac</p><button class="btn" aria-pressed="false" data-venue="Casa Richi">Reception map</button></article>
 </div>
 <div class="map"><small id="which"></small><iframe title="Wedding venue map" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a target="_blank" rel="noopener" class="btn" id="maps">View Lubigan on Google Maps ↗</a> <button class="btn" id="copy">Copy address</button><output id="copied"></output></div>
 </section>
-<section id="family">
-<small>The families</small>
+<section id="lights">
+<small>For the newlyweds</small><h2>Light a candle</h2>
+<p>Tap each candle to wish {{ $a['couple'] }} a lifetime of love, joy and peace.</p>
+<div class="tapers">
+<button aria-pressed="false" data-light="0"><span class="wick"><i></i></span><span class="caps">Love</span></button><button aria-pressed="false" data-light="1"><span class="wick"><i></i></span><span class="caps">Joy</span></button><button aria-pressed="false" data-light="2"><span class="wick"><i></i></span><span class="caps">Peace</span></button>
+</div>
+<p id="blessing" aria-live="polite">Choose a candle to begin.</p>
+<button class="btn" id="allLights">Light all three</button>
+</section>
+<section id="kin"><small>With the blessing of</small><h2>Our families</h2>
 <div class="pair parents"><div><small>Parents of the groom</small><p>{{ $a['groom_parents'] }}</p></div><div><small>Parents of the bride</small><p>{{ $a['bride_parents'] }}</p></div></div>
-<h2><img class="title" src="/images/sage/principal.webp" alt="Principal Sponsors"></h2>
+</section>
+<section id="family"><h2><img class="title" src="/images/sage/principal.webp" alt="Principal Sponsors"></h2>
 <small class="sub">To stand as witness to our vows</small>
 <input id="find" type="search" aria-label="Search principal sponsors" placeholder="Find a principal sponsor">
 <output id="results" for="find"></output>
@@ -192,7 +266,17 @@ h1[tabindex="-1"]:focus,#unseal:focus{outline:none}
 <small class="sub">To assist us on our needs</small>
 <div class="party" data-party="{{ $a['party'] }}"></div>
 </section>
-<footer><img class="bloom bottom" src="/images/sage/bouquet.webp" alt=""><img class="bloom top" src="/images/sage/bouquet.webp" alt=""><img class="title" alt="{{ $a['couple'] }}" src="/images/sage/names.webp"><small>January 10, 2027</small><div class="actions"><a class="btn" style="color:#294740" href="#invitation">Back to invitation ↑</a></div></footer>
+<section id="wish"><small>For {{ $a['couple'] }}</small><h2>A wedding wish</h2>
+<button id="rose" aria-expanded="false" aria-controls="wishCard"><svg aria-hidden="true" viewBox="0 0 240 220"><defs><radialGradient id="silk"><stop stop-color="#ddcaa8"/><stop offset=".6" stop-color="#faf6eb"/><stop offset="1" stop-color="#fff"/></radialGradient></defs>
+<path fill="#708461" d="M119 112Q21 147 9 50Q87 46 119 112M115 109Q197 68 232 149Q159 179 115 109M108 102Q56 111 37 196Q120 189 108 102"/>
+<g transform="rotate(0 120 110)"><path style="--delay:0s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(45 120 110)"><path style="--delay:0.055s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(90 120 110)"><path style="--delay:0.11s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(135 120 110)"><path style="--delay:0.165s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(180 120 110)"><path style="--delay:0.22s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(225 120 110)"><path style="--delay:0.275s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(270 120 110)"><path style="--delay:0.33s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(315 120 110)"><path style="--delay:0.385s;--size:1" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(22 120 110)"><path style="--delay:0.12s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(67 120 110)"><path style="--delay:0.175s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(112 120 110)"><path style="--delay:0.22999999999999998s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(157 120 110)"><path style="--delay:0.28500000000000003s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(202 120 110)"><path style="--delay:0.33999999999999997s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(247 120 110)"><path style="--delay:0.395s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(292 120 110)"><path style="--delay:0.45s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(337 120 110)"><path style="--delay:0.505s;--size:0.77" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(44 120 110)"><path style="--delay:0.24s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(89 120 110)"><path style="--delay:0.295s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(134 120 110)"><path style="--delay:0.35s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(179 120 110)"><path style="--delay:0.405s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(224 120 110)"><path style="--delay:0.45999999999999996s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(269 120 110)"><path style="--delay:0.515s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(314 120 110)"><path style="--delay:0.5700000000000001s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g><g transform="rotate(359 120 110)"><path style="--delay:0.625s;--size:0.54" d="M120 114C98 87 55 32 102 18Q120 10 129 17C166 8 179 67 120 114" fill="url(#silk)" stroke="#dfd4b9" stroke-width="1.2"/></g>
+<circle cx="120" cy="110" r="12" fill="url(#metal)"/></svg><span class="caps">Tap the flower to write a wish</span></button>
+<div hidden id="wishCard"><label for="words">Your message to {{ $a['couple'] }}</label>
+<textarea id="words" maxlength="500" rows="4" placeholder="May your marriage be filled with…"></textarea>
+<div class="actions"><button id="copyWish" class="btn">Copy wish</button><button id="sendWish" class="btn primary">Share wish</button></div>
+<output id="wishState">Only you can see this until you share it.</output></div>
+</section>
+<footer><img class="bloom bottom" src="/images/sage/bouquet.webp" alt=""><img class="bloom top" src="/images/sage/bouquet.webp" alt=""><img class="title" alt="{{ $a['couple'] }}" src="/images/sage/names.webp"><small>January 10, 2027</small><div class="actions"><a class="btn" style="color:#294740" href="#invitation">Back to invitation ↑</a><button class="btn" id="replay">Replay envelope</button></div></footer>
 <script>
 const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -282,11 +366,88 @@ function scatter(e){if(!motion||!Element.prototype.animate)return;
  for(let i=0;i<24;i++){const petal=add(document.body,'i','');petal.className='petal';petal.style.left=(e.clientX||innerWidth/2)+'px';petal.style.top=(e.clientY||innerHeight/2)+'px';
  let x=Math.random()*640-320;petal.animate([{transform:'scale(.3)'},{transform:'translate('+x*.65+'px,-'+(50+Math.random()*210)+'px) rotate(140deg)',offset:.34},{transform:'translate('+x+'px,460px) rotate(480deg) rotateY(240deg)',opacity:0}],{duration:1400+Math.random()*1300,easing:'ease-out'}).onfinish=()=>petal.remove()}}
 all('.seal,.open,footer a').forEach(n=>n.addEventListener('click',scatter));
-if('IntersectionObserver' in window){
- const watch=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(!isIntersecting)return;
- if(target.id)all('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+target.id));
- else if(motion&&target.animate){target.animate([{transform:'translateY(25px)',opacity:.2},{transform:'none',opacity:1}],{duration:900,easing:'ease-out'});target.querySelectorAll('path').forEach(p=>p.getAnimations?.().forEach(a=>a.currentTime=0));watch.unobserve(target)}
- }),{rootMargin:'0px 0px -12% 0px'});
- all('section,header,.title,article,.parents').forEach(n=>watch.observe(n));
+
+const bands=one('#bands'),month=one('#month'),rose=one('#rose');
+'SMTWTFS'.split('').forEach(day=>add(one('#dates'),'small',day));
+for(let i=-4;i<=31;i++)add(one('#dates'),i===10?'strong':'span',i>0?i:'');
+function togglePanel(button,panel,openText,closedText){
+ const open=panel.hidden;
+ panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+ button.querySelector('span').textContent=open?openText:closedText;
+ if(open)panel.scrollIntoView({block:'center'});
 }
+bands.onclick=()=>{
+ togglePanel(bands,month,'Close calendar','Tap the rings for the calendar');
+ bands.classList.add('joined');
+ if(motion&&bands.animate)bands.animate([{transform:'scale(1)'},{transform:'scale(1.09)'},{transform:'scale(1)'}],500);
+};
+const tapers=all('[data-light]'),prayers=['May love bring you closer every day.','May laughter fill your home.','May you find peace in each other.'];
+function illuminate(){
+ const lit=tapers.filter(b=>b.getAttribute('aria-pressed')==='true');
+ one('#allLights').textContent=lit.length===3?'Blow out the candles':'Light all three';
+ one('#blessing').textContent=lit.length===3?'May love, joy and peace fill your home, today and always.':lit.map(b=>prayers[b.dataset.light]).join(' ')||'Choose a candle to begin.';
+}
+tapers.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));illuminate()});
+one('#allLights').onclick=()=>{
+ const light=tapers.some(b=>b.getAttribute('aria-pressed')!=='true');
+ tapers.forEach(b=>b.setAttribute('aria-pressed',String(light)));illuminate();
+};
+const meanings={Candle:'The candles represent the light that guides the couple through married life.',Veil:'A single veil rests over the couple, a sign of the home they will share.',Cord:'The cord loops into a figure eight, a symbol of a lasting bond.','Ring Bearer':'The unbroken circle of each ring represents enduring love.','Coin Bearer':'The coins represent a promise to share what life brings.','Bible Bearer':'The Bible represents the faith that guides the couple.','Flower Girl':'Petals along the aisle welcome the bride and mark the start of a new chapter.'};
+all('.party article').forEach(box=>{
+ const meaning=meanings[box.querySelector('h3').textContent];
+ if(!meaning)return;
+ const b=add(box,'button','What it means'),p=add(box,'p',meaning);
+ p.hidden=true;p.className='meaning';b.className='btn';b.setAttribute('aria-expanded','false');
+ b.onclick=()=>{p.hidden=!p.hidden;b.textContent=p.hidden?'What it means':'Close';b.setAttribute('aria-expanded',String(!p.hidden));
+ const icon=box.querySelector('svg');if(!p.hidden&&motion&&icon.animate)icon.animate([{transform:'scale(.85)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],700)};
+});
+rose.onclick=e=>{
+ togglePanel(rose,one('#wishCard'),'Fold the flower','Tap the flower to write a wish');
+ if(!one('#wishCard').hidden)scatter(e);
+};
+const words=one('#words'),state=one('#wishState');
+words.oninput=()=>state.textContent='Only you can see this until you share it.';
+async function wish(share){
+ const text=words.value.trim();
+ if(!text){state.textContent='Write a wish first.';words.focus();return}
+ if(share&&navigator.share){
+ try{await navigator.share({text});return}catch(err){if(err.name==='AbortError')return}
+ }
+ try{await navigator.clipboard.writeText(text);state.textContent='Copied. Paste your wish into a message to the couple.'}
+ catch{words.select();state.textContent='Your wish is selected. Copy it to share.'}
+}
+one('#copyWish').onclick=()=>wish(false);
+one('#sendWish').onclick=()=>wish(true);
+if(!navigator.share)one('#sendWish').hidden=true;
+one('#replay').onclick=()=>{
+ song.pause();song.currentTime=0;
+ history.replaceState(null,'',location.pathname+location.search);
+ window.scrollTo({top:0,behavior:'instant'});
+ letter.classList.remove('breaking');skip.textContent='Open without music';letter.showModal();
+};
+const links=all('nav a'),stops=links.map(a=>one(a.hash)),bar=one('nav');
+let pending=false;
+function readPosition(){
+ pending=false;
+ const page=document.documentElement;
+ bar.style.setProperty('--read',String(Math.min(1,scrollY/Math.max(1,page.scrollHeight-innerHeight))));
+ let current=0;
+ stops.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.42)current=i});
+ links.forEach((a,i)=>a.classList.toggle('active',i===current));
+}
+function queueRead(){if(!pending){pending=true;requestAnimationFrame(readPosition)}}
+addEventListener('scroll',queueRead,{passive:true});addEventListener('resize',queueRead);readPosition();
+if('IntersectionObserver' in window){
+ const scenes=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+ if(!isIntersecting)return;
+ scenes.unobserve(target);target.classList.add('traced');
+ if(target===bands)target.classList.add('joined');
+ if(!motion||!target.animate)return;
+ const side=target.closest('.pair')?(target.matches(':first-child')?-1:1):0;
+ target.animate([{transform:'translate('+side*36+'px,38px)',opacity:0},{transform:'none',opacity:1}],{duration:950,easing:'cubic-bezier(.22,.68,.26,1)'});
+ target.querySelectorAll('.symbol path').forEach(p=>p.getAnimations?.().forEach(a=>a.currentTime=0));
+ }),{rootMargin:'0px 0px -8% 0px'});
+ all('section h2,article,.parents div,#bands,.clock,.map,.tapers button,#rose,.names li,footer .title').forEach(n=>scenes.observe(n));
+}else bands.classList.add('joined');
+
 </script></body></html>
